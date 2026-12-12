@@ -1,0 +1,162 @@
+// 集計と書き出し（freee 取引インポート用CSV・明細CSV・バックアップ）
+// 理由: freee 会計の「取引データのインポート」に合わせたファイルを作り、
+//       API やサーバーを使わずにレジの売上を freee へ取り込めるようにするため
+// 変更日: 2026-12-13
+
+import { toCsv, slashDate, jstTimestamp } from './util.js';
+
+/** freee 取引インポートの列見出し（freee ヘルプに記載の順番） */
+const FREEE_HEADERS_BASE = ['収支区分', '管理番号', '発生日', '決済期日', '取引先コード', '取引先', '勘定科目', '税区分', '金額', '税計算区分', '税額', '備考', '品目', '部門', 'メモタグ'];
+const FREEE_HEADERS_SEGMENT = ['セグメント1', 'セグメント2', 'セグメント3'];
+const FREEE_HEADERS_PAYMENT = ['決済日', '決済口座', '決済金額'];
+
+/**
+ * 会計の配列を日ごとに集計する
+ * @returns {Map<string, {dayKey, count, total, byRate: {10?: number, 8?: number}, countByRate, sales}>}
+ */
+export function summarizeByDay(sales) {
+  const days = new Map();
+  for (const sale of sales) {
+    let d = days.get(sale.dayKey);
+    if (!d) {
+      d = { dayKey: sale.dayKey, count: 0, total: 0, byRate: {}, countByRate: {}, sales: [] };
+      days.set(sale.dayKey, d);
+    }
+    d.count += 1;
+    d.total += sale.total;
+    d.sales.push(sale);
+    const ratesInSale = new Set();
+    for (const line of sale.lines) {
+      const sub = line.unitPrice * line.quantity;
+      d.byRate[line.taxRate] = (d.byRate[line.taxRate] || 0) + sub;
+      ratesInSale.add(line.taxRate);
+    }
+    for (const r of ratesInSale) d.countByRate[r] = (d.countByRate[r] || 0) + 1;
+  }
+  for (const d of days.values()) d.sales.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return days;
+}
+
+/** 書き出しに必要な設定が足りているか。足りない項目名の配列を返す */
+export function missingSettings(settings, needs8) {
+  const missing = [];
+  if (!settings.accountItem.trim()) missing.push('勘定科目');
+  if (!settings.taxName10.trim()) missing.push('税区分（10%）');
+  if (needs8 && !settings.taxName8.trim()) missing.push('税区分（8%）');
+  if (!settings.wallet.trim()) missing.push('決済口座');
+  return missing;
+}
+
+/**
+ * freee 取引インポート用の行を作る
+ * 1日 × 税率ごとに「収入・決済済み（現金など）」の取引を1行ずつ作る。
+ * 複数行を1取引にまとめる（複合）形式は使わず、1行1取引にして取り込みエラーの原因を減らす
+ */
+export function buildFreeeRows(daySummaries, settings) {
+  const headers = [...FREEE_HEADERS_BASE, ...(settings.includeSegments ? FREEE_HEADERS_SEGMENT : []), ...FREEE_HEADERS_PAYMENT];
+  const rows = [headers];
+  const sorted = [...daySummaries].sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  for (const day of sorted) {
+    const date = slashDate(day.dayKey);
+    const ymd = day.dayKey.replaceAll('-', '');
+    for (const rate of [10, 8]) {
+      const amount = day.byRate[rate] || 0;
+      if (amount <= 0) continue;
+      const taxName = rate === 8 ? settings.taxName8 : settings.taxName10;
+      const rateLabel = rate === 8 ? '8%（軽減）' : '10%';
+      const base = [
+        '収入', // 収支区分
+        `REGI-${ymd}-${rate}`, // 管理番号（freee 上でレジ由来の取引を探しやすくする）
+        date, // 発生日
+        '', // 決済期日
+        '', // 取引先コード
+        settings.partner, // 取引先
+        settings.accountItem, // 勘定科目
+        taxName, // 税区分
+        amount, // 金額（税込）
+        '', // 税計算区分（空欄 = freee の既定）
+        '', // 税額（空欄 = freee が自動計算）
+        `レジ売上 ${rateLabel}対象 ${day.countByRate[rate] || 0}件`, // 備考
+        settings.item, // 品目
+        '', // 部門
+        '', // メモタグ
+      ];
+      const segments = settings.includeSegments ? ['', '', ''] : [];
+      const payment = [date, settings.wallet, amount]; // 決済日・決済口座・決済金額（入れると決済済みになる）
+      rows.push([...base, ...segments, ...payment]);
+    }
+  }
+  return rows;
+}
+
+export function buildFreeeCsv(daySummaries, settings) {
+  return toCsv(buildFreeeRows(daySummaries, settings));
+}
+
+/** 書き出しファイル名（期間入り） */
+export function freeeFileName(dayKeys) {
+  const sorted = [...dayKeys].sort();
+  const from = sorted[0].replaceAll('-', '');
+  const to = sorted[sorted.length - 1].replaceAll('-', '');
+  return from === to ? `freee_torihiki_${from}.csv` : `freee_torihiki_${from}-${to}.csv`;
+}
+
+/** 会計の明細CSV（帳簿の控え・確認用） */
+export function buildDetailCsv(sales) {
+  const rows = [['会計ID', '日付', '時刻', '品名', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り']];
+  const sorted = [...sales].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  for (const sale of sorted) {
+    sale.lines.forEach((line, i) => {
+      rows.push([
+        sale.id,
+        slashDate(sale.dayKey),
+        sale.time,
+        line.name,
+        line.unitPrice,
+        line.quantity,
+        line.unitPrice * line.quantity,
+        `${line.taxRate}%`,
+        // 会計単位の金額は1行目だけに入れ、合計を取ったときに二重計上されないようにする
+        i === 0 ? sale.total : '',
+        i === 0 ? sale.received : '',
+        i === 0 ? sale.change : '',
+      ]);
+    });
+  }
+  return toCsv(rows);
+}
+
+/** バックアップ（JSON） */
+export function buildBackup({ sales, exports, settings, presets }) {
+  return JSON.stringify(
+    {
+      app: 'regi-app',
+      format: 1,
+      createdAt: `${jstTimestamp()} JST`,
+      sales,
+      exports,
+      settings,
+      presets,
+    },
+    null,
+    2,
+  );
+}
+
+/** バックアップの中身を検証して返す。形式が違えば例外を投げる */
+export function parseBackup(text) {
+  const data = JSON.parse(text);
+  if (data?.app !== 'regi-app' || !Array.isArray(data.sales)) {
+    throw new Error('このアプリのバックアップファイルではありません');
+  }
+  for (const s of data.sales) {
+    const ok = typeof s.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.dayKey) && Number.isInteger(s.total) && Array.isArray(s.lines);
+    if (!ok) throw new Error('バックアップ内の会計データの形式が正しくありません');
+  }
+  return {
+    sales: data.sales,
+    exports: Array.isArray(data.exports) ? data.exports : [],
+    settings: data.settings && typeof data.settings === 'object' ? data.settings : null,
+    presets: Array.isArray(data.presets) ? data.presets : null,
+  };
+}

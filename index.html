@@ -1,0 +1,273 @@
+<!doctype html>
+<!--
+  かんたんレジ（iPad 用・オフライン対応 Web アプリ）
+  理由: Xcode でのビルドや端末への転送なしに、別の iPad でもホーム画面から使えるレジにするため。
+        売上データは iPad の中（IndexedDB）だけに保存し、freee へは CSV で取り込む
+  変更日: 2026-12-13
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181a" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="レジ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <title>かんたんレジ</title>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">かんたんレジ</h1>
+    <div class="topbar-right">
+      <span id="today-summary" class="today"></span>
+      <span id="net-status" class="pill"></span>
+    </div>
+  </header>
+
+  <div id="update-banner" class="banner" hidden>
+    新しい版を読み込みました。会計が終わったら再読み込みしてください。
+    <button id="btn-reload" class="btn small">再読み込み</button>
+  </div>
+
+  <main>
+    <!-- ───────── レジ ───────── -->
+    <section id="screen-register" class="screen">
+      <div class="reg-grid">
+        <div class="panel reg-input">
+          <div id="presets" class="presets"></div>
+
+          <label class="field">
+            <span class="field-label">品名</span>
+            <input id="in-name" type="text" placeholder="空欄なら「商品」" autocomplete="off" enterkeyhint="done">
+          </label>
+
+          <div class="price-box">
+            <span class="field-label">金額（税込）</span>
+            <div id="price-display" class="amount-display" aria-live="polite">¥0</div>
+          </div>
+
+          <div class="opts-row">
+            <div class="qty" aria-label="数量">
+              <button class="btn round" data-act="qty-dec" aria-label="数量を減らす">−</button>
+              <span id="qty" class="qty-value">1</span>
+              <button class="btn round" data-act="qty-inc" aria-label="数量を増やす">＋</button>
+            </div>
+            <div class="seg" id="tax-seg" role="group" aria-label="税率">
+              <button data-rate="10" class="on">10%</button>
+              <button data-rate="8">8%（軽）</button>
+            </div>
+          </div>
+
+          <!-- テンキー右下の「追加」でカートに入る（iPad のキーボードを出さずに金額を打てるようにするため） -->
+          <div class="keypad" id="keypad-price"></div>
+        </div>
+
+        <div class="panel reg-cart">
+          <div class="panel-head">
+            <h2>カート</h2>
+            <button id="btn-clear-cart" class="btn ghost danger small" disabled>すべて取り消す</button>
+          </div>
+          <ul id="cart-list" class="cart-list"></ul>
+          <div class="total-box">
+            <div id="cart-breakdown" class="breakdown"></div>
+            <div class="total-row">
+              <span>合計</span>
+              <span id="cart-total" class="total">¥0</span>
+            </div>
+            <button class="btn primary big" id="btn-checkout" disabled>会計へ進む</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 売上履歴 ───────── -->
+    <section id="screen-history" class="screen" hidden>
+      <div class="two-col">
+        <div class="panel">
+          <h2>日別の売上</h2>
+          <ul id="day-list" class="day-list"></ul>
+        </div>
+        <div class="panel" id="day-detail">
+          <div class="panel-head">
+            <h2 id="day-detail-title">日付を選んでください</h2>
+          </div>
+          <div id="day-detail-body" class="muted">左の一覧から日付を選ぶと、その日の会計が表示されます。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 書き出し ───────── -->
+    <section id="screen-export" class="screen" hidden>
+      <div class="two-col">
+        <div class="col">
+          <div class="panel">
+            <h2>freee用CSV</h2>
+            <p class="muted">まだ書き出していない日の売上を、freee会計の「取引データのインポート」の形式でCSVにします。1日ごと・税率ごとに「収入（決済済み）」の取引になります。</p>
+            <ul id="pending-days" class="check-list"></ul>
+            <div id="csv-warning" class="warn" hidden></div>
+            <button id="btn-build-csv" class="btn primary">CSVを作成</button>
+            <div id="csv-result" class="csv-result" hidden>
+              <h3>作成した内容</h3>
+              <div id="csv-preview" class="preview"></div>
+              <button id="btn-share-csv" class="btn primary big">ファイルを保存・共有</button>
+              <p class="muted small">保存・共有が終わると、この日付は「書き出し済み」になります。</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>書き出し済みの日</h2>
+            <ul id="exported-days" class="plain-list"></ul>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel">
+            <h2>明細CSV（帳簿の控え）</h2>
+            <p class="muted">1会計ごとの品名・金額・お預かり・お釣りを月単位で書き出します。</p>
+            <div class="inline-form">
+              <input id="detail-month" type="month">
+              <button id="btn-detail-csv" class="btn">明細CSVを保存</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>バックアップ</h2>
+            <p class="muted">売上データはこのiPadの中にだけあります。定期的にバックアップを「ファイル」アプリやiCloud Driveに保存してください。</p>
+            <div class="inline-form">
+              <button id="btn-backup" class="btn">バックアップを保存</button>
+              <label class="btn">
+                バックアップから復元
+                <input id="in-restore" type="file" accept="application/json,.json" hidden>
+              </label>
+            </div>
+            <p id="storage-status" class="muted small"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 設定 ───────── -->
+    <section id="screen-settings" class="screen" hidden>
+      <div class="two-col">
+        <div class="panel">
+          <h2>freee取り込みの設定</h2>
+          <p class="muted">freee会計に登録されている名前と、1文字も違わないように入力してください（全角・半角の違いにも注意）。</p>
+          <label class="field"><span class="field-label">勘定科目</span><input id="set-account" type="text"></label>
+          <label class="field"><span class="field-label">税区分（10%）</span><input id="set-tax10" type="text"></label>
+          <label class="field"><span class="field-label">税区分（8% 軽減）</span><input id="set-tax8" type="text"></label>
+          <label class="field"><span class="field-label">決済口座</span><input id="set-wallet" type="text"></label>
+          <label class="field"><span class="field-label">取引先（任意）</span><input id="set-partner" type="text" placeholder="空欄でOK"></label>
+          <label class="field"><span class="field-label">品目（任意）</span><input id="set-item" type="text" placeholder="空欄でOK"></label>
+          <label class="check"><input id="set-segments" type="checkbox"> セグメント列を出力する（取り込みでエラーになる場合はオフ）</label>
+          <div class="inline-form">
+            <button id="btn-save-settings" class="btn primary">保存</button>
+            <button id="btn-reset-settings" class="btn ghost">初期値に戻す</button>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel">
+            <h2>よく使う商品</h2>
+            <p class="muted">登録するとレジ画面にボタンが並び、1タップでカートに入ります。</p>
+            <ul id="preset-list" class="plain-list"></ul>
+            <div class="preset-form">
+              <input id="preset-name" type="text" placeholder="品名">
+              <input id="preset-price" type="text" inputmode="numeric" placeholder="税込金額">
+              <select id="preset-tax">
+                <option value="10">10%</option>
+                <option value="8">8%（軽）</option>
+              </select>
+              <button id="btn-add-preset" class="btn">追加</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>このアプリについて</h2>
+            <p class="muted">売上データはこのiPadの中（ブラウザのデータ領域）にだけ保存され、インターネットには送信されません。必ずホーム画面のアイコンから起動してください（Safariのタブで開くと、別の保存場所になります）。</p>
+            <p class="muted small" id="app-version"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="register" class="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z M8 7V4h8v3 M8 12h2 M14 12h2 M8 15h2 M14 15h2"/></svg>
+      <span>レジ</span>
+    </button>
+    <button data-tab="history">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z M8 9h8 M8 12h8 M8 15h5"/></svg>
+      <span>売上履歴</span>
+    </button>
+    <button data-tab="export">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M8 11l4 4 4-4 M5 19h14"/></svg>
+      <span>書き出し</span>
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <!-- ───────── お会計（全画面） ───────── -->
+  <div id="modal-checkout" class="modal" hidden>
+    <div class="sheet">
+      <div id="checkout-input">
+        <div class="sheet-head">
+          <button id="btn-checkout-back" class="btn ghost">← 戻る</button>
+          <h2>お会計</h2>
+          <span></span>
+        </div>
+        <div class="co-grid">
+          <div class="co-left">
+            <div class="co-row">
+              <span>合計</span>
+              <span id="co-total" class="total"></span>
+            </div>
+            <div class="co-row">
+              <span>お預かり</span>
+              <span id="co-received" class="amount-display"></span>
+            </div>
+            <div class="quick" id="quick-buttons">
+              <button class="btn" data-quick="exact">ちょうど</button>
+              <button class="btn" data-quick="1000">＋1,000</button>
+              <button class="btn" data-quick="5000">＋5,000</button>
+              <button class="btn" data-quick="10000">＋10,000</button>
+            </div>
+            <div class="co-row change-row">
+              <span id="co-change-label">お釣り</span>
+              <span id="co-change" class="change-amount"></span>
+            </div>
+          </div>
+          <div class="co-right">
+            <!-- テンキー右下の「確定」で会計を保存する -->
+            <div class="keypad" id="keypad-received"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="checkout-done" class="done" hidden>
+        <div class="done-mark" aria-hidden="true">✓</div>
+        <p class="done-label">お釣り</p>
+        <div id="done-change" class="done-change"></div>
+        <dl class="done-detail">
+          <div><dt>合計</dt><dd id="done-total"></dd></div>
+          <div><dt>お預かり</dt><dd id="done-received"></dd></div>
+        </dl>
+        <button id="btn-next" class="btn primary big">次のお客様へ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

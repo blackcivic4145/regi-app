@@ -1,0 +1,856 @@
+// かんたんレジ 画面の動き
+// 理由: レジ入力 → お会計（お預かり・お釣り）→ 保存 → 履歴 → freee用CSVの書き出し までを
+//       オフラインの iPad だけで完結させるため。サーバーとの通信は一切行わない
+// 変更日: 2026-12-13
+
+import { db } from './db.js';
+import { dayKey, jstTime, jstTimestamp, displayDay, yen, log, logError, escapeHtml, newId, toCsv } from './util.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
+import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
+
+const APP_VERSION = '1.0.0';
+/** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
+const MAX_DIGITS = 7;
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+const state = {
+  sales: [], // 保存済みの会計
+  exports: new Map(), // dayKey → 書き出し記録
+  settings: loadSettings(),
+  presets: loadPresets(),
+  cart: [], // { id, name, unitPrice, quantity, taxRate }
+  priceText: '',
+  quantity: 1,
+  taxRate: 10,
+  receivedText: '',
+  saving: false,
+  tab: 'register',
+  selectedDay: null,
+  pendingCsv: null, // { csv, filename, days }
+};
+
+// ───────────────────────── 共通 ─────────────────────────
+
+let toastTimer = null;
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 2400);
+}
+
+/** テンキー入力を文字列に反映する（先頭の0は詰める・桁数上限あり） */
+function applyKey(text, key) {
+  if (key === 'back') return text.slice(0, -1);
+  if (key === 'clear') return '';
+  const next = (text + key).replace(/^0+/, '');
+  return next.length > MAX_DIGITS ? text : next;
+}
+
+/**
+ * テンキーを作る（4列：右端に ⌫・C と、2段ぶんの実行キー）
+ * 理由: iPad のソフトウェアキーボードは画面の半分近くを隠すため、金額はアプリ内のテンキーで打つ
+ */
+function buildKeypad(container, { actionId, actionLabel, onKey, onAction }) {
+  const keys = [
+    ['7'], ['8'], ['9'], ['back', '⌫', 'key-fn'],
+    ['4'], ['5'], ['6'], ['clear', 'C', 'key-fn'],
+    ['1'], ['2'], ['3'], ['action'],
+    ['0', '0', 'key-zero'], ['00'],
+  ];
+  container.innerHTML = keys
+    .map(([k, label, cls]) =>
+      k === 'action'
+        ? `<button type="button" class="key-action" id="${actionId}" disabled>${actionLabel}</button>`
+        : `<button type="button" data-key="${k}" class="${cls || ''}" aria-label="${k === 'back' ? '1文字消す' : k === 'clear' ? 'クリア' : k}">${label ?? k}</button>`,
+    )
+    .join('');
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.disabled) return;
+    if (btn.id === actionId) onAction();
+    else onKey(btn.dataset.key);
+  });
+}
+
+/**
+ * ファイルを保存・共有する
+ * iPad では共有シート（「ファイル」に保存・AirDrop など）を優先し、使えない環境ではダウンロードにする
+ * @returns {Promise<boolean>} 保存できたら true、キャンセルなら false
+ */
+async function saveFile(filename, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const file = new File([blob], filename, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: filename });
+      log(`ファイル共有 ${filename}`);
+      return true;
+    } catch (e) {
+      if (e.name === 'AbortError') return false;
+      logError('共有に失敗したためダウンロードに切り替えます', e);
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  log(`ファイルダウンロード ${filename}`);
+  return true;
+}
+
+function cartTotals() {
+  const byRate = {};
+  let total = 0;
+  for (const item of state.cart) {
+    const sub = item.unitPrice * item.quantity;
+    total += sub;
+    byRate[item.taxRate] = (byRate[item.taxRate] || 0) + sub;
+  }
+  return { total, byRate };
+}
+
+function taxLabel(rate) {
+  return rate === 8 ? '8%（軽）' : '10%';
+}
+
+// ───────────────────────── レジ ─────────────────────────
+
+function updatePriceUI() {
+  $('#price-display').textContent = yen(Number(state.priceText || 0));
+  $('#qty').textContent = String(state.quantity);
+  $$('#tax-seg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.rate) === state.taxRate));
+  const addBtn = $('#btn-add');
+  if (addBtn) addBtn.disabled = !(Number(state.priceText) > 0);
+}
+
+function addToCart(name, unitPrice, quantity, taxRate) {
+  // 同じ品名・単価・税率の商品は1行にまとめて数量を増やす
+  const same = state.cart.find((i) => i.name === name && i.unitPrice === unitPrice && i.taxRate === taxRate);
+  if (same) same.quantity = Math.min(same.quantity + quantity, 999);
+  else state.cart.push({ id: newId(), name, unitPrice, quantity, taxRate });
+  renderCart(true);
+}
+
+function onAddManual() {
+  const price = Number(state.priceText || 0);
+  if (!(price > 0)) return;
+  const input = $('#in-name');
+  const name = input.value.trim() || '商品';
+  addToCart(name, price, state.quantity, state.taxRate);
+  // 税率は同じ種類の商品が続くことが多いので、あえて戻さない
+  input.value = '';
+  state.priceText = '';
+  state.quantity = 1;
+  updatePriceUI();
+}
+
+function renderPresets() {
+  const box = $('#presets');
+  box.innerHTML = state.presets
+    .map(
+      (p) =>
+        `<button type="button" class="preset-btn" data-preset="${escapeHtml(p.id)}">${escapeHtml(p.name)}<small>${yen(p.price)}${p.taxRate === 8 ? '・軽' : ''}</small></button>`,
+    )
+    .join('');
+}
+
+function renderCart(scrollToEnd = false) {
+  const list = $('#cart-list');
+  if (!state.cart.length) {
+    list.innerHTML = '<li class="empty">商品がありません</li>';
+  } else {
+    list.innerHTML = state.cart
+      .map(
+        (item) => `
+        <li class="cart-item" data-id="${item.id}">
+          <div>
+            <div class="name">${escapeHtml(item.name)}</div>
+            <div class="meta">${yen(item.unitPrice)} × ${item.quantity}　税${taxLabel(item.taxRate)}</div>
+          </div>
+          <div>
+            <div class="sub">${yen(item.unitPrice * item.quantity)}</div>
+            <div class="ctrls">
+              <button type="button" class="btn small" data-cart="dec" aria-label="数量を減らす">−</button>
+              <button type="button" class="btn small" data-cart="inc" aria-label="数量を増やす">＋</button>
+              <button type="button" class="btn small danger" data-cart="del" aria-label="削除">✕</button>
+            </div>
+          </div>
+        </li>`,
+      )
+      .join('');
+    if (scrollToEnd) list.scrollTop = list.scrollHeight;
+  }
+  const { total, byRate } = cartTotals();
+  $('#cart-total').textContent = yen(total);
+  $('#cart-breakdown').innerHTML = byRate[8]
+    ? `<span>10%対象 ${yen(byRate[10] || 0)}</span><span>8%対象 ${yen(byRate[8])}</span>`
+    : '';
+  $('#btn-checkout').disabled = state.cart.length === 0;
+  $('#btn-clear-cart').disabled = state.cart.length === 0;
+}
+
+function onCartAction(e) {
+  const btn = e.target.closest('button[data-cart]');
+  if (!btn) return;
+  const id = btn.closest('.cart-item').dataset.id;
+  const item = state.cart.find((i) => i.id === id);
+  if (!item) return;
+  const act = btn.dataset.cart;
+  if (act === 'inc') item.quantity = Math.min(item.quantity + 1, 999);
+  if (act === 'dec') item.quantity -= 1;
+  if (act === 'del' || item.quantity <= 0) state.cart = state.cart.filter((i) => i.id !== id);
+  renderCart();
+}
+
+// ───────────────────────── お会計 ─────────────────────────
+
+function openCheckout() {
+  if (!state.cart.length) return;
+  $('#in-name').blur();
+  state.receivedText = '';
+  $('#checkout-input').hidden = false;
+  $('#checkout-done').hidden = true;
+  $('#modal-checkout').hidden = false;
+  updateCheckoutUI();
+}
+
+function closeCheckout() {
+  $('#modal-checkout').hidden = true;
+}
+
+function updateCheckoutUI() {
+  const { total } = cartTotals();
+  const received = Number(state.receivedText || 0);
+  const change = received - total;
+  $('#co-total').textContent = yen(total);
+  $('#co-received').textContent = yen(received);
+  const row = $('.change-row');
+  const confirmBtn = $('#btn-confirm');
+  if (!state.receivedText) {
+    $('#co-change-label').textContent = 'お釣り';
+    $('#co-change').textContent = '—';
+    row.classList.remove('short');
+    confirmBtn.disabled = true;
+  } else if (change < 0) {
+    $('#co-change-label').textContent = '不足';
+    $('#co-change').textContent = yen(-change);
+    row.classList.add('short');
+    confirmBtn.disabled = true;
+  } else {
+    $('#co-change-label').textContent = 'お釣り';
+    $('#co-change').textContent = yen(change);
+    row.classList.remove('short');
+    confirmBtn.disabled = state.saving;
+  }
+}
+
+function onQuick(e) {
+  const btn = e.target.closest('button[data-quick]');
+  if (!btn) return;
+  const { total } = cartTotals();
+  const q = btn.dataset.quick;
+  // 「ちょうど」は合計と同額、お札ボタンは今の金額に足していく（1万円＋千円のような受け取りにも対応）
+  const next = q === 'exact' ? total : Number(state.receivedText || 0) + Number(q);
+  if (String(next).length <= MAX_DIGITS) state.receivedText = String(next);
+  updateCheckoutUI();
+}
+
+async function confirmSale() {
+  if (state.saving) return;
+  const { total } = cartTotals();
+  const received = Number(state.receivedText || 0);
+  const change = received - total;
+  if (!state.cart.length || !state.receivedText || change < 0) return;
+
+  // 二度押しで同じ会計が2件保存されないよう、保存中はボタンを止める
+  state.saving = true;
+  $('#btn-confirm').disabled = true;
+
+  const now = new Date();
+  const sale = {
+    id: newId(),
+    createdAt: now.toISOString(),
+    dayKey: dayKey(now),
+    time: jstTime(now),
+    total,
+    received,
+    change,
+    lines: state.cart.map((i) => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity, taxRate: i.taxRate })),
+  };
+
+  try {
+    await db.addSale(sale);
+    state.sales.push(sale);
+    log(`会計確定 day=${sale.dayKey} total=${total} received=${received} change=${change} lines=${sale.lines.length}`);
+    state.cart = [];
+    renderCart();
+    updateTodaySummary();
+    $('#done-change').textContent = yen(change);
+    $('#done-total').textContent = yen(total);
+    $('#done-received').textContent = yen(received);
+    $('#checkout-input').hidden = true;
+    $('#checkout-done').hidden = false;
+  } catch (e) {
+    logError('会計の保存に失敗', e);
+    alert(`保存に失敗しました。もう一度「確定」を押してください。\n${e?.message || e}`);
+  } finally {
+    state.saving = false;
+    updateCheckoutUI();
+  }
+}
+
+// ───────────────────────── 上部の表示 ─────────────────────────
+
+function updateTodaySummary() {
+  const key = dayKey();
+  const today = state.sales.filter((s) => s.dayKey === key);
+  const total = today.reduce((sum, s) => sum + s.total, 0);
+  $('#today-summary').textContent = `本日 ${today.length}件 ${yen(total)}`;
+}
+
+function updateNetStatus() {
+  const el = $('#net-status');
+  el.textContent = navigator.onLine ? 'オンライン' : 'オフライン';
+  el.classList.toggle('online', navigator.onLine);
+}
+
+// ───────────────────────── 売上履歴 ─────────────────────────
+
+function exportStatus(day) {
+  const rec = state.exports.get(day.dayKey);
+  if (!rec) return { cls: 'pending', label: '未書き出し' };
+  if (rec.total !== day.total) return { cls: 'changed', label: '書き出し後に変更あり' };
+  return { cls: 'done', label: '書き出し済み' };
+}
+
+function renderHistory() {
+  const days = [...summarizeByDay(state.sales).values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
+  const todayKey = dayKey();
+  $('#day-list').innerHTML = days.length
+    ? days
+        .map((d) => {
+          const st = exportStatus(d);
+          return `<li><button type="button" class="day-item ${d.dayKey === state.selectedDay ? 'selected' : ''}" data-day="${d.dayKey}">
+            <span class="date">${displayDay(d.dayKey)}${d.dayKey === todayKey ? '（今日）' : ''}</span>
+            <span class="amount">${yen(d.total)}</span>
+            <span class="sub">${d.count}件${d.byRate[8] ? `　8%対象 ${yen(d.byRate[8])}` : ''}</span>
+            <span class="badge ${st.cls}">${st.label}</span>
+          </button></li>`;
+        })
+        .join('')
+    : '<li class="empty muted">まだ会計がありません</li>';
+  renderDayDetail();
+}
+
+function renderDayDetail() {
+  const title = $('#day-detail-title');
+  const body = $('#day-detail-body');
+  const day = state.selectedDay && summarizeByDay(state.sales.filter((s) => s.dayKey === state.selectedDay)).get(state.selectedDay);
+  if (!day) {
+    title.textContent = '日付を選んでください';
+    body.className = 'muted';
+    body.textContent = '左の一覧から日付を選ぶと、その日の会計が表示されます。';
+    return;
+  }
+  const st = exportStatus(day);
+  title.textContent = displayDay(day.dayKey);
+  body.className = '';
+  const warn =
+    st.cls === 'changed'
+      ? `<div class="warn">freee用CSVに書き出した後で、この日の会計が追加・取消されています（書き出し時 ${yen(state.exports.get(day.dayKey).total)} → 現在 ${yen(day.total)}）。freee側の金額を直すか、freeeの取込履歴からその取り込みを削除して、もう一度書き出してください。</div>`
+      : '';
+  body.innerHTML = `
+    <div class="detail-summary">
+      <span>${day.count}件</span>
+      <span>合計 <b>${yen(day.total)}</b></span>
+      <span>10%対象 ${yen(day.byRate[10] || 0)}</span>
+      ${day.byRate[8] ? `<span>8%対象 ${yen(day.byRate[8])}</span>` : ''}
+      <span class="badge ${st.cls}">${st.label}</span>
+    </div>
+    ${warn}
+    ${day.sales
+      .map(
+        (s) => `
+      <div class="sale-card">
+        <div class="sale-head">
+          <span class="time">${escapeHtml(s.time)}</span>
+          <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
+        </div>
+        <ul class="sale-lines">
+          ${s.lines
+            .map(
+              (l) =>
+                `<li><span>${escapeHtml(l.name)} × ${l.quantity}<small class="muted">　${taxLabel(l.taxRate)}</small></span><span>${yen(l.unitPrice * l.quantity)}</span></li>`,
+            )
+            .join('')}
+        </ul>
+        <div class="sale-foot"><span>合計 <b>${yen(s.total)}</b></span><span>お預かり ${yen(s.received)}</span><span>お釣り ${yen(s.change)}</span></div>
+      </div>`,
+      )
+      .join('')}`;
+}
+
+async function cancelSale(id) {
+  const sale = state.sales.find((s) => s.id === id);
+  if (!sale) return;
+  const exported = state.exports.has(sale.dayKey);
+  const msg =
+    `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を取り消しますか？` +
+    (exported ? '\n\nこの日はfreee用CSVに書き出し済みです。取り消すとfreee側の修正も必要になります。' : '');
+  if (!confirm(msg)) return;
+  try {
+    await db.deleteSale(id);
+    state.sales = state.sales.filter((s) => s.id !== id);
+    log(`会計取消 day=${sale.dayKey} total=${sale.total}`);
+    renderHistory();
+    updateTodaySummary();
+    toast('会計を取り消しました');
+  } catch (e) {
+    logError('会計の取消に失敗', e);
+    alert(`取り消せませんでした。\n${e?.message || e}`);
+  }
+}
+
+// ───────────────────────── 書き出し ─────────────────────────
+
+function renderExport() {
+  const summaries = summarizeByDay(state.sales);
+  const todayKey = dayKey();
+  const pending = [...summaries.values()].filter((d) => !state.exports.has(d.dayKey)).sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+
+  // 営業中の「今日」は、閉店後に書き出すほうが安全なので最初はチェックを外しておく
+  $('#pending-days').innerHTML = pending.length
+    ? pending
+        .map(
+          (d) => `<li><label>
+            <input type="checkbox" value="${d.dayKey}" ${d.dayKey === todayKey ? '' : 'checked'}>
+            <span>${displayDay(d.dayKey)}${d.dayKey === todayKey ? '（今日・営業中）' : ''}　${d.count}件</span>
+            <span class="amt">${yen(d.total)}</span>
+          </label></li>`,
+        )
+        .join('')
+    : '<li class="empty">未書き出しの日はありません</li>';
+  $('#btn-build-csv').disabled = pending.length === 0;
+
+  const exported = [...state.exports.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
+  $('#exported-days').innerHTML = exported.length
+    ? exported
+        .map((r) => {
+          const now = summaries.get(r.dayKey);
+          const currentTotal = now ? now.total : 0;
+          const changed = currentTotal !== r.total;
+          return `<li>
+            <span class="grow"><b>${displayDay(r.dayKey)}</b>　${yen(r.total)}
+              ${changed ? `<span class="badge changed">変更あり（現在 ${yen(currentTotal)}）</span>` : ''}
+              <br><span class="muted small">${escapeHtml(r.exportedAt || '')} に書き出し</span></span>
+            ${currentTotal > 0 ? `<button type="button" class="btn small" data-reexport="${r.dayKey}">再出力</button>` : ''}
+            <button type="button" class="btn small ghost" data-unexport="${r.dayKey}">未書き出しに戻す</button>
+          </li>`;
+        })
+        .join('')
+    : '<li class="empty">まだありません</li>';
+
+  if (!$('#detail-month').value) $('#detail-month').value = dayKey().slice(0, 7);
+  renderStorageStatus();
+}
+
+/** 指定した日の freee 用 CSV を作り、確認用の表を表示する */
+function prepareCsv(dayKeys) {
+  const summaries = summarizeByDay(state.sales);
+  const days = dayKeys.map((k) => summaries.get(k)).filter(Boolean);
+  const warnBox = $('#csv-warning');
+  warnBox.hidden = true;
+  if (!days.length) {
+    toast('書き出す売上がありません');
+    return;
+  }
+  const needs8 = days.some((d) => (d.byRate[8] || 0) > 0);
+  const missing = missingSettings(state.settings, needs8);
+  if (missing.length) {
+    warnBox.textContent = `設定画面で次の項目を入力してください：${missing.join('、')}`;
+    warnBox.hidden = false;
+    return;
+  }
+  const rows = buildFreeeRows(days, state.settings);
+  const header = rows[0];
+  const col = (name) => header.indexOf(name);
+  const show = ['発生日', '管理番号', '勘定科目', '税区分', '金額', '決済口座'];
+  const total = days.reduce((s, d) => s + d.total, 0);
+  $('#csv-preview').innerHTML = `<table>
+      <thead><tr>${show.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows
+        .slice(1)
+        .map((r) => `<tr>${show.map((h) => `<td class="${h === '金額' ? 'num' : ''}">${h === '金額' ? yen(r[col(h)]) : escapeHtml(r[col(h)])}</td>`).join('')}</tr>`)
+        .join('')}</tbody>
+      <tfoot><tr><td colspan="4">${days.length}日分・${rows.length - 1}行</td><td class="num"><b>${yen(total)}</b></td><td></td></tr></tfoot>
+    </table>`;
+  state.pendingCsv = {
+    csv: toCsv(rows),
+    filename: freeeFileName(days.map((d) => d.dayKey)),
+    days: days.map((d) => ({ dayKey: d.dayKey, total: d.total, byRate: { ...d.byRate } })),
+  };
+  $('#csv-result').hidden = false;
+  $('#csv-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function shareCsv() {
+  const p = state.pendingCsv;
+  if (!p) return;
+  const ok = await saveFile(p.filename, p.csv, 'text/csv');
+  if (!ok) {
+    toast('キャンセルしました（書き出し済みにはしていません）');
+    return;
+  }
+  const exportedAt = `${jstTimestamp()} JST`;
+  const records = p.days.map((d) => ({ ...d, exportedAt, fileName: p.filename }));
+  try {
+    await db.putExports(records);
+    for (const r of records) state.exports.set(r.dayKey, r);
+    log(`freee用CSV書き出し ${p.filename} days=${records.length}`);
+  } catch (e) {
+    logError('書き出し記録の保存に失敗', e);
+  }
+  state.pendingCsv = null;
+  $('#csv-result').hidden = true;
+  renderExport();
+  toast('保存しました。freee会計で取り込んでください');
+}
+
+async function renderStorageStatus() {
+  const parts = [];
+  try {
+    if (navigator.storage?.persisted) {
+      parts.push((await navigator.storage.persisted()) ? 'データ保護：有効' : 'データ保護：未許可（バックアップをこまめに）');
+    }
+    if (navigator.storage?.estimate) {
+      const { usage = 0 } = await navigator.storage.estimate();
+      parts.push(`使用量 約${Math.max(1, Math.round(usage / 1024))}KB`);
+    }
+  } catch {
+    /* 取得できない環境では表示しないだけ */
+  }
+  const last = localStorage.getItem('regi.lastBackup');
+  parts.push(last ? `最終バックアップ ${last}` : 'バックアップ未実施');
+  $('#storage-status').textContent = parts.join('　／　');
+}
+
+async function onRestore(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = parseBackup(await file.text());
+    const ok = confirm(
+      `バックアップの会計 ${data.sales.length}件を読み込みます。\n今ある会計は消えず、同じ会計は上書きされます。\n設定とよく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
+    );
+    if (!ok) return;
+    await db.restore(data);
+    if (data.settings) {
+      state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+      saveSettings(state.settings);
+    }
+    if (data.presets) {
+      state.presets = data.presets;
+      savePresets(state.presets);
+    }
+    await loadData();
+    log(`バックアップから復元 sales=${data.sales.length}`);
+    renderAll();
+    toast('復元しました');
+  } catch (err) {
+    logError('復元に失敗', err);
+    alert(`復元できませんでした。\n${err?.message || err}`);
+  }
+}
+
+// ───────────────────────── 設定 ─────────────────────────
+
+const SETTING_FIELDS = [
+  ['#set-account', 'accountItem'],
+  ['#set-tax10', 'taxName10'],
+  ['#set-tax8', 'taxName8'],
+  ['#set-wallet', 'wallet'],
+  ['#set-partner', 'partner'],
+  ['#set-item', 'item'],
+];
+
+function renderSettings() {
+  for (const [sel, key] of SETTING_FIELDS) $(sel).value = state.settings[key] ?? '';
+  $('#set-segments').checked = !!state.settings.includeSegments;
+  $('#preset-list').innerHTML = state.presets.length
+    ? state.presets
+        .map(
+          (p, i) => `<li>
+            <span class="grow"><b>${escapeHtml(p.name)}</b>　${yen(p.price)}　<span class="muted">${taxLabel(p.taxRate)}</span></span>
+            <button type="button" class="btn small" data-preset-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+            <button type="button" class="btn small ghost danger" data-preset-del="${i}">削除</button>
+          </li>`,
+        )
+        .join('')
+    : '<li class="empty">まだ登録されていません</li>';
+  $('#app-version').textContent = `バージョン ${APP_VERSION}`;
+}
+
+function onSaveSettings() {
+  const next = { ...state.settings };
+  for (const [sel, key] of SETTING_FIELDS) next[key] = $(sel).value.trim();
+  next.includeSegments = $('#set-segments').checked;
+  state.settings = next;
+  saveSettings(next);
+  log('設定を保存');
+  toast('設定を保存しました');
+}
+
+function onAddPreset() {
+  const name = $('#preset-name').value.trim();
+  const priceText = $('#preset-price').value.replace(/[^\d０-９]/g, '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const price = Number(priceText);
+  if (!name || !(price > 0) || priceText.length > MAX_DIGITS) {
+    toast('品名と金額を入力してください');
+    return;
+  }
+  state.presets.push({ id: newId(), name, price, taxRate: Number($('#preset-tax').value) });
+  savePresets(state.presets);
+  $('#preset-name').value = '';
+  $('#preset-price').value = '';
+  renderSettings();
+  renderPresets();
+}
+
+// ───────────────────────── 画面切り替え ─────────────────────────
+
+function switchTab(tab) {
+  state.tab = tab;
+  for (const name of ['register', 'history', 'export', 'settings']) {
+    $(`#screen-${name}`).hidden = name !== tab;
+  }
+  $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'history') renderHistory();
+  if (tab === 'export') renderExport();
+  if (tab === 'settings') renderSettings();
+  $('main').scrollTop = 0;
+}
+
+function renderAll() {
+  renderPresets();
+  renderCart();
+  updatePriceUI();
+  updateTodaySummary();
+  switchTab(state.tab);
+}
+
+async function loadData() {
+  state.sales = await db.getAllSales();
+  state.exports = new Map((await db.getAllExports()).map((r) => [r.dayKey, r]));
+}
+
+// ───────────────────────── イベント登録 ─────────────────────────
+
+function bindEvents() {
+  buildKeypad($('#keypad-price'), {
+    actionId: 'btn-add',
+    actionLabel: '追加',
+    onKey: (key) => {
+      // 品名入力中にテンキーを押したらキーボードを閉じる（テンキーが隠れないように）
+      if (document.activeElement === $('#in-name')) $('#in-name').blur();
+      state.priceText = applyKey(state.priceText, key);
+      updatePriceUI();
+    },
+    onAction: onAddManual,
+  });
+  buildKeypad($('#keypad-received'), {
+    actionId: 'btn-confirm',
+    actionLabel: '確定',
+    onKey: (key) => {
+      state.receivedText = applyKey(state.receivedText, key);
+      updateCheckoutUI();
+    },
+    onAction: confirmSale,
+  });
+
+  $('#in-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') e.target.blur();
+  });
+  $('.reg-input').addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'qty-inc') state.quantity = Math.min(state.quantity + 1, 99);
+    if (act === 'qty-dec') state.quantity = Math.max(state.quantity - 1, 1);
+    const rateBtn = e.target.closest('#tax-seg button');
+    if (rateBtn) state.taxRate = Number(rateBtn.dataset.rate);
+    const preset = e.target.closest('[data-preset]');
+    if (preset) {
+      const p = state.presets.find((x) => x.id === preset.dataset.preset);
+      if (p) addToCart(p.name, p.price, 1, p.taxRate);
+    }
+    updatePriceUI();
+  });
+  $('#cart-list').addEventListener('click', onCartAction);
+  $('#btn-clear-cart').addEventListener('click', () => {
+    if (state.cart.length && confirm('カートの商品をすべて取り消しますか？')) {
+      state.cart = [];
+      renderCart();
+    }
+  });
+  $('#btn-checkout').addEventListener('click', openCheckout);
+
+  $('#btn-checkout-back').addEventListener('click', closeCheckout);
+  $('#quick-buttons').addEventListener('click', onQuick);
+  $('#btn-next').addEventListener('click', closeCheckout);
+
+  $('#tabbar').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tab]');
+    if (btn) switchTab(btn.dataset.tab);
+  });
+
+  $('#day-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-day]');
+    if (!btn) return;
+    state.selectedDay = btn.dataset.day;
+    renderHistory();
+  });
+  $('#day-detail-body').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cancel]');
+    if (btn) cancelSale(btn.dataset.cancel);
+  });
+
+  $('#btn-build-csv').addEventListener('click', () => {
+    const keys = $$('#pending-days input:checked').map((i) => i.value);
+    if (!keys.length) {
+      toast('書き出す日を選んでください');
+      return;
+    }
+    prepareCsv(keys);
+  });
+  $('#pending-days').addEventListener('change', () => {
+    // 選択を変えたら、作成済みの内容は古くなるので隠す
+    state.pendingCsv = null;
+    $('#csv-result').hidden = true;
+  });
+  $('#btn-share-csv').addEventListener('click', shareCsv);
+  $('#exported-days').addEventListener('click', async (e) => {
+    const re = e.target.closest('[data-reexport]');
+    const un = e.target.closest('[data-unexport]');
+    if (re) {
+      const ok = confirm('この日はすでに書き出し済みです。\nfreeeに同じ内容を2回取り込むと、売上が二重に登録されます。\n（freee側で前回の取り込みを削除してから取り込み直す場合などに使ってください）\n再出力しますか？');
+      if (ok) prepareCsv([re.dataset.reexport]);
+    }
+    if (un && confirm('この日を「未書き出し」に戻しますか？\n（freeeへの取り込みに失敗した場合などに使います）')) {
+      await db.deleteExport(un.dataset.unexport);
+      state.exports.delete(un.dataset.unexport);
+      renderExport();
+    }
+  });
+
+  $('#btn-detail-csv').addEventListener('click', () => {
+    const month = $('#detail-month').value; // 例: "2026-12"
+    const sales = state.sales.filter((s) => !month || s.dayKey.startsWith(month));
+    if (!sales.length) {
+      toast('この月の会計はありません');
+      return;
+    }
+    saveFile(`regi_meisai_${month ? month.replace('-', '') : 'all'}.csv`, buildDetailCsv(sales), 'text/csv').then((ok) => ok && toast('明細CSVを保存しました'));
+  });
+
+  $('#btn-backup').addEventListener('click', () => {
+    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets });
+    saveFile(`regi_backup_${dayKey().replaceAll('-', '')}.json`, text, 'application/json').then((ok) => {
+      if (!ok) return;
+      localStorage.setItem('regi.lastBackup', `${jstTimestamp()} JST`);
+      renderStorageStatus();
+      toast('バックアップを保存しました');
+    });
+  });
+  $('#in-restore').addEventListener('change', onRestore);
+
+  $('#btn-save-settings').addEventListener('click', onSaveSettings);
+  $('#btn-reset-settings').addEventListener('click', () => {
+    if (!confirm('freee取り込みの設定を初期値に戻しますか？')) return;
+    state.settings = { ...DEFAULT_SETTINGS };
+    saveSettings(state.settings);
+    renderSettings();
+  });
+  $('#btn-add-preset').addEventListener('click', onAddPreset);
+  $('#preset-list').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-preset-del]');
+    const up = e.target.closest('[data-preset-up]');
+    if (del) {
+      const p = state.presets[Number(del.dataset.presetDel)];
+      if (p && confirm(`「${p.name}」を削除しますか？`)) state.presets.splice(Number(del.dataset.presetDel), 1);
+    }
+    if (up) {
+      const i = Number(up.dataset.presetUp);
+      if (i > 0) [state.presets[i - 1], state.presets[i]] = [state.presets[i], state.presets[i - 1]];
+    }
+    if (del || up) {
+      savePresets(state.presets);
+      renderSettings();
+      renderPresets();
+    }
+  });
+
+  window.addEventListener('online', updateNetStatus);
+  window.addEventListener('offline', updateNetStatus);
+  // 日付が変わったときや、しばらく閉じていたあとに戻ったときに「本日」の表示を更新する
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateTodaySummary();
+  });
+
+  $('#btn-reload').addEventListener('click', () => {
+    if (state.cart.length && !confirm('カートに商品があります。再読み込みするとカートは空になります。よろしいですか？')) return;
+    location.reload();
+  });
+}
+
+// ───────────────────────── オフライン対応 ─────────────────────────
+
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then(() => log('Service Worker 登録完了'))
+    .catch((e) => logError('Service Worker 登録失敗', e));
+  // 新しい版が有効になったら知らせる（会計中に勝手に再読み込みしないよう、ボタンで反映）
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) $('#update-banner').hidden = false;
+  });
+}
+
+async function requestPersistentStorage() {
+  // ブラウザに「このデータは消さないで」と依頼する（許可されるかはブラウザ次第）
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) {
+      const granted = await navigator.storage.persist();
+      log(`永続ストレージ要求 granted=${granted}`);
+    }
+  } catch (e) {
+    logError('永続ストレージ要求に失敗', e);
+  }
+}
+
+async function init() {
+  bindEvents();
+  updateNetStatus();
+  try {
+    await loadData();
+  } catch (e) {
+    logError('データの読み込みに失敗', e);
+    alert('データを読み込めませんでした。プライベートブラウズでは使えません。ホーム画面のアイコンから起動してください。');
+  }
+  renderAll();
+  setupServiceWorker();
+  requestPersistentStorage();
+  log(`起動 version=${APP_VERSION} sales=${state.sales.length}`);
+}
+
+init();
