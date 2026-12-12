@@ -23,7 +23,11 @@
   --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   --num: ui-rounded, "SF Pro Rounded", -apple-system, "Hiragino Sans", sans-serif;
   color-scheme: light dark;
+  /* 画面上端の余白。ふだんは端末が知らせる安全領域の値を使う */
+  --top-inset: env(safe-area-inset-top, 0px);
 }
+/* ホーム画面から起動したとき：iPad のステータスバー（約24px）が重なっても上部が隠れないようにする（2026-12-13 追加） */
+html.standalone { --top-inset: max(env(safe-area-inset-top, 0px), 24px); }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -80,7 +84,7 @@ h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 10px) 20px 10px;
+  padding: calc(var(--top-inset) + 10px) 20px 10px;
   border-bottom: 1px solid var(--line);
 }
 .brand { font-size: 1.1rem; margin: 0; letter-spacing: .04em; }
@@ -257,10 +261,10 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
   background: var(--bg);
   width: 100%; max-width: 1100px;
   overflow-y: auto;
-  padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 16px);
+  padding: calc(var(--top-inset) + 12px) 20px calc(env(safe-area-inset-bottom) + 16px);
 }
 @media (min-width: 760px) {
-  .modal { align-items: center; padding: 24px; }
+  .modal { align-items: center; padding: calc(var(--top-inset) + 24px) 24px 24px; }
   .sheet { border-radius: 20px; max-height: 100%; }
 }
 .sheet-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; }
@@ -379,7 +383,7 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .modal.manual-modal { align-items: stretch; padding: 0; background: var(--bg); }
 .manual-sheet {
   display: flex; flex-direction: column; width: 100%; height: 100%;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--top-inset);
 }
 .manual-head {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -387,3 +391,18 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 }
 #manual-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
 .cart-list .empty small { display: block; margin-top: 6px; font-size: .85rem; }
+
+/* ───────── 大きい画面（iPad Pro 12.9インチなど）（2026-12-13 追加） ─────────
+   理由: 画面の下半分が空いてしまうので、テンキーと金額表示を大きくして押しやすくする */
+@media (min-width: 1200px) and (min-height: 900px) {
+  .keypad button { min-height: 84px; font-size: 2rem; }
+  .keypad .key-action { font-size: 1.6rem; }
+  .price-box .amount-display { font-size: 3.2rem; min-height: 80px; }
+  .preset-btn { min-height: 64px; font-size: 1.05rem; }
+  .btn.big { min-height: 72px; font-size: 1.35rem; }
+  .cart-list { max-height: 52vh; }
+  .total { font-size: 3rem; }
+  .co-row .amount-display { font-size: 2.8rem; }
+  .change-amount { font-size: 3.6rem; }
+  .quick .btn { min-height: 64px; font-size: 1.1rem; }
+}

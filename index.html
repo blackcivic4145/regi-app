@@ -19,6 +19,13 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // ホーム画面から起動したときは html に standalone を付ける
+    // 理由: iPad では時計・電池のステータスバーが画面の上に重なるため、その分の余白をCSSで確保する（2026-12-13 追加）
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+      document.documentElement.classList.add('standalone');
+    }
+  </script>
   <title>かんたんレジ</title>
 </head>
 <body>

@@ -8,7 +8,7 @@ import { dayKey, jstTime, jstTimestamp, displayDay, yen, log, logError, escapeHt
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
 import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
