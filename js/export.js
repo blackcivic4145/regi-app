@@ -103,7 +103,8 @@ export function freeeFileName(dayKeys) {
 
 /** 会計の明細CSV（帳簿の控え・確認用） */
 export function buildDetailCsv(sales) {
-  const rows = [['会計ID', '日付', '時刻', '品名', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り']];
+  // 2026-12-13: 大カテゴリー・中カテゴリーの列を追加
+  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り']];
   const sorted = [...sales].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   for (const sale of sorted) {
     sale.lines.forEach((line, i) => {
@@ -112,6 +113,8 @@ export function buildDetailCsv(sales) {
         slashDate(sale.dayKey),
         sale.time,
         line.name,
+        line.majorName || '',
+        line.minorName || '',
         line.unitPrice,
         line.quantity,
         line.unitPrice * line.quantity,
@@ -127,7 +130,7 @@ export function buildDetailCsv(sales) {
 }
 
 /** バックアップ（JSON） */
-export function buildBackup({ sales, exports, settings, presets }) {
+export function buildBackup({ sales, exports, settings, presets, categories = [] }) {
   return JSON.stringify(
     {
       app: 'regi-app',
@@ -137,6 +140,7 @@ export function buildBackup({ sales, exports, settings, presets }) {
       exports,
       settings,
       presets,
+      categories,
     },
     null,
     2,
@@ -158,5 +162,6 @@ export function parseBackup(text) {
     exports: Array.isArray(data.exports) ? data.exports : [],
     settings: data.settings && typeof data.settings === 'object' ? data.settings : null,
     presets: Array.isArray(data.presets) ? data.presets : null,
+    categories: Array.isArray(data.categories) ? data.categories : null,
   };
 }

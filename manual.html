@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -34,8 +34,10 @@
     <li><a href="#overview">画面の見方</a></li>
     <li><a href="#register">レジ画面のくわしい使い方</a></li>
     <li><a href="#checkout">お会計画面のくわしい使い方</a></li>
+    <li><a href="#categories">カテゴリーを作る</a></li>
     <li><a href="#presets">よく使う商品を登録する</a></li>
     <li><a href="#history">売上履歴と会計の取消</a></li>
+    <li><a href="#graph">グラフで売上を見る</a></li>
     <li><a href="#export">freee用CSVを書き出す</a></li>
     <li><a href="#freee">freee会計に取り込む</a></li>
     <li><a href="#export-more">書き出し済みの日・明細・バックアップ</a></li>
@@ -62,17 +64,19 @@
     <div class="shot-frame">
       <img src="manual/img/register.jpg" width="1770" height="1230" alt="レジ画面" loading="lazy" decoding="async">
       <span class="mark tap" style="left:2.71%;top:10.37%;width:45.59%;height:15.85%"><b>1</b></span>
-      <span class="mark tap" style="left:2.71%;top:56.71%;width:34.24%;height:33.41%"><b>2</b></span>
-      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>3</b></span>
-      <span class="mark tap" style="left:51.69%;top:48.93%;width:45.59%;height:8.54%"><b>4</b></span>
+      <span class="mark tap" style="left:21.69%;top:29.51%;width:26.61%;height:7.07%"><b>2</b></span>
+      <span class="mark tap" style="left:2.71%;top:56.71%;width:34.24%;height:33.41%"><b>3</b></span>
+      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:51.36%;width:45.59%;height:8.54%"><b>5</b></span>
     </div>
     <figcaption>レジ画面</figcaption>
   </figure>
   <ol class="callouts">
-    <li><span class="n tap">1</span><div><b>よく使う商品</b>ボタンを押すだけでカートに入ります。2回押すと数量が2になります。</div></li>
-    <li><span class="n tap">2</span><div><b>テンキー</b>ボタンにない商品は、金額（税込）を打ちます。品名は空欄のままでもかまいません。</div></li>
-    <li><span class="n tap">3</span><div><b>追加</b>打った金額の商品がカート（右側）に入ります。</div></li>
-    <li><span class="n tap">4</span><div><b>会計へ進む</b>商品を全部入れたら押します。</div></li>
+    <li><span class="n tap">1</span><div><b>よく使う商品</b>ボタンを押すだけでカートに入ります。カテゴリーも自動で付きます。2回押すと数量が2になります。</div></li>
+    <li><span class="n tap">2</span><div><b>カテゴリー</b>ボタンにない商品は、先に大カテゴリー・中カテゴリーを選びます。選んだカテゴリーは、次の商品でもそのまま残ります。</div></li>
+    <li><span class="n tap">3</span><div><b>テンキー</b>金額（税込）を打ちます。品名は空欄のままでもかまいません。</div></li>
+    <li><span class="n tap">4</span><div><b>追加</b>打った金額の商品がカート（右側）に入ります。</div></li>
+    <li><span class="n tap">5</span><div><b>会計へ進む</b>商品を全部入れたら押します。</div></li>
   </ol>
 
   <div class="step"><span class="step-no">2</span><h3>お預かり金額を入れて「確定」</h3></div>
@@ -157,7 +161,7 @@
     <li><span class="n look">1</span><div><b>本日の件数と合計</b>今日の会計の数と売上の合計です。日付が変わると自動で0件から始まります。</div></li>
     <li><span class="n look">2</span><div><b>オンライン／オフライン</b>ネットにつながっているかどうかの表示です。「オフライン」でも会計はできます。</div></li>
     <li><span class="n tap">3</span><div><b>使い方</b>この説明書を開きます。会計の途中で開いても、閉じればカートはそのまま残っています。</div></li>
-    <li><span class="n tap">4</span><div><b>下のタブ</b>「レジ」「売上履歴」「書き出し」「設定」の4つの画面を切り替えます。</div></li>
+    <li><span class="n tap">4</span><div><b>下のタブ</b>「レジ」「売上履歴」「グラフ」「書き出し」「設定」の5つの画面を切り替えます。</div></li>
   </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
@@ -168,31 +172,33 @@
     <div class="shot-frame">
       <img src="manual/img/register.jpg" width="1770" height="1230" alt="レジ画面の各部分" loading="lazy" decoding="async">
       <span class="mark tap" style="left:2.71%;top:10.37%;width:45.59%;height:15.85%"><b>1</b></span>
-      <span class="mark tap" style="left:2.71%;top:29.51%;width:45.59%;height:7.07%"><b>2</b></span>
-      <span class="mark look" style="left:2.71%;top:39.88%;width:45.59%;height:9.02%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:49.27%;width:13.4%;height:7.07%"><b>4</b></span>
-      <span class="mark tap" style="left:32.16%;top:49.15%;width:16.14%;height:7.32%"><b>5</b></span>
-      <span class="mark tap" style="left:36.78%;top:56.71%;width:11.53%;height:16.83%"><b>6</b></span>
-      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>7</b></span>
-      <span class="mark tap" style="left:85.08%;top:19.66%;width:12.03%;height:5.61%"><b>8</b></span>
-      <span class="mark tap" style="left:85.3%;top:10.37%;width:11.98%;height:5.61%"><b>9</b></span>
-      <span class="mark look" style="left:51.69%;top:37.22%;width:45.59%;height:11.71%"><b>10</b></span>
-      <span class="mark tap" style="left:51.69%;top:48.93%;width:45.59%;height:8.54%"><b>11</b></span>
+      <span class="mark tap" style="left:2.71%;top:29.51%;width:18.98%;height:7.07%"><b>2</b></span>
+      <span class="mark tap" style="left:21.69%;top:29.51%;width:26.61%;height:7.07%"><b>3</b></span>
+      <span class="mark look" style="left:2.71%;top:39.88%;width:45.59%;height:9.02%"><b>4</b></span>
+      <span class="mark tap" style="left:2.71%;top:49.27%;width:13.4%;height:7.07%"><b>5</b></span>
+      <span class="mark tap" style="left:32.16%;top:49.15%;width:16.14%;height:7.32%"><b>6</b></span>
+      <span class="mark tap" style="left:36.78%;top:56.71%;width:11.53%;height:16.83%"><b>7</b></span>
+      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>8</b></span>
+      <span class="mark tap" style="left:85.08%;top:20.27%;width:12.03%;height:5.61%"><b>9</b></span>
+      <span class="mark tap" style="left:85.3%;top:10.37%;width:11.98%;height:5.61%"><b>10</b></span>
+      <span class="mark look" style="left:51.69%;top:39.66%;width:45.59%;height:11.71%"><b>11</b></span>
+      <span class="mark tap" style="left:51.69%;top:51.36%;width:45.59%;height:8.54%"><b>12</b></span>
     </div>
     <figcaption>レジ画面の各部分</figcaption>
   </figure>
   <ol class="callouts">
     <li><span class="n tap">1</span><div><b>よく使う商品</b>押すと1個カートに入ります。「軽」と書いてあるものは軽減税率（8%）の商品です。登録のしかたは<a href="#presets">よく使う商品を登録する</a>を見てください。</div></li>
     <li><span class="n tap">2</span><div><b>品名</b>押すとキーボードが出ます。空欄のまま追加すると「商品」という名前になります。テンキーを押すとキーボードは自動で閉じます。</div></li>
-    <li><span class="n look">3</span><div><b>金額（税込）</b>テンキーで打った金額が表示されます。消費税込みの金額を打ってください。</div></li>
-    <li><span class="n tap">4</span><div><b>数量</b>「＋」「−」で数を変えます。追加すると1に戻ります。</div></li>
-    <li><span class="n tap">5</span><div><b>税率</b>ふつうの商品は「10%」、食料品など軽減税率の商品は「8%（軽）」を選びます。<b>次の商品を追加しても選んだ税率のまま</b>なので、切り替え忘れに気をつけてください。</div></li>
-    <li><span class="n tap">6</span><div><b>⌫ と C</b>⌫ は1文字消す、C は金額を全部消します。</div></li>
-    <li><span class="n tap">7</span><div><b>追加</b>カートに入れます。金額が0円のときは押せません。品名・金額・税率が同じ商品は1行にまとまり、数量が増えます。</div></li>
-    <li><span class="n tap">8</span><div><b>カートの − ＋ ✕</b>数量を減らす・増やす・その商品を消す、です。</div></li>
-    <li><span class="n tap">9</span><div><b>すべて取り消す</b>カートを空にします（確認が出ます）。</div></li>
-    <li><span class="n look">10</span><div><b>合計</b>カートの合計（税込）です。8%の商品があるときは、税率ごとの金額も表示されます。</div></li>
-    <li><span class="n tap">11</span><div><b>会計へ進む</b>お会計画面に進みます。</div></li>
+    <li><span class="n tap">3</span><div><b>大カテゴリー・中カテゴリー</b>手で打つ商品のカテゴリーを選びます。大カテゴリーを選ぶと、その中の中カテゴリーだけが選べます。<b>次の商品を追加しても選んだまま</b>です。カテゴリーを付けない商品は「未分類」にします。カテゴリーを1つも作っていないときは、この欄は表示されません（<a href="#categories">カテゴリーを作る</a>）。</div></li>
+    <li><span class="n look">4</span><div><b>金額（税込）</b>テンキーで打った金額が表示されます。消費税込みの金額を打ってください。</div></li>
+    <li><span class="n tap">5</span><div><b>数量</b>「＋」「−」で数を変えます。追加すると1に戻ります。</div></li>
+    <li><span class="n tap">6</span><div><b>税率</b>ふつうの商品は「10%」、食料品など軽減税率の商品は「8%（軽）」を選びます。<b>次の商品を追加しても選んだ税率のまま</b>なので、切り替え忘れに気をつけてください。</div></li>
+    <li><span class="n tap">7</span><div><b>⌫ と C</b>⌫ は1文字消す、C は金額を全部消します。</div></li>
+    <li><span class="n tap">8</span><div><b>追加</b>カートに入れます。金額が0円のときは押せません。品名・金額・税率・カテゴリーが同じ商品は1行にまとまり、数量が増えます。</div></li>
+    <li><span class="n tap">9</span><div><b>カートの − ＋ ✕</b>数量を減らす・増やす・その商品を消す、です。商品名の下に、付いているカテゴリーが表示されます。</div></li>
+    <li><span class="n tap">10</span><div><b>すべて取り消す</b>カートを空にします（確認が出ます）。</div></li>
+    <li><span class="n look">11</span><div><b>合計</b>カートの合計（税込）です。8%の商品があるときは、税率ごとの金額も表示されます。</div></li>
+    <li><span class="n tap">12</span><div><b>会計へ進む</b>お会計画面に進みます。</div></li>
   </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
@@ -226,17 +232,42 @@
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
+<section id="categories">
+  <h2>カテゴリーを作る</h2>
+  <p>下のタブの「設定」を開くと、右側に「カテゴリー」があります。大カテゴリー（例：ドリンク・フード・グッズ）の中に、中カテゴリー（例：コーヒー・ティー）を作れます。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/settings_categories.jpg" width="879" height="1304" alt="設定画面の「カテゴリー」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:90.56%;width:91.81%;height:6.67%"><b>1</b></span>
+      <span class="mark tap" style="left:57.97%;top:17.03%;width:35.72%;height:5.29%"><b>2</b></span>
+      <span class="mark tap" style="left:9.39%;top:33.14%;width:84.3%;height:6.21%"><b>3</b></span>
+      <span class="mark tap" style="left:57.97%;top:22.32%;width:35.72%;height:5.29%"><b>4</b></span>
+    </div>
+    <figcaption>設定画面の「カテゴリー」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>大カテゴリーを追加</b>名前を入れて「大カテゴリーを追加」を押します。</div></li>
+    <li><span class="n tap">2</span><div><b>名前変更・↑・削除</b>大カテゴリーの名前を変える、並び順を上げる、削除する、です。左の小さな四角は<b>グラフでの色</b>で、並び順で決まります（よく使う大カテゴリーを上にしておくと、グラフの色が見分けやすくなります）。</div></li>
+    <li><span class="n tap">3</span><div><b>中カテゴリーを追加</b>その大カテゴリーの下に中カテゴリーを作ります。</div></li>
+    <li><span class="n tap">4</span><div><b>中カテゴリーの名前変更・↑・削除</b>大カテゴリーと同じように操作できます。</div></li>
+  </ol>
+  <div class="note"><b>名前を変えたり削除したりしても、売上の記録は消えません</b>名前を変えたカテゴリーは、グラフでは新しい名前で集計されます。削除したカテゴリーの売上は、記録したときの名前のまま残り、グラフでは「その他」の中に入ります。</div>
+  <p class="muted small">大カテゴリーは8つまでがおすすめです。円グラフでは、金額の大きい6つまでを色分けし、残りは「その他」にまとめます（表にはすべて表示されます）。</p>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
 <section id="presets">
   <h2>よく使う商品を登録する</h2>
   <p>下のタブの「設定」を開くと、右側に「よく使う商品」があります。</p>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/settings.jpg" width="1770" height="1292" alt="設定画面の「よく使う商品」" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:51.69%;top:54.36%;width:18.44%;height:6.74%"><b>1</b></span>
-      <span class="mark tap" style="left:69.97%;top:54.36%;width:11.4%;height:6.74%"><b>2</b></span>
-      <span class="mark tap" style="left:81.2%;top:54.36%;width:9.65%;height:6.74%"><b>3</b></span>
-      <span class="mark tap" style="left:90.68%;top:54.36%;width:6.61%;height:6.74%"><b>4</b></span>
-      <span class="mark look" style="left:51.69%;top:20.09%;width:45.59%;height:34.26%"><b>5</b></span>
+      <img src="manual/img/settings_presets.jpg" width="879" height="956" alt="設定画面の「よく使う商品」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:78.34%;width:43.31%;height:9.11%"><b>1</b></span>
+      <span class="mark tap" style="left:47.06%;top:78.34%;width:26.67%;height:9.11%"><b>2</b></span>
+      <span class="mark tap" style="left:73.39%;top:78.34%;width:22.51%;height:9.11%"><b>3</b></span>
+      <span class="mark tap" style="left:4.1%;top:87.13%;width:69.64%;height:9.11%"><b>4</b></span>
+      <span class="mark tap" style="left:73.39%;top:87.13%;width:22.51%;height:9.11%"><b>5</b></span>
+      <span class="mark look" style="left:4.1%;top:17.58%;width:91.81%;height:60.75%"><b>6</b></span>
     </div>
     <figcaption>設定画面の「よく使う商品」</figcaption>
   </figure>
@@ -244,8 +275,9 @@
     <li><span class="n tap">1</span><div><b>品名</b>商品の名前を入れます。</div></li>
     <li><span class="n tap">2</span><div><b>税込金額</b>消費税込みの値段を入れます。</div></li>
     <li><span class="n tap">3</span><div><b>税率</b>10% か 8%（軽）を選びます。</div></li>
-    <li><span class="n tap">4</span><div><b>追加</b>登録されて、レジ画面にボタンが並びます。</div></li>
-    <li><span class="n look">5</span><div><b>登録した商品</b>「↑」でレジ画面の並び順を前にできます。「削除」で消せます。値段を変えるときは、削除してから登録し直してください。</div></li>
+    <li><span class="n tap">4</span><div><b>カテゴリー</b>大カテゴリーと中カテゴリーを選びます。レジでボタンを押したとき、このカテゴリーが自動で付きます。</div></li>
+    <li><span class="n tap">5</span><div><b>追加</b>登録されて、レジ画面にボタンが並びます。ボタンの左端の色は大カテゴリーの色です。</div></li>
+    <li><span class="n look">6</span><div><b>登録した商品</b>「↑」でレジ画面の並び順を前にできます。「削除」で消せます。値段やカテゴリーを変えるときは、削除してから登録し直してください。</div></li>
   </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
@@ -274,6 +306,32 @@
     <tr><td>書き出し済み</td><td>CSVに書き出し済みで、その後の変更もありません。</td></tr>
     <tr><td>書き出し後に変更あり</td><td>書き出した後に、会計の追加や取消がありました。freee側の金額と合わなくなっています（<a href="#export-more">対処のしかた</a>）。</td></tr>
   </table>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="graph">
+  <h2>グラフで売上を見る</h2>
+  <p>下のタブの「グラフ」を押すと、期間を指定して、カテゴリーごとの売上の比率と金額を円グラフで見られます。最初は「今月1日〜今日」が表示されます。金額はすべて税込です。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/graph.jpg" width="1770" height="1605" alt="グラフ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:6.01%;top:7.94%;width:34.49%;height:5.42%"><b>1</b></span>
+      <span class="mark look" style="left:2.71%;top:13.36%;width:94.58%;height:3.36%"><b>2</b></span>
+      <span class="mark tap" style="left:10.68%;top:24.13%;width:29.66%;height:30.01%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:61.57%;width:45.59%;height:5.7%"><b>4</b></span>
+      <span class="mark look" style="left:51.69%;top:24.13%;width:45.59%;height:46.92%"><b>5</b></span>
+      <span class="mark look" style="left:51.69%;top:74.98%;width:45.59%;height:21.68%"><b>6</b></span>
+    </div>
+    <figcaption>グラフ画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>期間</b>開始日と終了日を押して選びます。選ぶとすぐにグラフが変わります。1日だけ見たいときは、両方を同じ日にします。</div></li>
+    <li><span class="n look">2</span><div><b>期間の合計</b>選んだ期間の売上合計と会計の件数です。</div></li>
+    <li><span class="n tap">3</span><div><b>大カテゴリー別の円グラフ</b>色の部分を押すと、その大カテゴリーが選ばれ、真ん中に名前・金額・比率が出ます。輪の外の数字は比率です（小さすぎる部分は省略）。</div></li>
+    <li><span class="n tap">4</span><div><b>大カテゴリー別の表</b>金額の大きい順に、金額と比率が並びます。行を押しても選べます。「未分類」はカテゴリーを付けなかった商品です。</div></li>
+    <li><span class="n look">5</span><div><b>中カテゴリー別</b>選んだ大カテゴリーの中の内訳です。ここも色の部分や行を押すと、真ん中に金額と比率が出ます。</div></li>
+    <li><span class="n look">6</span><div><b>商品別</b>選んだ大カテゴリーの中で、どの商品がいくつ・いくら売れたかの表です。</div></li>
+  </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
@@ -342,8 +400,8 @@
     <li><span class="n tap">2</span><div><b>修正済みにする</b>freee会計の取引の金額を手で直したあとに押すと、「変更あり」の表示が消えます。</div></li>
     <li><span class="n tap">3</span><div><b>再出力</b>今の内容でCSVを作り直します。freeeで前回の取り込みを削除してから取り込み直すときに使います。</div></li>
     <li><span class="n tap">4</span><div><b>未書き出しに戻す</b>freeeへの取り込みに失敗したときなどに、「未書き出し」に戻します。</div></li>
-    <li><span class="n tap">5</span><div><b>明細CSV</b>月を選んで保存すると、1会計ごとの品名・金額・お預かり・お釣りの一覧になります。帳簿の控えとして保管できます。</div></li>
-    <li><span class="n tap">6</span><div><b>バックアップを保存</b>売上・設定・よく使う商品をまとめて1つのファイルに保存します。</div></li>
+    <li><span class="n tap">5</span><div><b>明細CSV</b>月を選んで保存すると、1会計ごとの品名・カテゴリー・金額・お預かり・お釣りの一覧になります。帳簿の控えとして保管できます。</div></li>
+    <li><span class="n tap">6</span><div><b>バックアップを保存</b>売上・設定・カテゴリー・よく使う商品をまとめて1つのファイルに保存します。</div></li>
     <li><span class="n tap">7</span><div><b>バックアップから復元</b>保存したバックアップを読み込みます。今ある会計は消えず、同じ会計は上書きされます。</div></li>
     <li><span class="n look">8</span><div><b>保存の状態</b>最後にバックアップした日時などが出ます。</div></li>
   </ol>
@@ -359,15 +417,14 @@
 
 <section id="settings">
   <h2>freee取り込みの設定</h2>
-  <p>下のタブの「設定」の左側です。最初に1回確認すれば、あとは触る必要はありません。</p>
+  <p>下のタブの「設定」の左側です。最初に1回確認すれば、あとは触る必要はありません。カテゴリーを付けても、freee用CSVの中身（1日・税率ごとの売上）は変わりません。</p>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/settings.jpg" width="1770" height="1292" alt="設定画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:25.9%;width:45.59%;height:36.35%"><b>1</b></span>
-      <span class="mark tap" style="left:2.71%;top:65.39%;width:45.59%;height:16.61%"><b>2</b></span>
-      <span class="mark tap" style="left:2.71%;top:82.23%;width:45.59%;height:4.41%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:86.88%;width:6.61%;height:6.27%"><b>4</b></span>
-      <span class="mark tap" style="left:51.69%;top:84.67%;width:40.59%;height:6.27%"><b>5</b></span>
+      <img src="manual/img/settings.jpg" width="879" height="1148" alt="設定画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:21.18%;width:91.81%;height:40.92%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:65.62%;width:91.81%;height:18.69%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:84.58%;width:91.81%;height:4.97%"><b>3</b></span>
+      <span class="mark tap" style="left:4.1%;top:89.8%;width:13.31%;height:7.06%"><b>4</b></span>
     </div>
     <figcaption>設定画面</figcaption>
   </figure>
@@ -376,7 +433,6 @@
     <li><span class="n tap">2</span><div><b>取引先・品目</b>空欄のままで大丈夫です。freee側で使っている場合だけ入れます。</div></li>
     <li><span class="n tap">3</span><div><b>セグメント列</b>freeeへの取り込みで列の名前のエラーが出たときだけ、チェックを外して書き出し直します。</div></li>
     <li><span class="n tap">4</span><div><b>保存</b>変更したら必ず押します。</div></li>
-    <li><span class="n tap">5</span><div><b>説明書</b>この説明書を開くボタンです（上の「使い方」と同じです）。</div></li>
   </ol>
   <table>
     <tr><th>項目</th><th>最初の値</th></tr>
@@ -414,6 +470,10 @@
     <dd>使えます。一度ホーム画面のアイコンから起動していれば、会計・履歴・CSVの書き出しまでネットなしでできます。freee会計への取り込みだけはネットが必要です。</dd>
     <dt>説明書を開いたら、入れていたカートは消えますか？</dt>
     <dd>消えません。「✕ 閉じてレジに戻る」で元の画面に戻ります。</dd>
+    <dt>会計したあとで、商品のカテゴリーを直せますか？</dt>
+    <dd>会計済みの商品のカテゴリーは直せません。直したいときは、「売上履歴」でその会計を「取消」して、カテゴリーを選び直して打ち直してください。</dd>
+    <dt>カテゴリーを付けずに会計した商品はどうなりますか？</dt>
+    <dd>グラフでは「未分類」として集計されます。売上やfreee用CSVには影響ありません。</dd>
     <dt>日付が変わったらどうなりますか？</dt>
     <dd>会計を確定した時刻の日付（日本時間）で記録されます。0時を過ぎた会計は次の日の売上になります。</dd>
     <dt>売上が消えてしまいました／iPadを替えたい</dt>
@@ -429,7 +489,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.1.1）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.2.0）</p>
 
 </div>
 <script>

@@ -7,8 +7,10 @@ import { db } from './db.js';
 import { dayKey, jstTime, jstTimestamp, displayDay, yen, log, logError, escapeHtml, newId, toCsv } from './util.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
 import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
+import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
+import { donutSvg, shareTable } from './chart.js';
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -20,6 +22,10 @@ const state = {
   exports: new Map(), // dayKey → 書き出し記録
   settings: loadSettings(),
   presets: loadPresets(),
+  categories: loadCategories(), // [{ id, name, children: [{ id, name }] }]（2026-12-13 追加）
+  majorId: '', // レジで選んでいる大カテゴリー（税率と同じく、追加しても選んだまま）
+  minorId: '',
+  graph: { from: '', to: '', selectedMajor: null, selectedMinor: null },
   cart: [], // { id, name, unitPrice, quantity, taxRate }
   priceText: '',
   quantity: 1,
@@ -133,12 +139,52 @@ function updatePriceUI() {
   if (addBtn) addBtn.disabled = !(Number(state.priceText) > 0);
 }
 
-function addToCart(name, unitPrice, quantity, taxRate) {
-  // 同じ品名・単価・税率の商品は1行にまとめて数量を増やす
-  const same = state.cart.find((i) => i.name === name && i.unitPrice === unitPrice && i.taxRate === taxRate);
+const NO_CATEGORY = Object.freeze({ majorId: '', majorName: '', minorId: '', minorName: '' });
+
+function addToCart(name, unitPrice, quantity, taxRate, cat = NO_CATEGORY) {
+  // 同じ品名・単価・税率・カテゴリーの商品は1行にまとめて数量を増やす
+  const same = state.cart.find(
+    (i) => i.name === name && i.unitPrice === unitPrice && i.taxRate === taxRate && i.majorId === cat.majorId && i.minorId === cat.minorId,
+  );
   if (same) same.quantity = Math.min(same.quantity + quantity, 999);
-  else state.cart.push({ id: newId(), name, unitPrice, quantity, taxRate });
+  else state.cart.push({ id: newId(), name, unitPrice, quantity, taxRate, ...cat });
   renderCart(true);
+}
+
+/** 大カテゴリーの色（設定画面の並び順で固定）。カテゴリーなし・9番目以降は null */
+function majorColorVar(majorId) {
+  const i = state.categories.findIndex((m) => m.id === majorId);
+  return i >= 0 && i < PALETTE_SIZE ? `var(--series-${i + 1})` : null;
+}
+
+/**
+ * 大・中カテゴリーの選択欄を作る（レジ画面とよく使う商品の登録欄で共用）
+ * 理由: 大カテゴリーを選ぶと、その中の中カテゴリーだけが選べるようにするため
+ */
+function fillCategorySelects(majorSel, minorSel, majorId, minorId) {
+  majorSel.innerHTML =
+    '<option value="">未分類</option>' +
+    state.categories.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+  const major = state.categories.find((m) => m.id === majorId);
+  majorSel.value = major ? major.id : '';
+  const children = major ? major.children : [];
+  minorSel.innerHTML =
+    `<option value="">${major ? '（中カテゴリーなし）' : '—'}</option>` +
+    children.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+  minorSel.value = children.some((c) => c.id === minorId) ? minorId : '';
+  minorSel.disabled = children.length === 0;
+}
+
+function renderRegisterCategories() {
+  const has = state.categories.length > 0;
+  $$('#screen-register .cat-field').forEach((el) => {
+    el.hidden = !has;
+  });
+  // 削除されたカテゴリーを選んだままにならないよう、選択値を正しい値に合わせ直す
+  const cat = resolveCategory(state.categories, state.majorId, state.minorId);
+  state.majorId = cat.majorId;
+  state.minorId = cat.minorId;
+  if (has) fillCategorySelects($('#in-major'), $('#in-minor'), state.majorId, state.minorId);
 }
 
 function onAddManual() {
@@ -146,8 +192,8 @@ function onAddManual() {
   if (!(price > 0)) return;
   const input = $('#in-name');
   const name = input.value.trim() || '商品';
-  addToCart(name, price, state.quantity, state.taxRate);
-  // 税率は同じ種類の商品が続くことが多いので、あえて戻さない
+  addToCart(name, price, state.quantity, state.taxRate, resolveCategory(state.categories, state.majorId, state.minorId));
+  // 税率とカテゴリーは同じ種類の商品が続くことが多いので、あえて戻さない
   input.value = '';
   state.priceText = '';
   state.quantity = 1;
@@ -159,7 +205,7 @@ function renderPresets() {
   box.innerHTML = state.presets
     .map(
       (p) =>
-        `<button type="button" class="preset-btn" data-preset="${escapeHtml(p.id)}">${escapeHtml(p.name)}<small>${yen(p.price)}${p.taxRate === 8 ? '・軽' : ''}</small></button>`,
+        `<button type="button" class="preset-btn" data-preset="${escapeHtml(p.id)}"${majorColorVar(p.majorId) ? ` style="--cat-color: ${majorColorVar(p.majorId)}"` : ''}>${escapeHtml(p.name)}<small>${yen(p.price)}${p.taxRate === 8 ? '・軽' : ''}</small></button>`,
     )
     .join('');
 }
@@ -176,6 +222,7 @@ function renderCart(scrollToEnd = false) {
           <div>
             <div class="name">${escapeHtml(item.name)}</div>
             <div class="meta">${yen(item.unitPrice)} × ${item.quantity}　税${taxLabel(item.taxRate)}</div>
+            ${categoryLabel(item) ? `<div class="cat">${escapeHtml(categoryLabel(item))}</div>` : ''}
           </div>
           <div>
             <div class="sub">${yen(item.unitPrice * item.quantity)}</div>
@@ -285,7 +332,17 @@ async function confirmSale() {
     total,
     received,
     change,
-    lines: state.cart.map((i) => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity, taxRate: i.taxRate })),
+    lines: state.cart.map((i) => ({
+      name: i.name,
+      unitPrice: i.unitPrice,
+      quantity: i.quantity,
+      taxRate: i.taxRate,
+      // カテゴリーはIDとその時点の名前を両方保存する（あとで名前を変えても過去の売上が読めるように）
+      majorId: i.majorId || '',
+      majorName: i.majorName || '',
+      minorId: i.minorId || '',
+      minorName: i.minorName || '',
+    })),
   };
 
   try {
@@ -390,7 +447,7 @@ function renderDayDetail() {
           ${s.lines
             .map(
               (l) =>
-                `<li><span>${escapeHtml(l.name)} × ${l.quantity}<small class="muted">　${taxLabel(l.taxRate)}</small></span><span>${yen(l.unitPrice * l.quantity)}</span></li>`,
+                `<li><span>${escapeHtml(l.name)} × ${l.quantity}<small class="muted">　${taxLabel(l.taxRate)}</small>${categoryLabel(l) ? `<br><span class="cat">${escapeHtml(categoryLabel(l))}</span>` : ''}</span><span>${yen(l.unitPrice * l.quantity)}</span></li>`,
             )
             .join('')}
         </ul>
@@ -552,7 +609,7 @@ async function onRestore(e) {
   try {
     const data = parseBackup(await file.text());
     const ok = confirm(
-      `バックアップの会計 ${data.sales.length}件を読み込みます。\n今ある会計は消えず、同じ会計は上書きされます。\n設定とよく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
+      `バックアップの会計 ${data.sales.length}件を読み込みます。\n今ある会計は消えず、同じ会計は上書きされます。\n設定・カテゴリー・よく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
     );
     if (!ok) return;
     await db.restore(data);
@@ -563,6 +620,10 @@ async function onRestore(e) {
     if (data.presets) {
       state.presets = data.presets;
       savePresets(state.presets);
+    }
+    if (data.categories) {
+      state.categories = data.categories;
+      saveCategories(state.categories);
     }
     await loadData();
     log(`バックアップから復元 sales=${data.sales.length}`);
@@ -592,13 +653,18 @@ function renderSettings() {
     ? state.presets
         .map(
           (p, i) => `<li>
-            <span class="grow"><b>${escapeHtml(p.name)}</b>　${yen(p.price)}　<span class="muted">${taxLabel(p.taxRate)}</span></span>
+            <span class="grow"><b>${escapeHtml(p.name)}</b>　${yen(p.price)}　<span class="muted">${taxLabel(p.taxRate)}${(() => {
+              const label = categoryLabel(resolveCategory(state.categories, p.majorId, p.minorId));
+              return label ? `　${escapeHtml(label)}` : '';
+            })()}</span></span>
             <button type="button" class="btn small" data-preset-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
             <button type="button" class="btn small ghost danger" data-preset-del="${i}">削除</button>
           </li>`,
         )
         .join('')
     : '<li class="empty">まだ登録されていません</li>';
+  fillCategorySelects($('#preset-major'), $('#preset-minor'), $('#preset-major').value, $('#preset-minor').value);
+  renderCategoryTree();
   $('#app-version').textContent = `バージョン ${APP_VERSION}`;
 }
 
@@ -620,12 +686,234 @@ function onAddPreset() {
     toast('品名と金額を入力してください');
     return;
   }
-  state.presets.push({ id: newId(), name, price, taxRate: Number($('#preset-tax').value) });
+  const cat = resolveCategory(state.categories, $('#preset-major').value, $('#preset-minor').value);
+  state.presets.push({ id: newId(), name, price, taxRate: Number($('#preset-tax').value), majorId: cat.majorId, minorId: cat.minorId });
   savePresets(state.presets);
   $('#preset-name').value = '';
   $('#preset-price').value = '';
   renderSettings();
   renderPresets();
+}
+
+// ───────────────────────── カテゴリーの管理（2026-12-13 追加） ─────────────────────────
+
+function renderCategoryTree() {
+  const tree = $('#category-tree');
+  if (!state.categories.length) {
+    tree.innerHTML = '<p class="muted small">まだカテゴリーがありません。下の欄から大カテゴリーを追加してください。</p>';
+    return;
+  }
+  tree.innerHTML = state.categories
+    .map(
+      (m, i) => `
+      <div class="cat-major" data-major="${escapeHtml(m.id)}">
+        <div class="cat-major-head">
+          <span class="swatch" style="background: ${majorColorVar(m.id) || 'var(--series-other)'}" title="グラフでの色"></span>
+          <b>${escapeHtml(m.name)}</b>
+          <button type="button" class="btn small" data-cat="rename">名前変更</button>
+          <button type="button" class="btn small" data-cat="up" ${i === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+          <button type="button" class="btn small ghost danger" data-cat="delete">削除</button>
+        </div>
+        <ul class="cat-minors">
+          ${
+            m.children.length
+              ? m.children
+                  .map(
+                    (c, j) => `<li data-minor="${escapeHtml(c.id)}">
+                <span class="grow">${escapeHtml(c.name)}</span>
+                <button type="button" class="btn small" data-cat="rename-minor">名前変更</button>
+                <button type="button" class="btn small" data-cat="up-minor" ${j === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+                <button type="button" class="btn small ghost danger" data-cat="delete-minor">削除</button>
+              </li>`,
+                  )
+                  .join('')
+              : '<li class="empty">中カテゴリーはまだありません</li>'
+          }
+        </ul>
+        <div class="cat-add-minor">
+          <input type="text" placeholder="中カテゴリー名（例：コーヒー）" aria-label="${escapeHtml(m.name)}の中カテゴリー名">
+          <button type="button" class="btn small" data-cat="add-minor">中カテゴリーを追加</button>
+        </div>
+      </div>`,
+    )
+    .join('');
+}
+
+/** 名前の確認（空欄・同じ名前の重複を防ぐ）。使えない名前なら null */
+function cleanCategoryName(raw, siblings, current = null) {
+  const name = String(raw ?? '').trim().slice(0, 30);
+  if (!name) return null;
+  if (siblings.some((x) => x !== current && x.name === name)) {
+    toast(`「${name}」はすでにあります`);
+    return null;
+  }
+  return name;
+}
+
+function commitCategories(message) {
+  saveCategories(state.categories);
+  savePresets(state.presets);
+  renderSettings();
+  renderPresets();
+  renderRegisterCategories();
+  log(`カテゴリー変更 ${message}`);
+}
+
+function onAddMajor() {
+  const input = $('#new-major');
+  const name = cleanCategoryName(input.value, state.categories);
+  if (!name) return;
+  state.categories.push(makeMajor(name));
+  input.value = '';
+  commitCategories(`大カテゴリー追加 ${name}`);
+}
+
+function onCategoryAction(e) {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  const majorEl = btn.closest('[data-major]');
+  const major = state.categories.find((m) => m.id === majorEl?.dataset.major);
+  if (!major) return;
+  const minorEl = btn.closest('[data-minor]');
+  const minor = minorEl ? major.children.find((c) => c.id === minorEl.dataset.minor) : null;
+  const act = btn.dataset.cat;
+
+  if (act === 'rename' || act === 'rename-minor') {
+    const target = act === 'rename' ? major : minor;
+    const siblings = act === 'rename' ? state.categories : major.children;
+    const raw = prompt('新しい名前を入力してください', target.name);
+    if (raw === null) return;
+    const name = cleanCategoryName(raw, siblings, target);
+    if (!name) return;
+    target.name = name;
+  } else if (act === 'up') {
+    // 並び順はグラフの色の順番にもなる
+    const i = state.categories.indexOf(major);
+    if (i > 0) [state.categories[i - 1], state.categories[i]] = [state.categories[i], state.categories[i - 1]];
+  } else if (act === 'up-minor') {
+    const j = major.children.indexOf(minor);
+    if (j > 0) [major.children[j - 1], major.children[j]] = [major.children[j], major.children[j - 1]];
+  } else if (act === 'delete') {
+    const ok = confirm(
+      `「${major.name}」を削除しますか？\n中カテゴリーも一緒に削除されます。\nこのカテゴリーを使っている「よく使う商品」は未分類になります。\nこれまでの売上の記録は、そのままの名前で残ります。`,
+    );
+    if (!ok) return;
+    state.categories = state.categories.filter((m) => m !== major);
+    for (const p of state.presets) {
+      if (p.majorId === major.id) {
+        p.majorId = '';
+        p.minorId = '';
+      }
+    }
+  } else if (act === 'delete-minor') {
+    if (!confirm(`「${major.name} › ${minor.name}」を削除しますか？\nこれまでの売上の記録は、そのままの名前で残ります。`)) return;
+    major.children = major.children.filter((c) => c !== minor);
+    for (const p of state.presets) if (p.minorId === minor.id) p.minorId = '';
+  } else if (act === 'add-minor') {
+    const input = majorEl.querySelector('.cat-add-minor input');
+    const name = cleanCategoryName(input.value, major.children);
+    if (!name) return;
+    major.children.push(makeMinor(name));
+  }
+  commitCategories(`${act} ${major.name}`);
+}
+
+// ───────────────────────── グラフ（2026-12-13 追加） ─────────────────────────
+
+function fullDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return `${y}年${m}月${d}日`;
+}
+
+/**
+ * 期間を指定して、大カテゴリー別の円グラフと、選んだ大カテゴリーの中カテゴリー別・商品別の内訳を表示する
+ * 最初は「今月1日〜今日」を表示する
+ */
+function renderGraph() {
+  const g = state.graph;
+  if (!g.from || !g.to) {
+    const today = dayKey();
+    g.from = `${today.slice(0, 8)}01`;
+    g.to = today;
+  }
+  if (g.from > g.to) [g.from, g.to] = [g.to, g.from];
+  $('#graph-from').value = g.from;
+  $('#graph-to').value = g.to;
+
+  const agg = aggregateByCategory(state.sales, g.from, g.to, state.categories);
+  const range = g.from === g.to ? fullDate(g.from) : `${fullDate(g.from)} 〜 ${fullDate(g.to)}`;
+  $('#graph-summary').innerHTML = agg.total
+    ? `${range}　売上合計 <b>${yen(agg.total)}</b>　会計 ${agg.saleCount}件　<span class="muted small">（金額は税込）</span>`
+    : `${range} の売上はありません`;
+
+  const { slices, colorOf } = buildSlices(agg.majors, '');
+  const byValue = [...agg.majors].sort((a, b) => b.value - a.value);
+  if (!agg.majors.some((m) => m.key === g.selectedMajor)) {
+    g.selectedMajor = byValue.length ? byValue[0].key : null;
+    g.selectedMinor = null;
+  }
+  // 「その他」にまとめたカテゴリーを選んでいるときは、グラフでは「その他」を強調する
+  const selSlice = colorOf.get(g.selectedMajor) === '--series-other' ? '__other__' : g.selectedMajor;
+  $('#chart-major').innerHTML = donutSvg(slices, { selectedKey: selSlice, ariaLabel: '大カテゴリー別の売上' });
+  $('#table-major').innerHTML = shareTable(
+    byValue.map((m) => ({ key: m.key, label: m.label, value: m.value, colorVar: colorOf.get(m.key) })),
+    agg.total,
+    { selectedKey: g.selectedMajor, caption: '大カテゴリー' },
+  );
+  renderGraphDetail(agg);
+}
+
+function renderGraphDetail(agg) {
+  const g = state.graph;
+  const major = agg.majors.find((m) => m.key === g.selectedMajor);
+  if (!major) {
+    $('#minor-title').textContent = '中カテゴリー別の売上';
+    $('#chart-minor').innerHTML = '<div class="chart-empty">左のグラフでカテゴリーを選んでください</div>';
+    $('#table-minor').innerHTML = '';
+    $('#items-title').hidden = true;
+    $('#table-items').innerHTML = '';
+    return;
+  }
+  $('#minor-title').textContent = `「${major.label}」の中カテゴリー別`;
+  if (major.minors.some((n) => n.key !== '')) {
+    const { slices, colorOf } = buildSlices(major.minors, '');
+    const selSlice = colorOf.get(g.selectedMinor) === '--series-other' ? '__other__' : g.selectedMinor;
+    $('#chart-minor').innerHTML = donutSvg(slices, { selectedKey: selSlice, centerTitle: major.label, ariaLabel: `${major.label}の中カテゴリー別の売上` });
+    $('#table-minor').innerHTML = shareTable(
+      [...major.minors].sort((a, b) => b.value - a.value).map((n) => ({ key: n.key, label: n.label, value: n.value, colorVar: colorOf.get(n.key) })),
+      major.value,
+      { selectedKey: g.selectedMinor, caption: '中カテゴリー' },
+    );
+  } else {
+    $('#chart-minor').innerHTML = `<div class="chart-empty">${major.key ? 'このカテゴリーには、中カテゴリーの付いた売上がありません' : 'カテゴリーが付いていない商品の売上です'}</div>`;
+    $('#table-minor').innerHTML = '';
+  }
+  $('#items-title').hidden = false;
+  $('#items-title').textContent = `「${major.label}」の商品別`;
+  $('#table-items').innerHTML = shareTable(
+    major.items.slice(0, 30).map((i) => ({ key: i.label, label: `${i.label}（${i.quantity}個）`, value: i.value, colorVar: null })),
+    major.value,
+    { selectable: false, caption: '商品' },
+  );
+}
+
+function onGraphSelect(e, level) {
+  const el = e.target.closest('[data-key]');
+  if (!el) return;
+  const key = el.dataset.key;
+  if (key === '__other__') {
+    toast('「その他」は小さいカテゴリーをまとめたものです。下の表から選んでください');
+    return;
+  }
+  const g = state.graph;
+  if (level === 'major') {
+    g.selectedMajor = key;
+    g.selectedMinor = null;
+  } else {
+    // 同じものをもう一度押すと選択を外して合計表示に戻す
+    g.selectedMinor = g.selectedMinor === key ? null : key;
+  }
+  renderGraph();
 }
 
 // ───────────────────────── 取扱説明書 ─────────────────────────
@@ -662,17 +950,19 @@ function openManual(section = 'top') {
 
 function switchTab(tab) {
   state.tab = tab;
-  for (const name of ['register', 'history', 'export', 'settings']) {
+  for (const name of ['register', 'history', 'graph', 'export', 'settings']) {
     $(`#screen-${name}`).hidden = name !== tab;
   }
   $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (tab === 'history') renderHistory();
+  if (tab === 'graph') renderGraph();
   if (tab === 'export') renderExport();
   if (tab === 'settings') renderSettings();
   $('main').scrollTop = 0;
 }
 
 function renderAll() {
+  renderRegisterCategories();
   renderPresets();
   renderCart();
   updatePriceUI();
@@ -721,11 +1011,46 @@ function bindEvents() {
     const preset = e.target.closest('[data-preset]');
     if (preset) {
       const p = state.presets.find((x) => x.id === preset.dataset.preset);
-      if (p) addToCart(p.name, p.price, 1, p.taxRate);
+      if (p) addToCart(p.name, p.price, 1, p.taxRate, resolveCategory(state.categories, p.majorId, p.minorId));
     }
     updatePriceUI();
   });
   $('#cart-list').addEventListener('click', onCartAction);
+  // カテゴリーの選択（2026-12-13 追加）
+  $('#in-major').addEventListener('change', (e) => {
+    state.majorId = e.target.value;
+    state.minorId = '';
+    renderRegisterCategories();
+  });
+  $('#in-minor').addEventListener('change', (e) => {
+    state.minorId = e.target.value;
+  });
+  $('#preset-major').addEventListener('change', (e) => {
+    fillCategorySelects($('#preset-major'), $('#preset-minor'), e.target.value, '');
+  });
+  $('#btn-add-major').addEventListener('click', onAddMajor);
+  $('#new-major').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') onAddMajor();
+  });
+  $('#category-tree').addEventListener('click', onCategoryAction);
+  $('#category-tree').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('.cat-add-minor input')) e.target.nextElementSibling.click();
+  });
+  // グラフ（2026-12-13 追加）
+  $('#graph-from').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    state.graph.from = e.target.value;
+    renderGraph();
+  });
+  $('#graph-to').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    state.graph.to = e.target.value;
+    renderGraph();
+  });
+  $('#chart-major').addEventListener('click', (e) => onGraphSelect(e, 'major'));
+  $('#table-major').addEventListener('click', (e) => onGraphSelect(e, 'major'));
+  $('#chart-minor').addEventListener('click', (e) => onGraphSelect(e, 'minor'));
+  $('#table-minor').addEventListener('click', (e) => onGraphSelect(e, 'minor'));
   $('#btn-clear-cart').addEventListener('click', () => {
     if (state.cart.length && confirm('カートの商品をすべて取り消しますか？')) {
       state.cart = [];
@@ -807,7 +1132,7 @@ function bindEvents() {
   });
 
   $('#btn-backup').addEventListener('click', () => {
-    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets });
+    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets, categories: state.categories });
     saveFile(`regi_backup_${dayKey().replaceAll('-', '')}.json`, text, 'application/json').then((ok) => {
       if (!ok) return;
       localStorage.setItem('regi.lastBackup', `${jstTimestamp()} JST`);

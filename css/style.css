@@ -25,6 +25,11 @@
   color-scheme: light dark;
   /* 画面上端の余白。ふだんは端末が知らせる安全領域の値を使う */
   --top-inset: env(safe-area-inset-top, 0px);
+  /* グラフのカテゴリー色（並び順で固定。色覚の違いでも隣同士が見分けやすい順番に検証済み）2026-12-13 追加 */
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  --series-other: #c9c2b6; /* その他（まとめた分） */
+  --series-none: #8f8a82;  /* 未分類 */
 }
 /* ホーム画面から起動したとき：iPad のステータスバー（約24px）が重なっても上部が隠れないようにする（2026-12-13 追加） */
 html.standalone { --top-inset: max(env(safe-area-inset-top, 0px), 24px); }
@@ -44,6 +49,10 @@ html.standalone { --top-inset: max(env(safe-area-inset-top, 0px), 24px); }
     --warn-ink: #f3d48a;
     --key: #2b2f33;
     --key-press: #3a3f44;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+    --series-other: #5a5f64;
+    --series-none: #7d8389;
   }
 }
 
@@ -347,12 +356,12 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .preview th, .preview td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .preview td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-.preset-form { display: grid; grid-template-columns: 2fr 1.2fr 1fr auto; gap: 8px; margin-top: 10px; }
+.preset-form { display: grid; grid-template-columns: 2fr 1.2fr 1fr; gap: 8px; margin-top: 10px; }
 @media (max-width: 560px) { .preset-form { grid-template-columns: 1fr 1fr; } }
 
 /* ───────── 下部タブ ───────── */
 .tabbar {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--line);
   background: var(--panel);
   padding-bottom: env(safe-area-inset-bottom);
@@ -406,3 +415,67 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
   .change-amount { font-size: 3.6rem; }
   .quick .btn { min-height: 64px; font-size: 1.1rem; }
 }
+
+/* ───────── カテゴリー・グラフ（2026-12-13 追加） ─────────
+   理由: レジ画面の高さを増やさないよう、品名とカテゴリーを1行に並べる（幅が狭いときは折り返す） */
+.name-cat-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.name-cat-row .field { margin: 0; }
+.name-cat-row .name-field { flex: 2 1 200px; }
+.name-cat-row .cat-field { flex: 1 1 140px; min-width: 0; }
+.field select, .preset-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 17px;
+}
+.field select:disabled, .preset-form select:disabled { opacity: .5; }
+.preset-btn { border-left: 5px solid var(--cat-color, var(--line)); }
+.cart-item .cat, .sale-lines .cat { color: var(--muted); font-size: .8rem; }
+
+.category-tree { margin-bottom: 12px; }
+.cat-major { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.cat-major-head, .cat-minors li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cat-major-head b { flex: 1 1 auto; font-size: 1.05rem; }
+.cat-minors { list-style: none; margin: 6px 0 8px 18px; padding: 0; }
+.cat-minors li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.cat-minors li span.grow { flex: 1 1 auto; }
+.cat-minors .empty { color: var(--muted); font-size: .9rem; border: 0; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.cat-add-minor { display: flex; gap: 8px; margin-left: 18px; }
+.cat-add-minor input {
+  flex: 1 1 auto; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+}
+
+.graph-filter .period { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.graph-filter .period .field-label { margin: 0; }
+.graph-filter input[type=date] {
+  min-height: 48px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+}
+.graph-summary { margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.graph-summary b { font-size: 1.3rem; }
+.chart { display: flex; justify-content: center; }
+.donut { width: min(100%, 340px); height: auto; overflow: visible; }
+.donut .slice { stroke: var(--panel); stroke-width: 2px; cursor: pointer; outline: none; }
+.donut .slice.selected { stroke-width: 3px; }
+.donut .slice:focus-visible { stroke: var(--ink); }
+.donut .slice-label { font-size: 14px; font-weight: 700; fill: var(--ink); font-family: var(--num); }
+.donut .center-title { font-size: 15px; fill: var(--muted); }
+.donut .center-value { font-size: 24px; font-weight: 700; fill: var(--ink); font-family: var(--num); }
+.donut .center-sub { font-size: 14px; fill: var(--muted); font-family: var(--num); }
+.chart-empty { color: var(--muted); padding: 40px 0; text-align: center; }
+
+.share-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .95rem; }
+.share-table th { color: var(--muted); font-weight: 600; font-size: .82rem; text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.share-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.share-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.share-table .sw { width: 22px; }
+.share-table tfoot td { font-weight: 700; border-bottom: 0; }
+.share-table tr.selectable { cursor: pointer; }
+.share-table tr.selected td { background: var(--accent-soft); }
+.share-table .meter { height: 6px; border-radius: 3px; background: var(--key); margin-top: 4px; overflow: hidden; }
+.share-table .meter span { display: block; height: 100%; border-radius: 3px; background: var(--muted); }

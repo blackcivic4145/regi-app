@@ -2,15 +2,17 @@
 // 理由: 会計中はネットにつながらないため、アプリの画面とプログラムを iPad 内に保存しておき、
 //       電波がなくても必ず起動できるようにする。
 //       更新するときは VERSION を上げる → 次にネットにつながったときに新しい版が入る
-// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正）
+// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正／1.2.0: カテゴリーとグラフを追加）
 
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const CACHE = `regi-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/app.js',
+  './js/categories.js',
+  './js/chart.js',
   './js/db.js',
   './js/export.js',
   './js/settings.js',
@@ -30,6 +32,9 @@ const ASSETS = [
   './manual/img/export_csv.jpg',
   './manual/img/export_more.jpg',
   './manual/img/settings.jpg',
+  './manual/img/settings_categories.jpg',
+  './manual/img/settings_presets.jpg',
+  './manual/img/graph.jpg',
   './manual/img/update.jpg',
 ];
 

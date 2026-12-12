@@ -51,10 +51,21 @@
         <div class="panel reg-input">
           <div id="presets" class="presets"></div>
 
-          <label class="field">
-            <span class="field-label">品名</span>
-            <input id="in-name" type="text" placeholder="空欄なら「商品」" autocomplete="off" enterkeyhint="done">
-          </label>
+          <!-- 品名とカテゴリー（2026-12-13 カテゴリーを追加。カテゴリーが1つもないときは選択欄を隠す） -->
+          <div class="name-cat-row">
+            <label class="field name-field">
+              <span class="field-label">品名</span>
+              <input id="in-name" type="text" placeholder="空欄なら「商品」" autocomplete="off" enterkeyhint="done">
+            </label>
+            <label class="field cat-field" hidden>
+              <span class="field-label">大カテゴリー</span>
+              <select id="in-major"></select>
+            </label>
+            <label class="field cat-field" hidden>
+              <span class="field-label">中カテゴリー</span>
+              <select id="in-minor"></select>
+            </label>
+          </div>
 
           <div class="price-box">
             <span class="field-label">金額（税込）</span>
@@ -107,6 +118,34 @@
             <h2 id="day-detail-title">日付を選んでください</h2>
           </div>
           <div id="day-detail-body" class="muted">左の一覧から日付を選ぶと、その日の会計が表示されます。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── グラフ（2026-12-13 追加） ───────── -->
+    <section id="screen-graph" class="screen" hidden>
+      <div class="panel graph-filter">
+        <div class="period">
+          <span class="field-label">期間</span>
+          <input id="graph-from" type="date" aria-label="開始日">
+          <span>〜</span>
+          <input id="graph-to" type="date" aria-label="終了日">
+        </div>
+        <p id="graph-summary" class="graph-summary"></p>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h2>大カテゴリー別の売上</h2>
+          <div id="chart-major" class="chart"></div>
+          <div id="table-major"></div>
+          <p class="muted small">円グラフか表の行を押すと、右側にそのカテゴリーの内訳が出ます。</p>
+        </div>
+        <div class="panel">
+          <h2 id="minor-title">中カテゴリー別の売上</h2>
+          <div id="chart-minor" class="chart"></div>
+          <div id="table-minor"></div>
+          <h3 id="items-title">商品別</h3>
+          <div id="table-items"></div>
         </div>
       </div>
     </section>
@@ -181,6 +220,16 @@
         </div>
 
         <div class="col">
+          <div class="panel" id="category-panel">
+            <h2>カテゴリー</h2>
+            <p class="muted">大カテゴリーの中に中カテゴリーを作れます。レジで商品にカテゴリーを付けると、「グラフ」でカテゴリーごとの売上が見られます。</p>
+            <div id="category-tree" class="category-tree"></div>
+            <div class="inline-form">
+              <input id="new-major" type="text" placeholder="大カテゴリー名（例：飲み物）">
+              <button id="btn-add-major" type="button" class="btn">大カテゴリーを追加</button>
+            </div>
+          </div>
+
           <div class="panel">
             <h2>よく使う商品</h2>
             <p class="muted">登録するとレジ画面にボタンが並び、1タップでカートに入ります。</p>
@@ -192,6 +241,8 @@
                 <option value="10">10%</option>
                 <option value="8">8%（軽）</option>
               </select>
+              <select id="preset-major" aria-label="大カテゴリー"></select>
+              <select id="preset-minor" aria-label="中カテゴリー"></select>
               <button id="btn-add-preset" class="btn">追加</button>
             </div>
           </div>
@@ -218,6 +269,10 @@
     <button data-tab="history">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z M8 9h8 M8 12h8 M8 15h5"/></svg>
       <span>売上履歴</span>
+    </button>
+    <button data-tab="graph">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
+      <span>グラフ</span>
     </button>
     <button data-tab="export">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M8 11l4 4 4-4 M5 19h14"/></svg>
