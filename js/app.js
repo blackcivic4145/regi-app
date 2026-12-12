@@ -8,7 +8,7 @@ import { dayKey, jstTime, jstTimestamp, displayDay, yen, log, logError, escapeHt
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
 import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -167,7 +167,7 @@ function renderPresets() {
 function renderCart(scrollToEnd = false) {
   const list = $('#cart-list');
   if (!state.cart.length) {
-    list.innerHTML = '<li class="empty">商品がありません</li>';
+    list.innerHTML = '<li class="empty">商品がありません<small>使い方は右上の「使い方」から見られます</small></li>';
   } else {
     list.innerHTML = state.cart
       .map(
@@ -367,7 +367,7 @@ function renderDayDetail() {
   body.className = '';
   const warn =
     st.cls === 'changed'
-      ? `<div class="warn">freee用CSVに書き出した後で、この日の会計が追加・取消されています（書き出し時 ${yen(state.exports.get(day.dayKey).total)} → 現在 ${yen(day.total)}）。freee側の金額を直すか、freeeの取込履歴からその取り込みを削除して、もう一度書き出してください。</div>`
+      ? `<div class="warn">freee用CSVに書き出した後で、この日の会計が追加・取消されています（書き出し時 ${yen(state.exports.get(day.dayKey).total)} → 現在 ${yen(day.total)}）。freee側の金額を直して「書き出し」画面の「修正済みにする」を押すか、freeeの取込履歴からその取り込みを削除して「再出力」したCSVを取り込み直してください。</div>`
       : '';
   body.innerHTML = `
     <div class="detail-summary">
@@ -453,6 +453,7 @@ function renderExport() {
             <span class="grow"><b>${displayDay(r.dayKey)}</b>　${yen(r.total)}
               ${changed ? `<span class="badge changed">変更あり（現在 ${yen(currentTotal)}）</span>` : ''}
               <br><span class="muted small">${escapeHtml(r.exportedAt || '')} に書き出し</span></span>
+            ${changed ? `<button type="button" class="btn small" data-resolve="${r.dayKey}">修正済みにする</button>` : ''}
             ${currentTotal > 0 ? `<button type="button" class="btn small" data-reexport="${r.dayKey}">再出力</button>` : ''}
             <button type="button" class="btn small ghost" data-unexport="${r.dayKey}">未書き出しに戻す</button>
           </li>`;
@@ -627,6 +628,36 @@ function onAddPreset() {
   renderPresets();
 }
 
+// ───────────────────────── 取扱説明書 ─────────────────────────
+
+/**
+ * 取扱説明書を開く（section: 'quick' = かんたんレジ打ち、'top' = 目次）
+ * 理由: 会計の途中でも見られるよう、レジ画面の上に重ねて表示し、閉じればカートはそのまま残る
+ * 変更日: 2026-12-13
+ */
+function openManual(section = 'top') {
+  const frame = $('#manual-frame');
+  $('#in-name').blur();
+  // 先に表示してから移動する（非表示のままだとスクロールが効かないため）
+  $('#modal-manual').hidden = false;
+  if (!frame.dataset.loaded) {
+    frame.src = `manual.html#${section}`;
+    frame.dataset.loaded = '1';
+  } else {
+    requestAnimationFrame(() => {
+      try {
+        // 2回目以降は読み込み直さず、目的の見出しへ移動する（同じ見出しでも必ず先頭へ）
+        const target = frame.contentDocument.getElementById(section);
+        if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        else frame.contentWindow.location.hash = section;
+      } catch {
+        frame.src = `manual.html#${section}`;
+      }
+    });
+  }
+  log(`取扱説明書を表示 section=${section}`);
+}
+
 // ───────────────────────── 画面切り替え ─────────────────────────
 
 function switchTab(tab) {
@@ -740,6 +771,20 @@ function bindEvents() {
   $('#exported-days').addEventListener('click', async (e) => {
     const re = e.target.closest('[data-reexport]');
     const un = e.target.closest('[data-unexport]');
+    const fix = e.target.closest('[data-resolve]');
+    if (fix) {
+      // freee 側の金額を手で直したときに、書き出し記録を今の金額に合わせて「変更あり」を消す（2026-12-13 追加）
+      const key = fix.dataset.resolve;
+      const day = summarizeByDay(state.sales).get(key);
+      const total = day ? day.total : 0;
+      if (confirm(`freee会計の取引を、今の金額（${yen(total)}）に直しましたか？\n「はい」で、この日の「変更あり」の表示を消します。`)) {
+        const rec = { ...state.exports.get(key), total, byRate: day ? { ...day.byRate } : {}, resolvedAt: `${jstTimestamp()} JST` };
+        await db.putExports([rec]);
+        state.exports.set(key, rec);
+        log(`変更ありを修正済みに day=${key} total=${total}`);
+        renderExport();
+      }
+    }
     if (re) {
       const ok = confirm('この日はすでに書き出し済みです。\nfreeeに同じ内容を2回取り込むと、売上が二重に登録されます。\n（freee側で前回の取り込みを削除してから取り込み直す場合などに使ってください）\n再出力しますか？');
       if (ok) prepareCsv([re.dataset.reexport]);
@@ -796,6 +841,15 @@ function bindEvents() {
       renderSettings();
       renderPresets();
     }
+  });
+
+  // 「使い方」ボタン（上部バー・設定画面）
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-manual]');
+    if (btn) openManual(btn.dataset.manual);
+  });
+  $('#btn-close-manual').addEventListener('click', () => {
+    $('#modal-manual').hidden = true;
   });
 
   window.addEventListener('online', updateNetStatus);

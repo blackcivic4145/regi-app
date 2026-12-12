@@ -27,6 +27,8 @@
     <div class="topbar-right">
       <span id="today-summary" class="today"></span>
       <span id="net-status" class="pill"></span>
+      <!-- 使い方（取扱説明書）を開く。会計中でもカートを消さずに見られるよう、画面の上に重ねて表示する（2026-12-13 追加） -->
+      <button id="btn-manual" class="btn small help-btn" type="button" data-manual="top"><span class="help-icon" aria-hidden="true">?</span>使い方</button>
     </div>
   </header>
 
@@ -190,6 +192,10 @@
           <div class="panel">
             <h2>このアプリについて</h2>
             <p class="muted">売上データはこのiPadの中（ブラウザのデータ領域）にだけ保存され、インターネットには送信されません。必ずホーム画面のアイコンから起動してください（Safariのタブで開くと、別の保存場所になります）。</p>
+            <div class="inline-form">
+              <button type="button" class="btn" data-manual="quick">かんたんレジ打ち説明</button>
+              <button type="button" class="btn" data-manual="top">取扱説明書（くわしい説明）</button>
+            </div>
             <p class="muted small" id="app-version"></p>
           </div>
         </div>
@@ -263,6 +269,18 @@
         </dl>
         <button id="btn-next" class="btn primary big">次のお客様へ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ───────── 取扱説明書（全画面） ─────────
+       理由: 別ページへ移動するとカートの中身が消えるため、iframe で重ねて表示する（2026-12-13 追加） -->
+  <div id="modal-manual" class="modal manual-modal" hidden>
+    <div class="manual-sheet">
+      <div class="manual-head">
+        <b>取扱説明書</b>
+        <button id="btn-close-manual" class="btn small" type="button">✕ 閉じてレジに戻る</button>
+      </div>
+      <iframe id="manual-frame" title="取扱説明書"></iframe>
     </div>
   </div>
 

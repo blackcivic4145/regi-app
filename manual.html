@@ -1,0 +1,440 @@
+<!doctype html>
+<!--
+  かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
+  理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
+        冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
+  変更日: 2026-12-13
+  ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="css/manual.css">
+  <title>かんたんレジ 取扱説明書</title>
+</head>
+<body>
+<div class="wrap">
+
+<header id="top">
+  <h1>かんたんレジ 取扱説明書</h1>
+  <p class="muted">画面の写真に付いている番号は、説明文の番号と同じです。</p>
+  <div class="legend">
+    <span><i class="swatch tap"></i><span class="n tap">1</span> オレンジ＝押すところ</span>
+    <span><i class="swatch look"></i><span class="n look">1</span> 青＝見るところ</span>
+  </div>
+</header>
+
+<section>
+  <h2>目次</h2>
+  <ol class="toc">
+    <li class="quick-link"><a href="#quick">かんたんレジ打ち（まずはここだけ）</a></li>
+    <li><a href="#mistake">打ちまちがえたとき</a></li>
+    <li><a href="#install">iPadに入れる（はじめに1回だけ）</a></li>
+    <li><a href="#overview">画面の見方</a></li>
+    <li><a href="#register">レジ画面のくわしい使い方</a></li>
+    <li><a href="#checkout">お会計画面のくわしい使い方</a></li>
+    <li><a href="#presets">よく使う商品を登録する</a></li>
+    <li><a href="#history">売上履歴と会計の取消</a></li>
+    <li><a href="#export">freee用CSVを書き出す</a></li>
+    <li><a href="#freee">freee会計に取り込む</a></li>
+    <li><a href="#export-more">書き出し済みの日・明細・バックアップ</a></li>
+    <li><a href="#settings">freee取り込みの設定</a></li>
+    <li><a href="#update">アプリの更新</a></li>
+    <li><a href="#faq">困ったとき</a></li>
+  </ol>
+</section>
+
+<!-- ════════════════ かんたんレジ打ち ════════════════ -->
+<section id="quick" class="quick">
+  <h2>かんたんレジ打ち（まずはここだけ）</h2>
+  <p>お客様1人ぶんの会計は、この流れでできます。</p>
+  <ol class="flow">
+    <li>商品を入れる</li>
+    <li>会計へ進む</li>
+    <li>お預かりを入れる</li>
+    <li>確定</li>
+    <li>お釣りを渡す</li>
+  </ol>
+
+  <div class="step"><span class="step-no">1</span><h3>商品を入れて「会計へ進む」</h3></div>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/register.jpg" width="1770" height="1230" alt="レジ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:10.37%;width:45.59%;height:15.85%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:56.71%;width:34.24%;height:33.41%"><b>2</b></span>
+      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>3</b></span>
+      <span class="mark tap" style="left:51.69%;top:48.93%;width:45.59%;height:8.54%"><b>4</b></span>
+    </div>
+    <figcaption>レジ画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>よく使う商品</b>ボタンを押すだけでカートに入ります。2回押すと数量が2になります。</div></li>
+    <li><span class="n tap">2</span><div><b>テンキー</b>ボタンにない商品は、金額（税込）を打ちます。品名は空欄のままでもかまいません。</div></li>
+    <li><span class="n tap">3</span><div><b>追加</b>打った金額の商品がカート（右側）に入ります。</div></li>
+    <li><span class="n tap">4</span><div><b>会計へ進む</b>商品を全部入れたら押します。</div></li>
+  </ol>
+
+  <div class="step"><span class="step-no">2</span><h3>お預かり金額を入れて「確定」</h3></div>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/checkout_ok.jpg" width="1770" height="1230" alt="お会計画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.66%;top:54.21%;width:45.08%;height:7.56%"><b>1</b></span>
+      <span class="mark tap" style="left:50.25%;top:32.26%;width:33.86%;height:33.41%"><b>2</b></span>
+      <span class="mark look" style="left:4.66%;top:62.01%;width:45.08%;height:12.07%"><b>3</b></span>
+      <span class="mark tap" style="left:83.94%;top:48.84%;width:11.4%;height:16.83%"><b>4</b></span>
+    </div>
+    <figcaption>お会計画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>お札ボタン</b>受け取ったお金に合わせて押します。「＋1,000」を2回押すと2,000円になります。ぴったり受け取ったときは「ちょうど」。</div></li>
+    <li><span class="n tap">2</span><div><b>テンキー</b>小銭が混ざるときなどは、受け取った金額をそのまま打ちます。</div></li>
+    <li><span class="n look">3</span><div><b>お釣り</b>ここに出た金額をお渡しします。足りないときは赤い字で「不足」と出ます。</div></li>
+    <li><span class="n tap">4</span><div><b>確定</b>押すと会計が保存されます。</div></li>
+  </ol>
+
+  <div class="step"><span class="step-no">3</span><h3>お釣りを渡して「次のお客様へ」</h3></div>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/done.jpg" width="1770" height="1230" alt="会計完了の画面" loading="lazy" decoding="async">
+      <span class="mark look" style="left:40.54%;top:43.2%;width:18.93%;height:12.62%"><b>1</b></span>
+      <span class="mark look" style="left:37.37%;top:56.55%;width:25.27%;height:4.51%"><b>2</b></span>
+      <span class="mark tap" style="left:29.24%;top:63.75%;width:41.53%;height:8.54%"><b>3</b></span>
+    </div>
+    <figcaption>会計完了の画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>お釣り</b>大きく表示された金額をお渡しします。</div></li>
+    <li><span class="n look">2</span><div><b>合計・お預かり</b>念のため確認できます。</div></li>
+    <li><span class="n tap">3</span><div><b>次のお客様へ</b>レジ画面に戻ります。カートは空になっています。</div></li>
+  </ol>
+
+  <div class="note"><b>ネットがなくても大丈夫です</b>会計はすべてiPadの中で行うので、電波のない場所でもそのまま使えます。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="mistake">
+  <h2>打ちまちがえたとき</h2>
+  <table>
+    <tr><th>こんなとき</th><th>こうします</th></tr>
+    <tr><td>金額を打ちまちがえた</td><td>テンキーの <span class="key">⌫</span> で1文字消す、<span class="key">C</span> で全部消す</td></tr>
+    <tr><td>カートの商品をまちがえた</td><td>カートの <span class="key">−</span> で数量を減らす、<span class="key">✕</span> でその商品を消す</td></tr>
+    <tr><td>最初からやり直したい</td><td>カートの「すべて取り消す」</td></tr>
+    <tr><td>お預かりを打ちまちがえた</td><td>お会計画面のテンキーの <span class="key">C</span> で消して打ち直す</td></tr>
+    <tr><td>商品を足したい（お会計画面で）</td><td>左上の「← 戻る」でレジ画面に戻る。カートはそのまま残っています</td></tr>
+    <tr><td>「確定」した後でまちがいに気づいた</td><td>下の「売上履歴」でその会計を「取消」して、打ち直す（<a href="#history">売上履歴と会計の取消</a>）</td></tr>
+  </table>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<!-- ════════════════ くわしい説明 ════════════════ -->
+<section id="install">
+  <h2>iPadに入れる（はじめに1回だけ）</h2>
+  <ol class="steps">
+    <li>レジに使うiPadの <b>Safari</b> で、アプリのアドレス（https://blackcivic4145.github.io/regi-app/）を開きます。</li>
+    <li>アドレスバーの横にある <b>共有ボタン</b>（四角から上向きの矢印が出ているマーク）を押します。</li>
+    <li>「<b>ホーム画面に追加</b>」を選び、右上の「追加」を押します。ホーム画面に「レジ」のアイコンができます。</li>
+    <li>これからは、必ず <b>ホーム画面のアイコン</b> から起動してください。</li>
+    <li>一度起動したら、機内モードにしてもう一度アイコンから起動できるか確かめておくと安心です。</li>
+  </ol>
+  <div class="warn"><b>Safariのタブでは使わないでください</b>ホーム画面のアイコンから開いたアプリと、Safariのタブで開いたページは、データの保存場所が別々です。Safariのタブで会計すると、いつものアプリに売上が入りません。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="overview">
+  <h2>画面の見方</h2>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/register.jpg" width="1770" height="1230" alt="画面の上と下" loading="lazy" decoding="async">
+      <span class="mark look" style="left:72.39%;top:1.34%;width:8.21%;height:4.15%"><b>1</b></span>
+      <span class="mark look" style="left:80.77%;top:1.1%;width:8.47%;height:4.63%"><b>2</b></span>
+      <span class="mark tap" style="left:89.41%;top:0.61%;width:9.31%;height:5.61%"><b>3</b></span>
+      <span class="mark tap" style="left:0.0%;top:91.83%;width:100.0%;height:8.17%"><b>4</b></span>
+    </div>
+    <figcaption>画面の上と下</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>本日の件数と合計</b>今日の会計の数と売上の合計です。日付が変わると自動で0件から始まります。</div></li>
+    <li><span class="n look">2</span><div><b>オンライン／オフライン</b>ネットにつながっているかどうかの表示です。「オフライン」でも会計はできます。</div></li>
+    <li><span class="n tap">3</span><div><b>使い方</b>この説明書を開きます。会計の途中で開いても、閉じればカートはそのまま残っています。</div></li>
+    <li><span class="n tap">4</span><div><b>下のタブ</b>「レジ」「売上履歴」「書き出し」「設定」の4つの画面を切り替えます。</div></li>
+  </ol>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="register">
+  <h2>レジ画面のくわしい使い方</h2>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/register.jpg" width="1770" height="1230" alt="レジ画面の各部分" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:10.37%;width:45.59%;height:15.85%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:29.51%;width:45.59%;height:7.07%"><b>2</b></span>
+      <span class="mark look" style="left:2.71%;top:39.88%;width:45.59%;height:9.02%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:49.27%;width:13.4%;height:7.07%"><b>4</b></span>
+      <span class="mark tap" style="left:32.16%;top:49.15%;width:16.14%;height:7.32%"><b>5</b></span>
+      <span class="mark tap" style="left:36.78%;top:56.71%;width:11.53%;height:16.83%"><b>6</b></span>
+      <span class="mark tap" style="left:36.78%;top:73.29%;width:11.53%;height:16.83%"><b>7</b></span>
+      <span class="mark tap" style="left:85.08%;top:19.66%;width:12.03%;height:5.61%"><b>8</b></span>
+      <span class="mark tap" style="left:85.3%;top:10.37%;width:11.98%;height:5.61%"><b>9</b></span>
+      <span class="mark look" style="left:51.69%;top:37.22%;width:45.59%;height:11.71%"><b>10</b></span>
+      <span class="mark tap" style="left:51.69%;top:48.93%;width:45.59%;height:8.54%"><b>11</b></span>
+    </div>
+    <figcaption>レジ画面の各部分</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>よく使う商品</b>押すと1個カートに入ります。「軽」と書いてあるものは軽減税率（8%）の商品です。登録のしかたは<a href="#presets">よく使う商品を登録する</a>を見てください。</div></li>
+    <li><span class="n tap">2</span><div><b>品名</b>押すとキーボードが出ます。空欄のまま追加すると「商品」という名前になります。テンキーを押すとキーボードは自動で閉じます。</div></li>
+    <li><span class="n look">3</span><div><b>金額（税込）</b>テンキーで打った金額が表示されます。消費税込みの金額を打ってください。</div></li>
+    <li><span class="n tap">4</span><div><b>数量</b>「＋」「−」で数を変えます。追加すると1に戻ります。</div></li>
+    <li><span class="n tap">5</span><div><b>税率</b>ふつうの商品は「10%」、食料品など軽減税率の商品は「8%（軽）」を選びます。<b>次の商品を追加しても選んだ税率のまま</b>なので、切り替え忘れに気をつけてください。</div></li>
+    <li><span class="n tap">6</span><div><b>⌫ と C</b>⌫ は1文字消す、C は金額を全部消します。</div></li>
+    <li><span class="n tap">7</span><div><b>追加</b>カートに入れます。金額が0円のときは押せません。品名・金額・税率が同じ商品は1行にまとまり、数量が増えます。</div></li>
+    <li><span class="n tap">8</span><div><b>カートの − ＋ ✕</b>数量を減らす・増やす・その商品を消す、です。</div></li>
+    <li><span class="n tap">9</span><div><b>すべて取り消す</b>カートを空にします（確認が出ます）。</div></li>
+    <li><span class="n look">10</span><div><b>合計</b>カートの合計（税込）です。8%の商品があるときは、税率ごとの金額も表示されます。</div></li>
+    <li><span class="n tap">11</span><div><b>会計へ進む</b>お会計画面に進みます。</div></li>
+  </ol>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="checkout">
+  <h2>お会計画面のくわしい使い方</h2>
+  <p>受け取った金額が足りないときは、このように赤い「不足」が出て、確定できないようになっています。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/checkout_short.jpg" width="1770" height="1230" alt="お会計画面（お預かりが足りないとき）" loading="lazy" decoding="async">
+      <span class="mark look" style="left:4.66%;top:32.26%;width:45.08%;height:10.98%"><b>1</b></span>
+      <span class="mark look" style="left:4.66%;top:43.48%;width:45.08%;height:10.49%"><b>2</b></span>
+      <span class="mark tap" style="left:4.66%;top:54.21%;width:45.08%;height:7.56%"><b>3</b></span>
+      <span class="mark tap" style="left:50.25%;top:32.26%;width:33.86%;height:33.41%"><b>4</b></span>
+      <span class="mark look" style="left:4.66%;top:62.01%;width:45.08%;height:12.07%"><b>5</b></span>
+      <span class="mark look" style="left:83.94%;top:48.84%;width:11.4%;height:16.83%"><b>6</b></span>
+      <span class="mark tap" style="left:4.66%;top:25.43%;width:8.35%;height:6.59%"><b>7</b></span>
+    </div>
+    <figcaption>お会計画面（お預かりが足りないとき）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>合計</b>お客様からいただく金額です。</div></li>
+    <li><span class="n look">2</span><div><b>お預かり</b>受け取った金額です。お札ボタンやテンキーで入れます。</div></li>
+    <li><span class="n tap">3</span><div><b>お札ボタン</b>「ちょうど」は合計と同じ金額になります。「＋1,000」「＋5,000」「＋10,000」は今の金額に足し算します（1万円札と千円札を受け取ったら「＋10,000」→「＋1,000」で11,000円）。</div></li>
+    <li><span class="n tap">4</span><div><b>テンキー</b>受け取った金額を直接打ちます。打ちまちがえたら C で消します。</div></li>
+    <li><span class="n look">5</span><div><b>お釣り／不足</b>足りていればお釣り、足りなければ赤い字で不足している金額が出ます。</div></li>
+    <li><span class="n look">6</span><div><b>確定</b>お預かりが足りているときだけ押せます。押すと会計が保存され、お釣りの画面（<a href="#quick">かんたんレジ打ちの3</a>）になります。</div></li>
+    <li><span class="n tap">7</span><div><b>← 戻る</b>レジ画面に戻ります。商品を追加・修正したいときに使います。カートは残っています。</div></li>
+  </ol>
+  <div class="note"><b>二重に保存されることはありません</b>「確定」を続けて2回押しても、会計は1回分しか保存されません。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="presets">
+  <h2>よく使う商品を登録する</h2>
+  <p>下のタブの「設定」を開くと、右側に「よく使う商品」があります。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/settings.jpg" width="1770" height="1292" alt="設定画面の「よく使う商品」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:51.69%;top:54.36%;width:18.44%;height:6.74%"><b>1</b></span>
+      <span class="mark tap" style="left:69.97%;top:54.36%;width:11.4%;height:6.74%"><b>2</b></span>
+      <span class="mark tap" style="left:81.2%;top:54.36%;width:9.65%;height:6.74%"><b>3</b></span>
+      <span class="mark tap" style="left:90.68%;top:54.36%;width:6.61%;height:6.74%"><b>4</b></span>
+      <span class="mark look" style="left:51.69%;top:20.09%;width:45.59%;height:34.26%"><b>5</b></span>
+    </div>
+    <figcaption>設定画面の「よく使う商品」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>品名</b>商品の名前を入れます。</div></li>
+    <li><span class="n tap">2</span><div><b>税込金額</b>消費税込みの値段を入れます。</div></li>
+    <li><span class="n tap">3</span><div><b>税率</b>10% か 8%（軽）を選びます。</div></li>
+    <li><span class="n tap">4</span><div><b>追加</b>登録されて、レジ画面にボタンが並びます。</div></li>
+    <li><span class="n look">5</span><div><b>登録した商品</b>「↑」でレジ画面の並び順を前にできます。「削除」で消せます。値段を変えるときは、削除してから登録し直してください。</div></li>
+  </ol>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="history">
+  <h2>売上履歴と会計の取消</h2>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/history.jpg" width="1770" height="1230" alt="売上履歴の画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:15.14%;width:45.59%;height:10.37%"><b>1</b></span>
+      <span class="mark look" style="left:34.62%;top:19.9%;width:13.01%;height:22.32%"><b>2</b></span>
+      <span class="mark look" style="left:51.69%;top:15.14%;width:45.59%;height:4.27%"><b>3</b></span>
+      <span class="mark tap" style="left:90.54%;top:21.0%;width:5.64%;height:5.61%"><b>4</b></span>
+    </div>
+    <figcaption>売上履歴の画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>日付</b>押すと、右側にその日の会計が一覧で出ます。</div></li>
+    <li><span class="n look">2</span><div><b>書き出しの状態</b>freee用CSVに書き出したかどうかです（下の表）。</div></li>
+    <li><span class="n look">3</span><div><b>その日の集計</b>会計の件数、合計、税率ごとの金額です。</div></li>
+    <li><span class="n tap">4</span><div><b>取消</b>まちがえた会計を消します（確認が出ます）。消した会計は元に戻せません。</div></li>
+  </ol>
+  <table>
+    <tr><th>表示</th><th>意味</th></tr>
+    <tr><td>未書き出し</td><td>まだfreee用CSVに書き出していない日です。</td></tr>
+    <tr><td>書き出し済み</td><td>CSVに書き出し済みで、その後の変更もありません。</td></tr>
+    <tr><td>書き出し後に変更あり</td><td>書き出した後に、会計の追加や取消がありました。freee側の金額と合わなくなっています（<a href="#export-more">対処のしかた</a>）。</td></tr>
+  </table>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="export">
+  <h2>freee用CSVを書き出す</h2>
+  <p>閉店後など、その日の会計が終わってから行います。ネットにつながっていなくても書き出せます。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/export_csv.jpg" width="1770" height="1230" alt="書き出し画面（CSVを作成したところ）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:27.2%;width:50.7%;height:7.32%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:34.88%;width:11.1%;height:6.59%"><b>2</b></span>
+      <span class="mark look" style="left:2.71%;top:46.19%;width:50.7%;height:18.05%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:64.49%;width:50.7%;height:8.54%"><b>4</b></span>
+    </div>
+    <figcaption>書き出し画面（CSVを作成したところ）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>書き出す日を選ぶ</b>まだ書き出していない日が並びます。今日の分は営業中のことが多いので、最初はチェックが外れています。閉店後にチェックを入れてください。</div></li>
+    <li><span class="n tap">2</span><div><b>CSVを作成</b>選んだ日の内容が下に表示されます。</div></li>
+    <li><span class="n look">3</span><div><b>作成した内容</b>1日・税率ごとに1行になります。金額の合計がその日の売上と合っているか確認します。</div></li>
+    <li><span class="n tap">4</span><div><b>ファイルを保存・共有</b>iPadの共有画面が出ます。</div></li>
+  </ol>
+  <h3>共有画面での保存のしかた</h3>
+  <ol class="steps">
+    <li>共有画面で「<b>"ファイル"に保存</b>」を選びます。</li>
+    <li>保存先（「iCloud Drive」や「このiPad内」など）を選び、右上の「保存」を押します。</li>
+    <li>Macで取り込む場合は、共有画面で「AirDrop」を選んでMacに送ることもできます。</li>
+  </ol>
+  <div class="note"><b>保存すると「書き出し済み」になります</b>同じ日を何度も書き出して二重に取り込んでしまうのを防ぐためです。共有画面で「キャンセル」した場合は、書き出し済みにはなりません。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="freee">
+  <h2>freee会計に取り込む</h2>
+  <p>ここからはネットにつながる場所で、freee会計（Safariやパソコン）で行います。</p>
+  <ol class="steps">
+    <li>freee会計にログインします。</li>
+    <li>メニューの［<b>取引入力</b>］→［<b>収入・支出形式（取引の一覧・登録）</b>］を開きます。</li>
+    <li>画面右上の「<b>・・・</b>」ボタンを押し、「<b>取引データのインポート</b>」を選びます。</li>
+    <li>保存しておいたCSVファイル（名前が <b>freee_torihiki_</b> で始まるファイル）を選び、画面の案内にしたがって取り込みます。</li>
+    <li>取り込んだ取引は、取引の一覧で「<b>REGI-日付-10</b>」のような管理番号で見つけられます。</li>
+  </ol>
+  <p class="muted small">freee会計の画面の名前やボタンの位置は、freee側の変更で変わることがあります。</p>
+  <div class="warn"><b>同じファイルを2回取り込まないでください</b>売上が二重に登録されます。取り込みに失敗した行があったときは、失敗した行だけを取り込み直します（成功した行も入れると二重になります）。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="export-more">
+  <h2>書き出し済みの日・明細・バックアップ</h2>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/export_more.jpg" width="1770" height="958" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
+      <span class="mark look" style="left:2.88%;top:67.17%;width:33.12%;height:8.92%"><b>1</b></span>
+      <span class="mark tap" style="left:36.0%;top:68.03%;width:12.14%;height:7.2%"><b>2</b></span>
+      <span class="mark tap" style="left:2.88%;top:76.09%;width:6.94%;height:7.2%"><b>3</b></span>
+      <span class="mark tap" style="left:9.82%;top:76.09%;width:13.42%;height:7.2%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:30.99%;width:45.59%;height:9.08%"><b>5</b></span>
+      <span class="mark tap" style="left:51.69%;top:64.01%;width:16.69%;height:8.45%"><b>6</b></span>
+      <span class="mark tap" style="left:68.39%;top:64.01%;width:18.14%;height:8.45%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:73.15%;width:45.59%;height:8.14%"><b>8</b></span>
+    </div>
+    <figcaption>書き出し画面の下側と右側</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>変更あり</b>書き出した後に会計が増えた・減った日に出ます。書き出したときの金額と、今の金額が表示されます。</div></li>
+    <li><span class="n tap">2</span><div><b>修正済みにする</b>freee会計の取引の金額を手で直したあとに押すと、「変更あり」の表示が消えます。</div></li>
+    <li><span class="n tap">3</span><div><b>再出力</b>今の内容でCSVを作り直します。freeeで前回の取り込みを削除してから取り込み直すときに使います。</div></li>
+    <li><span class="n tap">4</span><div><b>未書き出しに戻す</b>freeeへの取り込みに失敗したときなどに、「未書き出し」に戻します。</div></li>
+    <li><span class="n tap">5</span><div><b>明細CSV</b>月を選んで保存すると、1会計ごとの品名・金額・お預かり・お釣りの一覧になります。帳簿の控えとして保管できます。</div></li>
+    <li><span class="n tap">6</span><div><b>バックアップを保存</b>売上・設定・よく使う商品をまとめて1つのファイルに保存します。</div></li>
+    <li><span class="n tap">7</span><div><b>バックアップから復元</b>保存したバックアップを読み込みます。今ある会計は消えず、同じ会計は上書きされます。</div></li>
+    <li><span class="n look">8</span><div><b>保存の状態</b>最後にバックアップした日時などが出ます。</div></li>
+  </ol>
+  <h3>「変更あり」になったときの直し方</h3>
+  <p>次のどちらかを行います。</p>
+  <ol class="steps">
+    <li>freee会計の取引の金額を、レジに表示されている「現在」の金額に手で直し、レジ側で <span class="n tap" style="width:22px;height:22px;font-size:12px">2</span> 「修正済みにする」を押す。</li>
+    <li>または、freee会計の取り込み履歴からその日の取り込みを削除し、レジ側で <span class="n tap" style="width:22px;height:22px;font-size:12px">3</span> 「再出力」したCSVを取り込み直す。</li>
+  </ol>
+  <div class="warn"><b>売上データはこのiPadの中にだけあります</b>iPadの故障や紛失に備えて、週に1回くらいは「バックアップを保存」で「ファイル」アプリ（iCloud Driveなど）に保存してください。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="settings">
+  <h2>freee取り込みの設定</h2>
+  <p>下のタブの「設定」の左側です。最初に1回確認すれば、あとは触る必要はありません。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/settings.jpg" width="1770" height="1292" alt="設定画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:25.9%;width:45.59%;height:36.35%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:65.39%;width:45.59%;height:16.61%"><b>2</b></span>
+      <span class="mark tap" style="left:2.71%;top:82.23%;width:45.59%;height:4.41%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:86.88%;width:6.61%;height:6.27%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:84.67%;width:40.59%;height:6.27%"><b>5</b></span>
+    </div>
+    <figcaption>設定画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>勘定科目・税区分・決済口座</b>freee会計に登録されている名前と<b>1文字も違わないように</b>します。全角・半角の違い（「（」と「(」など）にも注意してください。</div></li>
+    <li><span class="n tap">2</span><div><b>取引先・品目</b>空欄のままで大丈夫です。freee側で使っている場合だけ入れます。</div></li>
+    <li><span class="n tap">3</span><div><b>セグメント列</b>freeeへの取り込みで列の名前のエラーが出たときだけ、チェックを外して書き出し直します。</div></li>
+    <li><span class="n tap">4</span><div><b>保存</b>変更したら必ず押します。</div></li>
+    <li><span class="n tap">5</span><div><b>説明書</b>この説明書を開くボタンです（上の「使い方」と同じです）。</div></li>
+  </ol>
+  <table>
+    <tr><th>項目</th><th>最初の値</th></tr>
+    <tr><td>勘定科目</td><td>売上高</td></tr>
+    <tr><td>税区分（10%）</td><td>課税売上10%</td></tr>
+    <tr><td>税区分（8% 軽減）</td><td>課税売上8%（軽）　※freeeの画面の表記と同じか確認してください</td></tr>
+    <tr><td>決済口座</td><td>現金</td></tr>
+  </table>
+  <p class="muted small">消費税の扱い（課税事業者か免税事業者か）は、freeeの事業所の設定や税理士の指示にしたがってください。</p>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="update">
+  <h2>アプリの更新</h2>
+  <p>アプリが新しくなったときは、iPadがネットにつながった状態で起動すると、画面の上にお知らせが出ます。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/update.jpg" width="1770" height="182" alt="新しい版のお知らせ" loading="lazy" decoding="async">
+      <span class="mark look" style="left:0.0%;top:42.98%;width:100.0%;height:51.24%"><b>1</b></span>
+      <span class="mark tap" style="left:68.27%;top:49.59%;width:9.53%;height:38.02%"><b>2</b></span>
+    </div>
+    <figcaption>新しい版のお知らせ</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>お知らせ</b>新しい版の準備ができたという表示です。</div></li>
+    <li><span class="n tap">2</span><div><b>再読み込み</b>会計が終わってから押してください。カートに商品が残っているときは確認が出ます。売上データは消えません。</div></li>
+  </ol>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="faq">
+  <h2>困ったとき</h2>
+  <dl class="faq">
+    <dt>電波のない場所でも使えますか？</dt>
+    <dd>使えます。一度ホーム画面のアイコンから起動していれば、会計・履歴・CSVの書き出しまでネットなしでできます。freee会計への取り込みだけはネットが必要です。</dd>
+    <dt>説明書を開いたら、入れていたカートは消えますか？</dt>
+    <dd>消えません。「✕ 閉じてレジに戻る」で元の画面に戻ります。</dd>
+    <dt>日付が変わったらどうなりますか？</dt>
+    <dd>会計を確定した時刻の日付（日本時間）で記録されます。0時を過ぎた会計は次の日の売上になります。</dd>
+    <dt>売上が消えてしまいました／iPadを替えたい</dt>
+    <dd>「書き出し」画面の「バックアップから復元」で、保存しておいたバックアップを読み込みます。新しいiPadでも、ホーム画面に追加してから同じように復元できます。</dd>
+    <dt>freeeへの取り込みでエラーが出ます</dt>
+    <dd>まず「設定」の勘定科目・税区分・決済口座がfreeeの名前と同じか確認します。列の名前のエラーなら「セグメント列を出力する」を外して、「書き出し済みの日」から「再出力」してください。失敗した日は「未書き出しに戻す」で戻せます。</dd>
+    <dt>同じ日を2回取り込んでしまいました</dt>
+    <dd>freee会計の取り込み履歴から、あとから取り込んだ分を削除してください。</dd>
+    <dt>アイコンから起動しても画面が出ません</dt>
+    <dd>アイコンを一度閉じてから開き直すか、iPadを再起動してみてください。それでも出ないときは、ネットにつながる場所で起動してみてください。</dd>
+  </dl>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<p class="open-app"><a href="./">レジ画面を開く</a></p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.1.0）</p>
+
+</div>
+<script>
+  // Safari で説明書だけを直接開いたときは「レジ画面を開く」ボタンを出す（アプリ内で開いたときは出さない）
+  if (window.top === window.self) document.body.classList.add('standalone-page');
+</script>
+</body>
+</html>

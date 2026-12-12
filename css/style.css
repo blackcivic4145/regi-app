@@ -100,7 +100,11 @@ h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
   padding: 8px 16px; background: var(--accent-soft); font-size: .95rem;
 }
 
-main { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+/* 行を明示して配置する（お知らせバーが非表示のときに行がずれ、下のタブが画面途中に来るのを防ぐ）2026-12-13 修正 */
+.topbar { grid-row: 1; }
+.banner { grid-row: 2; }
+main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tabbar { grid-row: 4; }
 .screen { padding: 16px 20px 24px; }
 
 /* ───────── 共通部品 ───────── */
@@ -363,3 +367,23 @@ main { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   padding: 10px 18px; border-radius: 999px; font-size: .95rem; z-index: 100;
   max-width: 90vw; text-align: center;
 }
+
+/* ───────── 使い方ボタン・取扱説明書（2026-12-13 追加） ─────────
+   理由: 説明書はいつでも開けるよう上部バーに置き、閉じればそのままレジに戻れるようにする */
+.help-btn { gap: 6px; background: var(--panel); }
+.help-icon {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: inline-grid; place-items: center; font-size: .85rem; font-weight: 700;
+}
+.modal.manual-modal { align-items: stretch; padding: 0; background: var(--bg); }
+.manual-sheet {
+  display: flex; flex-direction: column; width: 100%; height: 100%;
+  padding-top: env(safe-area-inset-top);
+}
+.manual-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+#manual-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
+.cart-list .empty small { display: block; margin-top: 6px; font-size: .85rem; }

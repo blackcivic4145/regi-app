@@ -2,9 +2,9 @@
 // 理由: 会計中はネットにつながらないため、アプリの画面とプログラムを iPad 内に保存しておき、
 //       電波がなくても必ず起動できるようにする。
 //       更新するときは VERSION を上げる → 次にネットにつながったときに新しい版が入る
-// 変更日: 2026-12-13
+// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正）
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = `regi-${VERSION}`;
 const ASSETS = [
   './',
@@ -19,6 +19,18 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  // 取扱説明書（オフラインでも見られるように保存する）
+  './manual.html',
+  './css/manual.css',
+  './manual/img/register.jpg',
+  './manual/img/checkout_short.jpg',
+  './manual/img/checkout_ok.jpg',
+  './manual/img/done.jpg',
+  './manual/img/history.jpg',
+  './manual/img/export_csv.jpg',
+  './manual/img/export_more.jpg',
+  './manual/img/settings.jpg',
+  './manual/img/update.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,7 +60,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match('./index.html').then((cached) => cached || fetch(req)));
+    // 説明書（manual.html）などは本物のページを返し、見つからないときだけレジ画面を返す
+    event.respondWith(
+      caches
+        .match(req, { ignoreSearch: true })
+        .then((cached) => cached || fetch(req))
+        .catch(() => caches.match('./index.html')),
+    );
     return;
   }
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req)));

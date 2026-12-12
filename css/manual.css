@@ -1,0 +1,179 @@
+/*
+  取扱説明書のスタイル
+  理由: レジを打つ人がすぐ分かるよう、実際の画面に「押すところ（オレンジ）」「見るところ（青）」の
+        番号付きの枠を重ね、本文の番号と対応させる。枠は画像に対する % 指定なので、画面幅が変わってもずれない
+  変更日: 2026-12-13
+*/
+
+:root {
+  --bg: #f4f1ea;
+  --panel: #fffdf8;
+  --ink: #1d1d1b;
+  --muted: #6b675f;
+  --line: #e2ddd2;
+  --accent: #1f6f5c;
+  --accent-soft: #e3efe9;
+  --tap: #e8590c;
+  --look: #1c7ed6;
+  --warn-bg: #fff4d6;
+  --warn-ink: #7a5200;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181a;
+    --panel: #1f2225;
+    --ink: #f1efe9;
+    --muted: #a19d94;
+    --line: #34383c;
+    --accent: #4fb89a;
+    --accent-soft: #1f3a32;
+    --warn-bg: #3a3018;
+    --warn-ink: #f3d48a;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 12px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 20px 20px 80px; }
+
+h1 { font-size: 1.7rem; margin: .2em 0 .3em; letter-spacing: .03em; }
+h2 {
+  font-size: 1.35rem; margin: 0 0 .6em; padding-bottom: .3em;
+  border-bottom: 2px solid var(--accent);
+}
+h3 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+p { margin: .5em 0; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 18px 0;
+}
+.back-to-top { text-align: right; margin-top: 10px; font-size: .9rem; }
+
+/* 凡例・目次 */
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 10px 0 4px; font-size: .95rem; }
+.legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 30px; height: 20px; border-radius: 6px; border: 3px solid; display: inline-block; }
+.swatch.tap { border-color: var(--tap); }
+.swatch.look { border-color: var(--look); border-style: dashed; }
+
+.toc { columns: 2 260px; padding-left: 1.4em; margin: .4em 0; }
+.toc li { break-inside: avoid; }
+.toc .quick-link { font-weight: 700; }
+
+/* かんたんレジ打ち */
+.quick { border: 3px solid var(--accent); }
+.flow {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;
+  list-style: none; padding: 0; margin: 12px 0 6px; counter-reset: flow;
+}
+.flow li {
+  counter-increment: flow;
+  background: var(--accent-soft); border-radius: 12px; padding: 10px 12px 10px 48px;
+  position: relative; font-weight: 700; line-height: 1.4; min-height: 56px; display: flex; align-items: center;
+}
+.flow li::before {
+  content: counter(flow);
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .95rem;
+}
+.step { display: flex; align-items: center; gap: 12px; margin: 1.6em 0 .4em; }
+.step .step-no {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: #fff; display: grid; place-items: center;
+  font-size: 1.3rem; font-weight: 800;
+}
+.step h3 { margin: 0; font-size: 1.2rem; }
+
+/* スクリーンショットと番号枠 */
+figure.shot { margin: 14px 0 6px; }
+.shot-frame {
+  position: relative;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, .08);
+  background: #fff;
+}
+.shot-frame img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.mark {
+  position: absolute;
+  border: 3px solid var(--tap);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85);
+  pointer-events: none;
+}
+.mark.look { border-color: var(--look); border-style: dashed; }
+.mark b {
+  position: absolute; left: -13px; top: -13px;
+  min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px;
+  background: var(--tap); color: #fff;
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+}
+.mark.look b { background: var(--look); }
+figcaption { font-size: .88rem; color: var(--muted); text-align: center; margin-top: 6px; }
+
+/* 番号つきの説明 */
+.callouts { list-style: none; padding: 0; margin: 10px 0; }
+.callouts li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.callouts li:last-child { border-bottom: 0; }
+.n {
+  width: 28px; height: 28px; border-radius: 50%; margin-top: 2px;
+  display: inline-grid; place-items: center;
+  color: #fff; font-size: 14px; font-weight: 800; line-height: 1;
+}
+.n.tap { background: var(--tap); }
+.n.look { background: var(--look); }
+.n + div b:first-child { margin-right: .3em; }
+.tag {
+  display: inline-block; font-size: .75rem; font-weight: 700; padding: 0 8px; border-radius: 999px; margin-left: 6px;
+  vertical-align: 2px; line-height: 1.7;
+}
+.tag.tap { background: #fde4d4; color: #a23d00; }
+.tag.look { background: #dbeafb; color: #10508f; }
+
+.note, .warn {
+  border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: .96rem;
+}
+.note { background: var(--accent-soft); }
+.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.note b:first-child, .warn b:first-child { display: block; margin-bottom: 2px; }
+
+ol.steps { padding-left: 1.4em; }
+ol.steps li { margin: .35em 0; }
+.key {
+  display: inline-block; padding: 0 .55em; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); font-weight: 700; line-height: 1.6;
+}
+
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+.faq dt { font-weight: 700; margin-top: 1em; }
+.faq dt::before { content: "Q. "; color: var(--accent); }
+.faq dd { margin: .2em 0 0 1.6em; }
+
+.open-app { display: none; text-align: center; margin: 24px 0; }
+.open-app a {
+  display: inline-block; padding: 12px 22px; border-radius: 12px; background: var(--accent);
+  color: #fff; font-weight: 700; text-decoration: none;
+}
+body.standalone-page .open-app { display: block; }
