@@ -15,7 +15,8 @@ CloudKit Console や Developer サイトの画面の表記は、Apple 側の変�
 ## 1. iCloud コンテナを作る
 
 1. Mac の Safari で https://developer.apple.com/account を開き、Shingo さんの Apple Developer アカウントでサインインする。
-2. 「Certificates, IDs & Profiles（証明書、ID、プロファイル）」→ 左の「Identifiers」を開く。
+   - 画面に「Apple Developer Program License Agreement が更新されました」と出ている場合は、先に「確認して同意」から内容を確認して同意する。同意するまで「証明書、ID、プロファイル」の下のリンクが表示されないことがある。
+2. 「証明書、ID、プロファイル」の下の **「ID（Identifiers）」** を開く。リンクが見当たらない場合は、https://developer.apple.com/account/resources/identifiers/list を直接開く。
 3. 「＋」を押し、種類の一覧から **「iCloud Containers」** を選んで「Continue」。
 4. 次のように入力して「Continue」→「Register」。
    - Description：`かんたんレジ`（英数字しか入らない場合は `KantanRegi`）
