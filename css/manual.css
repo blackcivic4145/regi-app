@@ -177,3 +177,20 @@ th { color: var(--muted); font-weight: 600; white-space: nowrap; }
   color: #fff; font-weight: 700; text-decoration: none;
 }
 body.standalone-page .open-app { display: block; }
+
+/* ───────── iPhone など幅の狭い画面（2026-12-13 v1.3.0 追加） ─────────
+   理由: iPhone 12 mini（幅375px）でも横にはみ出さず読めるようにする。長いURLも途中で折り返す */
+.wrap p, .wrap li, .wrap td, .wrap dd { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  body { font-size: 16px; line-height: 1.75; }
+  .wrap { padding: 12px 10px 60px; }
+  section { padding: 14px 12px; border-radius: 12px; margin: 12px 0; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.2rem; }
+  .callouts li { grid-template-columns: 30px 1fr; gap: 8px; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .step .step-no { width: 36px; height: 36px; font-size: 1.1rem; }
+  .mark { border-width: 2px; border-radius: 6px; }
+  .mark b { min-width: 20px; height: 20px; font-size: 11px; left: -9px; top: -9px; }
+  th, td { padding: 6px 6px; }
+}

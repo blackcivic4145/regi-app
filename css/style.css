@@ -32,7 +32,10 @@
   --series-none: #8f8a82;  /* 未分類 */
 }
 /* ホーム画面から起動したとき：iPad のステータスバー（約24px）が重なっても上部が隠れないようにする（2026-12-13 追加） */
-html.standalone { --top-inset: max(env(safe-area-inset-top, 0px), 24px); }
+/* 2026-12-13 v1.3.0: iPhone ではステータスバーの下から画面が始まるため、24px の固定余白は iPad だけにする */
+@media (min-width: 700px) and (min-height: 500px) {
+  html.standalone { --top-inset: max(env(safe-area-inset-top, 0px), 24px); }
+}
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -156,6 +159,7 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .field-label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
 .field input, .preset-form input, .preset-form select, .inline-form input {
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 8px 12px;
   border: 1px solid var(--line);
@@ -180,11 +184,12 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 }
 
 /* ───────── レジ画面 ───────── */
-.reg-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+/* minmax(0, 1fr): よく使う商品の横スクロール列に引っぱられて画面より広がらないようにする（2026-12-13 v1.3.0） */
+.reg-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) {
   .reg-grid { grid-template-columns: minmax(340px, 1fr) minmax(320px, 1fr); align-items: start; }
 }
-.reg-input { display: flex; flex-direction: column; gap: 12px; }
+.reg-input { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .reg-input .field { margin: 0; }
 
 .presets { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -310,10 +315,11 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .done .btn.big { max-width: 480px; }
 
 /* ───────── 履歴・書き出し ───────── */
-.two-col { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
-@media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } }
+/* minmax(0, 1fr): 中身（長い選択肢など）に引っぱられて列が画面幅より広がらないようにする（2026-12-13 v1.3.0） */
+.two-col { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .two-col > .panel, .two-col > .col > .panel:last-child { margin-bottom: 0; }
-.col { display: flex; flex-direction: column; gap: 16px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .col > .panel { margin: 0; }
 
 .day-list, .plain-list, .check-list { list-style: none; margin: 0; padding: 0; }
@@ -422,6 +428,7 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .cat-row .field { margin: 0; min-width: 0; }
 .field select, .preset-form select {
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 8px 30px 8px 12px;
   border: 1px solid var(--line);
@@ -446,7 +453,7 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .cat-add-minor { display: flex; gap: 8px; margin-left: 18px; }
 .cat-add-minor input {
-  flex: 1 1 auto; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
 }
 
 .graph-filter .period { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -498,4 +505,95 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
   .reg-input .seg button { min-height: 44px; }
   .keypad { gap: 6px; }
   .keypad button { min-height: 50px; }
+}
+
+/* ───────── iPhone（スマホ）向けレイアウト（2026-12-13 v1.3.0 追加） ─────────
+   理由: iPhone 12 mini（幅375px）でも見やすく打ちやすくするため。
+   - 上部バーは「使い方」を「?」だけにし、オンライン表示は小さな丸にして1行に収める
+   - よく使う商品は横スクロールの1列にして、テンキーが画面内に入るようにする
+   - 合計と「会計へ進む」は、下のタブの上に固定表示する（カートが下に隠れていても会計に進めるように） */
+.cart-count { font-size: .85rem; color: var(--muted); font-weight: 500; }
+@media (max-width: 759px) {
+  :root { --tabbar-h: calc(57px + env(safe-area-inset-bottom)); }
+  .topbar { padding: calc(var(--top-inset) + 6px) 12px 6px; gap: 8px; }
+  .brand { font-size: 1rem; white-space: nowrap; }
+  .topbar-right { gap: 8px; }
+  .today { font-size: .8rem; white-space: nowrap; }
+  #net-status {
+    font-size: 0; width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--muted); flex: none;
+  }
+  #net-status.online { background: var(--accent); }
+  .help-btn { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+  .help-btn .help-text { display: none; }
+
+  .screen { padding: 8px 8px 16px; }
+  .panel { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+  .panel.reg-input { padding: 10px; }
+  .reg-grid { gap: 10px; }
+  .reg-input { gap: 8px; }
+  .presets { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+  .presets::-webkit-scrollbar { display: none; }
+  .preset-btn { flex: none; min-height: 44px; padding: 3px 10px; }
+  .reg-input .field-label { font-size: .78rem; margin-bottom: 2px; }
+  .reg-input .field input, .reg-input .field select { min-height: 44px; }
+  .price-box > .field-label { display: none; }
+  .price-box .amount-display { position: relative; font-size: 2.1rem; min-height: 52px; }
+  .price-box .amount-display::before {
+    content: "金額（税込）"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: .78rem; font-weight: 500; color: var(--muted); font-family: var(--font);
+  }
+  .reg-input .btn.round { width: 44px; height: 44px; }
+  .reg-input .seg button { min-height: 44px; padding: 4px 12px; }
+  .keypad { gap: 6px; }
+  .keypad button { min-height: 48px; font-size: 1.5rem; }
+  .keypad .key-action { font-size: 1.2rem; }
+
+  /* 合計と「会計へ進む」を下のタブの上に固定 */
+  #screen-register { padding-bottom: 96px; }
+  .reg-cart .cart-list { max-height: none; min-height: 0; }
+  .reg-cart .cart-list .empty { padding: 12px 4px; }
+  .total-box {
+    position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); z-index: 20;
+    margin: 0; padding: 8px 12px; gap: 12px;
+    flex-direction: row; align-items: center;
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, .06);
+  }
+  .total-box .breakdown { display: none; }
+  .total-box .total-row { flex: 1 1 auto; font-size: 1rem; gap: 8px; }
+  .total-box .total { font-size: 1.9rem; }
+  .total-box .btn.big { width: auto; flex: none; min-height: 52px; padding: 6px 18px; font-size: 1.05rem; }
+
+  .toast { bottom: calc(var(--tabbar-h) + 84px); }
+  .tabbar button { font-size: .72rem; padding: 6px 2px 4px; min-height: 52px; }
+  .tabbar svg { width: 24px; height: 24px; }
+
+  /* お会計・会計完了 */
+  .sheet { padding-left: 12px; padding-right: 12px; }
+  .sheet-head { margin-bottom: 8px; }
+  .co-grid { gap: 10px; }
+  .co-left, .co-right { gap: 8px; }
+  .co-row { padding: 8px 12px; font-size: 1rem; }
+  .co-row .total, .co-row .amount-display { font-size: 2rem; }
+  .change-amount { font-size: 2.4rem; }
+  .quick { gap: 6px; }
+  .quick .btn { min-height: 46px; font-size: .9rem; padding: 2px; }
+  .done-change { font-size: 4rem; }
+  .done-detail { gap: 18px; font-size: 1rem; }
+
+  /* 履歴・グラフ・書き出し・設定 */
+  .day-item { padding: 10px 4px; }
+  .sale-foot { flex-wrap: wrap; gap: 4px 12px; }
+  .graph-filter .period .field-label { flex-basis: 100%; }
+  .graph-filter input[type=date] { flex: 1 1 0; min-width: 0; }
+  .share-table { font-size: .88rem; }
+  .share-table .meter { max-width: 120px; }
+  .plain-list li .btn { flex: none; }
+  .inline-form .btn { flex: 1 1 auto; }
+  .cat-major-head b { flex-basis: 100%; }
+  .cat-minors { margin-left: 6px; }
+  .cat-add-minor { margin-left: 6px; }
+  .cat-add-minor .btn { flex: none; }
+  .manual-head { padding: 8px 12px; }
 }

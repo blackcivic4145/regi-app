@@ -10,7 +10,7 @@ import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDe
 import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
 import { donutSvg, shareTable } from './chart.js';
 
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.3.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -236,6 +236,9 @@ function renderCart(scrollToEnd = false) {
   }
   const { total, byRate } = cartTotals();
   $('#cart-total').textContent = yen(total);
+  // 点数（iPhone では合計バーだけが見えるので、追加できたかが分かるように数を出す）2026-12-13 v1.3.0
+  const count = state.cart.reduce((n, i) => n + i.quantity, 0);
+  $('#cart-count').textContent = count ? `${count}点` : '';
   $('#cart-breakdown').innerHTML = byRate[8]
     ? `<span>10%対象 ${yen(byRate[10] || 0)}</span><span>8%対象 ${yen(byRate[8])}</span>`
     : '';
@@ -911,6 +914,10 @@ function onGraphSelect(e, level) {
     g.selectedMinor = g.selectedMinor === key ? null : key;
   }
   renderGraph();
+  // 画面が狭く内訳が下に来るとき（iPhone など）は、内訳までスクロールする（2026-12-13 v1.3.0）
+  if (level === 'major' && matchMedia('(max-width: 899px)').matches) {
+    $('#minor-title').closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 // ───────────────────────── 取扱説明書 ─────────────────────────
@@ -1070,6 +1077,8 @@ function bindEvents() {
     if (!btn) return;
     state.selectedDay = btn.dataset.day;
     renderHistory();
+    // 画面が狭く明細が下に来るとき（iPhone など）は、明細までスクロールする（2026-12-13 v1.3.0）
+    if (matchMedia('(max-width: 899px)').matches) $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#day-detail-body').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cancel]');

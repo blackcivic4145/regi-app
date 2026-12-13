@@ -35,7 +35,7 @@
       <span id="today-summary" class="today"></span>
       <span id="net-status" class="pill"></span>
       <!-- 使い方（取扱説明書）を開く。会計中でもカートを消さずに見られるよう、画面の上に重ねて表示する（2026-12-13 追加） -->
-      <button id="btn-manual" class="btn small help-btn" type="button" data-manual="top"><span class="help-icon" aria-hidden="true">?</span>使い方</button>
+      <button id="btn-manual" class="btn small help-btn" type="button" data-manual="top"><span class="help-icon" aria-hidden="true">?</span><span class="help-text">使い方</span></button>
     </div>
   </header>
 
@@ -100,7 +100,7 @@
           <div class="total-box">
             <div id="cart-breakdown" class="breakdown"></div>
             <div class="total-row">
-              <span>合計</span>
+              <span>合計 <small id="cart-count" class="cart-count"></small></span>
               <span id="cart-total" class="total">¥0</span>
             </div>
             <button class="btn primary big" id="btn-checkout" disabled>会計へ進む</button>
