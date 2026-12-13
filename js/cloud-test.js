@@ -1,10 +1,11 @@
 // iCloud（CloudKit）接続テスト画面の動き
 // 理由: 本番の自動同期を作る前に、実際の端末で「サインイン → 書き込み → 読み込み → 変更の取得 → 削除」が
 //       通るかを1つずつ確かめ、結果をログで開発者に送れるようにするため。
-//       ここで書き込むレコードの型（Sale / ExportMark / Config）と項目は、本番の同期で使うものと同じにしてある。
-//       開発環境（development）では、書き込んだ時点で CloudKit 側にデータの型が自動で作られるため、
-//       このテストを1回通すと、本番へ反映するための型の定義もそろう
+//       ここで書き込むレコードの型（RegiItem）と項目は、本番の同期で使うものと同じにしてある。
 // 変更日: 2026-12-13
+//   2026-12-13 修正: Web 経由の書き込みではデータの型が自動で作られなかった（NOT_FOUND: could not find record_type）。
+//   CloudKit Console で型を手で登録する手間を減らすため、売上・書き出し記録・設定を1つの型 RegiItem にまとめ、
+//   kind 項目（sale / mark / config）で種類を区別する
 
 import {
   getConfig, isConfigured, saveOverride, getWebAuthToken, setWebAuthToken, maskToken, diagnostics,
@@ -14,6 +15,8 @@ import {
 import { jstTimestamp } from './util.js';
 
 const $ = (s) => document.querySelector(s);
+/** CloudKit Console で登録するレコードの型（項目: kind, payload, dayKey, deleted, updatedAt, deviceId） */
+const RECORD_TYPE = 'RegiItem';
 const lines = [];
 /** 最後に確認できたサインイン状態の表示（テスト後も表示を保つため） */
 let lastUserText = null;
@@ -109,12 +112,16 @@ async function runTest() {
     showStep(step++, true, z.created ? '新しく作成' : 'すでにあり');
     // 3
     const written = await modifyRecords([
-      { operationType: 'forceReplace', record: { recordType: 'Sale', recordName: names.sale, fields: toFields({ payload: JSON.stringify(testSale), dayKey: '2000-01-01', deleted: 0, updatedAt: now, deviceId: dev }) } },
-      { operationType: 'forceReplace', record: { recordType: 'ExportMark', recordName: names.mark, fields: toFields({ payload: JSON.stringify({ dayKey: '2000-01-01', total: 123 }), deleted: 0, updatedAt: now, deviceId: dev }) } },
-      { operationType: 'forceReplace', record: { recordType: 'Config', recordName: names.config, fields: toFields({ payload: JSON.stringify({ test: true }), updatedAt: now, deviceId: dev }) } },
+      { operationType: 'forceReplace', record: { recordType: RECORD_TYPE, recordName: names.sale, fields: toFields({ kind: 'sale', payload: JSON.stringify(testSale), dayKey: '2000-01-01', deleted: 0, updatedAt: now, deviceId: dev }) } },
+      { operationType: 'forceReplace', record: { recordType: RECORD_TYPE, recordName: names.mark, fields: toFields({ kind: 'mark', payload: JSON.stringify({ dayKey: '2000-01-01', total: 123 }), dayKey: '2000-01-01', deleted: 0, updatedAt: now, deviceId: dev }) } },
+      { operationType: 'forceReplace', record: { recordType: RECORD_TYPE, recordName: names.config, fields: toFields({ kind: 'config', payload: JSON.stringify({ test: true }), dayKey: '', deleted: 0, updatedAt: now, deviceId: dev }) } },
     ]);
     const writeErrors = written.filter((r) => r.serverErrorCode);
-    if (writeErrors.length) throw new Error(`書き込みエラー: ${writeErrors.map((r) => `${r.recordName}=${r.serverErrorCode}(${r.reason || ''})`).join(', ')}`);
+    if (writeErrors.length) {
+      const noType = writeErrors.some((r) => /record_type|field/i.test(r.reason || ''));
+      const hint = noType ? '（CloudKit Console で RegiItem の型と6つの項目が登録されているか確認してください）' : '';
+      throw new Error(`書き込みエラー${hint}: ${writeErrors.map((r) => `${r.recordName.slice(0, 16)}…=${r.serverErrorCode}(${r.reason || ''})`).join(', ')}`);
+    }
     addLog(`書き込みOK: ${written.length}件`);
     showStep(step++, true, `${written.length}件`);
     // 4

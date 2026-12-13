@@ -37,6 +37,26 @@ CloudKit Console や Developer サイトの画面の表記は、Apple 側の変�
 
 API トークンはパスワードではない。このトークンだけでは、Apple ID でサインインした人の非公開データは読めない。また、使えるドメインを `blackcivic4145.github.io` に限定する。設定ファイル（`js/cloud-config.js`）に書き込み、公開リポジトリに置くことになる。
 
+## 2-2. データの型（レコードタイプ）を登録する
+
+Web 経由の書き込みでは、データの型が自動では作られない。CloudKit Console で1つだけ登録する。
+
+1. CloudKit Console で、画面上部が `iCloud.com.blackcivic4145.kantanregi` › **Development** になっていることを確認する。
+2. 左のメニュー「Schema」の **「Record Types」** を開き、**「＋」**（新しいレコードタイプ）を押す。
+3. 名前に **`RegiItem`**（大文字・小文字もこのとおり）を入力して保存する。
+4. 作成した `RegiItem` を開き、項目（Field）を次の6つ追加して「Save」。
+
+| 項目名（Field Name） | 種類（Field Type） |
+|---|---|
+| `kind` | String |
+| `payload` | String |
+| `dayKey` | String |
+| `deviceId` | String |
+| `deleted` | Int(64) |
+| `updatedAt` | Int(64) |
+
+インデックス（Indexes）の追加は不要である。
+
 ## 3. 開発側に送るもの
 
 - コンテナ ID（例：`iCloud.com.blackcivic4145.kantanregi`）
@@ -61,7 +81,7 @@ iPad と iPhone の両方で行う。
 
 ## 5. テストが通ったあと
 
-1. CloudKit Console で「Deploy Schema Changes（スキーマの変更を本番に反映）」を行う。テストで書き込んだデータの型（Sale・ExportMark・Config）が本番環境に反映される。
+1. CloudKit Console で「Deploy Schema Changes（スキーマの変更を本番に反映）」を行う。登録したデータの型（RegiItem）が本番環境に反映される。
 2. 開発側で、設定を本番環境（production）に切り替え、レジ本体に自動同期を組み込む。
    - 会計中（オフライン）は今まで通り端末に保存する。
    - ネットにつながったとき（起動時・電波が戻ったとき・会計の後）に、自動で iCloud と双方向に同期する。
