@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -40,6 +40,7 @@
     <li><a href="#history">売上履歴と会計の取消</a></li>
     <li><a href="#graph">グラフで売上を見る</a></li>
     <li><a href="#expense">経費を入れる（レシート写真・freee用CSV）</a></li>
+    <li><a href="#receipt-scan">レシートを読み取って経費を入れる</a></li>
     <li><a href="#export">freee用CSVを書き出す</a></li>
     <li><a href="#freee">freee会計に取り込む</a></li>
     <li><a href="#export-more">書き出し済みの日・明細・バックアップ</a></li>
@@ -263,7 +264,7 @@
       <img src="manual/img/entry.jpg" width="1770" height="1230" alt="売上入力モードのレジ画面（過去の日付を選んだところ）" loading="lazy" decoding="async">
       <span class="mark tap" style="left:63.68%;top:8.9%;width:14.41%;height:6.1%"><b>1</b></span>
       <span class="mark tap" style="left:78.25%;top:9.15%;width:9.53%;height:5.61%"><b>2</b></span>
-      <span class="mark tap" style="left:51.69%;top:63.19%;width:45.59%;height:8.54%"><b>3</b></span>
+      <span class="mark tap" style="left:51.69%;top:59.29%;width:45.59%;height:8.54%"><b>3</b></span>
     </div>
     <figcaption>売上入力モードのレジ画面（過去の日付を選んだところ）</figcaption>
   </figure>
@@ -404,7 +405,7 @@
     <li><span class="n tap">2</span><div><b>種類</b>仕入れ（部材費など）・交通費・工具・備品・その他から選びます。種類ごとに、freeeの勘定科目が決まります（<a href="#expense-settings">設定</a>で変えられます）。</div></li>
     <li><span class="n tap">3</span><div><b>内容・支払先</b>何を買ったか（例：ネジ・ボルト）と、お店の名前です。支払先はなくてもかまいません。freeeでは「備考」に入ります。</div></li>
     <li><span class="n tap">4</span><div><b>税率・払い方</b>税率（10%／8%軽減）と、払い方（現金／PayPay／メルペイ）を選びます。</div></li>
-    <li><span class="n tap">5</span><div><b>レシート写真</b>「カメラで撮る」か「写真から選ぶ」で付けます（1件に10枚まで）。写真を押すと大きく見られ、✕で外せます。</div></li>
+    <li><span class="n tap">5</span><div><b>レシート写真</b>「カメラで撮る」か「写真から選ぶ」で付けます（1件に10枚まで）。「レシートを読み取る」を使うと、写真を付けるのと同時に日付や金額が入ります（<a href="#receipt-scan">次の項目</a>）。写真を押すと大きく見られ、✕で外せます。</div></li>
     <li><span class="n tap">6</span><div><b>テンキー</b>金額（税込）を打ちます。</div></li>
     <li><span class="n tap">7</span><div><b>登録</b>押すと保存されて、入力欄が空に戻ります（日付・種類・払い方はそのまま残るので、続けて入れられます）。</div></li>
     <li><span class="n look">8</span><div><b>月の合計</b>その月の件数・合計と、種類ごとの金額です。「‹」「›」で月を切り替えます。</div></li>
@@ -413,6 +414,29 @@
   </ol>
   <div class="warn"><b>10万円以上の工具・備品</b>「工具・備品」で10万円以上を入れると、お知らせが出ます。10万円以上の物は、消耗品費ではなく固定資産（減価償却）として扱う場合があります。freeeでの扱いは、税理士・税務署に確認してください。</div>
   <div class="note"><b>レシート写真は撮った端末だけにあります</b>iCloud同期では、経費の内容（日付・金額など）はもう一方の端末にも届きますが、写真は送りません。もう一方の端末では「写真○枚（別の端末）」と表示されます。写真はバックアップにも入りません。写真は確認用なので、紙のレシートも今までどおり保管してください。</div>
+
+  <h3 id="receipt-scan">レシートを読み取って経費を入れる</h3>
+  <p>レシートを撮ると、書いてある文字を読み取って、日付・金額・支払先（店名）・内容（商品名）・税率・払い方を入力欄に入れます。<b>自動では登録しません。</b>入った内容を確かめて、違っていれば直してから「登録」を押します。読み取りはiPhone・iPadの中だけで行い、写真をどこかに送ることはありません。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/exp_scan.jpg" width="879" height="2313" alt="レシートを読み取った後の入力欄（見本のレシート）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:16.38%;top:29.13%;width:29.64%;height:2.98%"><b>1</b></span>
+      <span class="mark look" style="left:4.1%;top:12.79%;width:91.81%;height:15.43%"><b>2</b></span>
+      <span class="mark look" style="left:6.31%;top:33.73%;width:87.37%;height:3.63%"><b>3</b></span>
+      <span class="mark tap" style="left:6.31%;top:57.07%;width:87.37%;height:8.5%"><b>4</b></span>
+      <span class="mark tap" style="left:72.7%;top:90.54%;width:23.21%;height:7.91%"><b>5</b></span>
+    </div>
+    <figcaption>レシートを読み取った後の入力欄（見本のレシート）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>レシートを読み取る</b>押すとカメラか写真を選べます。レシートを画面いっぱいに、まっすぐ・明るく撮ると、よく読み取れます。読み取りには数秒かかり、その間は進み具合と「やめる」が出ます。撮った写真は、そのままレシート写真として付きます。</div></li>
+    <li><span class="n look">2</span><div><b>色の付いた欄</b>レシートから入れた欄は、黄色の枠になります。1つずつ確かめてください。手で直すと、その欄の色は消えます。読み取れなかった欄は、前のまま変わりません。</div></li>
+    <li><span class="n look">3</span><div><b>お知らせ</b>確かめてほしいことがあれば、ここに出ます（例：クレジットカードで払ったレシート、8%と10%の商品が混ざったレシート）。インボイスの登録番号（T＋13けた）が読めたときは表示し、経費と一緒に記録します（経費の一覧CSVに出ます）。</div></li>
+    <li><span class="n tap">4</span><div><b>読み取った文字</b>開くと、読み取った文字が1行ずつ並び、店名・日付・商品・合計などと判断した行には印が付きます。違う欄に入っていたときは、正しい行を押して「支払先にする」「内容にする」「内容に足す」「金額にする」「日付にする」を選ぶと、その欄に入れ直せます。</div></li>
+    <li><span class="n tap">5</span><div><b>登録</b>確かめ終わったら押します。</div></li>
+  </ol>
+  <div class="note"><b>初めて使うとき</b>読み取りの部品（約20MB）を読み込むので、初めての1回はWi-Fiのあるところで使ってください。一度読み込めば、次からはオフラインでも読み取れます。</div>
+  <div class="warn"><b>読み取れないこともあります</b>ロゴの店名、細い・かすれた文字、しわや影のあるレシートは読み違えることがあります。特に金額と日付は必ず確かめてください。クレジットカードで払った経費は、払い方を確かめてください（freeeにカードを連携している場合は、二重に入らないよう注意してください）。</div>
 
   <h3>freeeに取り込む</h3>
   <figure class="shot">
@@ -659,7 +683,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.6.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.7.0）</p>
 
 </div>
 <script>

@@ -161,7 +161,8 @@ export function expenseFileName(expenses) {
 
 /** 経費の一覧CSV（帳簿の控え・確認用） */
 export function buildExpenseListCsv(expenses, settings) {
-  const rows = [['経費ID', '日付', '種類', '勘定科目', '内容', '支払先', '金額', '税率', '払い方', '決済口座', 'レシート写真', 'freee書き出し']];
+  // 2026-12-13 v1.7.0: レシートから読み取った登録番号（インボイス）の列を追加
+  const rows = [['経費ID', '日付', '種類', '勘定科目', '内容', '支払先', '金額', '税率', '払い方', '決済口座', 'レシート写真', 'freee書き出し', '登録番号']];
   const sorted = [...expenses].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || (a.createdAt || '').localeCompare(b.createdAt || ''));
   for (const e of sorted) {
     rows.push([
@@ -177,6 +178,7 @@ export function buildExpenseListCsv(expenses, settings) {
       walletFor(settings, e.method),
       (e.receipts || []).length ? `${e.receipts.length}枚` : '',
       e.exportedAt ? `${e.exportedAt}${e.editedAfterExport ? '（書き出し後に修正）' : ''}` : '',
+      e.invoiceNo || '',
     ]);
   }
   return toCsv(rows);

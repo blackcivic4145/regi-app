@@ -13,6 +13,9 @@ import { EXPENSE_KINDS, PAY_METHODS, ASSET_NOTICE_AMOUNT, kindOf, methodOf } fro
 import { expenseMissingSettings, buildExpenseFreeeRows, expenseFileName, buildExpenseListCsv } from './export.js';
 import { deviceId } from './cloudkit.js';
 import * as sync from './sync.js';
+// レシートの読み取り（2026-12-13 v1.7.0 追加）
+import { readReceipt, stopOcr } from './ocr.js';
+import { parseReceipt, mergeParsed, lastAmount, findDate } from './receipt-parse.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -33,6 +36,7 @@ const st = {
   month: '', // 一覧で表示している月（YYYY-MM）
   pendingCsv: null, // 作成済みで、まだ保存していない freee 用 CSV
   saving: false,
+  ocr: { runId: 0, running: false, result: null, selected: -1 }, // レシートの読み取り（2026-12-13 v1.7.0）
 };
 
 const formUrls = new Set(); // 入力欄の写真の表示用URL（描き直すたびに解放する）
@@ -40,7 +44,20 @@ const listUrls = new Set(); // 一覧の写真の表示用URL
 let viewing = null; // 大きく表示している写真 { blob, name }
 
 function newForm(keep = {}) {
-  return { day: keep.day || '', kind: keep.kind || 'purchase', rate: keep.rate || 10, method: keep.method || 'cash', amountText: '', memo: '', payee: '', photos: [], removed: [], editingId: null };
+  return {
+    day: keep.day || '',
+    kind: keep.kind || 'purchase',
+    rate: keep.rate || 10,
+    method: keep.method || 'cash',
+    amountText: '',
+    memo: '',
+    payee: '',
+    invoiceNo: '', // レシートから読み取った登録番号（インボイス）（2026-12-13 v1.7.0）
+    photos: [],
+    removed: [],
+    editingId: null,
+    filled: new Set(), // レシートから自動で入れた欄（確認してもらうために色を付ける）
+  };
 }
 
 const todayKey = () => dayKey(new Date());
@@ -81,6 +98,7 @@ export function initExpenses(c) {
       // 内容・支払先を入力中にテンキーを押したらキーボードを閉じる（テンキーが隠れないように）
       if (document.activeElement?.matches('#exp-memo, #exp-payee')) document.activeElement.blur();
       st.form.amountText = ctx.applyKey(st.form.amountText, key);
+      unmark('amount');
       renderAmount();
     },
     onAction: saveExpense,
@@ -90,18 +108,21 @@ export function initExpenses(c) {
     const b = e.target.closest('[data-kind]');
     if (!b) return;
     st.form.kind = b.dataset.kind;
+    unmark('kind');
     renderForm();
   });
   $('#exp-tax').addEventListener('click', (e) => {
     const b = e.target.closest('[data-rate]');
     if (!b) return;
     st.form.rate = Number(b.dataset.rate);
+    unmark('rate');
     renderForm();
   });
   $('#exp-method').addEventListener('click', (e) => {
     const b = e.target.closest('[data-method]');
     if (!b) return;
     st.form.method = b.dataset.method;
+    unmark('method');
     renderForm();
   });
   $('#exp-date').addEventListener('change', (e) => {
@@ -109,14 +130,21 @@ export function initExpenses(c) {
     const t = todayKey();
     st.form.day = /^\d{4}-\d{2}-\d{2}$/.test(v) && v < t ? v : '';
     if (v > t) ctx.toast('今日より後の日付は選べません');
+    unmark('date');
     renderForm();
   });
   $('#btn-exp-today').addEventListener('click', () => {
     st.form.day = '';
     renderForm();
   });
-  $('#exp-memo').addEventListener('input', (e) => (st.form.memo = e.target.value));
-  $('#exp-payee').addEventListener('input', (e) => (st.form.payee = e.target.value));
+  $('#exp-memo').addEventListener('input', (e) => {
+    st.form.memo = e.target.value;
+    unmark('memo', true);
+  });
+  $('#exp-payee').addEventListener('input', (e) => {
+    st.form.payee = e.target.value;
+    unmark('payee', true);
+  });
   for (const id of ['#exp-memo', '#exp-payee']) {
     $(id).addEventListener('keydown', (e) => {
       if (e.key === 'Enter') e.target.blur();
@@ -124,6 +152,12 @@ export function initExpenses(c) {
   }
   $('#exp-camera').addEventListener('change', onPickPhotos);
   $('#exp-pick').addEventListener('change', onPickPhotos);
+  $('#exp-scan').addEventListener('change', onScan);
+  $('#btn-exp-ocr-cancel').addEventListener('click', cancelScan);
+  $('#btn-exp-ocr-close').addEventListener('click', () => {
+    $('#exp-ocr').hidden = true;
+  });
+  $('#exp-ocr-lines').addEventListener('click', onOcrLineClick);
   $('#exp-photos').addEventListener('click', onFormPhotoClick);
   $('#btn-exp-cancel-edit').addEventListener('click', () => {
     resetForm();
@@ -188,6 +222,219 @@ function renderForm() {
   $('#btn-exp-save').textContent = f.editingId ? '保存' : '登録';
   renderAmount();
   renderFormPhotos();
+  renderMarks();
+}
+
+// ───────── レシートの読み取り（2026-12-13 v1.7.0 追加） ─────────
+
+/** 欄と、印を付ける画面の部品の対応 */
+const MARK_TARGETS = {
+  date: '#exp-date-row',
+  kind: '#exp-kind',
+  memo: '#exp-memo',
+  payee: '#exp-payee',
+  amount: '#exp-amount',
+  rate: '#exp-tax',
+  method: '#exp-method',
+};
+
+function renderMarks() {
+  for (const [key, sel] of Object.entries(MARK_TARGETS)) $(sel).classList.toggle('ocr-filled', st.form.filled.has(key));
+}
+
+/** 自動で入れた欄を手で変えたら、その欄の印を外す（文字の入力中は描き直さず、印だけ外す） */
+function unmark(key, quiet = false) {
+  if (!st.form.filled.has(key)) return;
+  st.form.filled.delete(key);
+  if (quiet) $(MARK_TARGETS[key]).classList.remove('ocr-filled');
+}
+
+function showOcrStatus(text, progress) {
+  $('#exp-ocr').hidden = false;
+  $('#exp-ocr-status').hidden = false;
+  $('#exp-ocr-result').hidden = true;
+  $('#exp-ocr-text').textContent = text;
+  $('#exp-ocr-bar').style.width = `${Math.round(Math.max(0, Math.min(1, progress || 0)) * 100)}%`;
+  $('#btn-exp-scan').classList.add('disabled');
+}
+
+function endOcrStatus() {
+  $('#exp-ocr-status').hidden = true;
+  $('#btn-exp-scan').classList.remove('disabled');
+}
+
+/** 1回目の読み取りで足りなければ、2回目も読む（日付・金額・店名・税率がそろっていれば1回で終える） */
+function needSecondPass(first) {
+  const r = parseReceipt(first.lines, { today: todayKey(), imageWidth: first.width });
+  return !(r.date && r.amount && r.quality.amount >= 3 && r.store && r.rate);
+}
+
+async function onScan(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file || st.ocr.running) return;
+  const runId = ++st.ocr.runId;
+  st.ocr.running = true;
+  st.ocr.result = null;
+  showOcrStatus('読み取りの準備をしています', 0);
+  // 読み取ったレシートの写真は、そのまま経費に付ける
+  await addPhotoFiles([file], { quiet: true });
+  if (runId !== st.ocr.runId) return; // 写真を付けている間に「やめる」が押された
+  try {
+    const passes = await readReceipt(file, {
+      onProgress: (text, p) => {
+        if (runId === st.ocr.runId) showOcrStatus(text, p);
+      },
+      needMore: needSecondPass,
+    });
+    if (runId !== st.ocr.runId) return; // 「やめる」が押された
+    const today = todayKey();
+    const result = mergeParsed(passes.map((p) => parseReceipt(p.lines, { today, imageWidth: p.width })));
+    applyOcr(result);
+  } catch (err) {
+    if (runId !== st.ocr.runId) return;
+    logError('レシートの読み取りに失敗', err);
+    endOcrStatus();
+    $('#exp-ocr-result').hidden = false;
+    $('#exp-ocr-warnings').innerHTML = `<li>読み取れませんでした。${escapeHtml(err?.message || String(err))}</li>`;
+    $('#exp-ocr-invoice').hidden = true;
+    $('#exp-ocr-lines').innerHTML = '';
+  } finally {
+    if (runId === st.ocr.runId) st.ocr.running = false;
+  }
+}
+
+function cancelScan() {
+  st.ocr.runId++;
+  st.ocr.running = false;
+  stopOcr();
+  endOcrStatus();
+  $('#exp-ocr').hidden = true;
+  ctx.toast('読み取りをやめました（写真は付いたままです）');
+}
+
+/** 読み取った結果を各欄に入れる（見つからなかった欄は変えない） */
+function applyOcr(r) {
+  const f = st.form;
+  const filled = new Set();
+  if (r.date) {
+    f.day = r.date < todayKey() ? r.date : '';
+    filled.add('date');
+  }
+  if (r.amount) {
+    f.amountText = String(r.amount);
+    filled.add('amount');
+  }
+  if (r.store) {
+    f.payee = r.store;
+    filled.add('payee');
+  }
+  if (r.memo) {
+    f.memo = r.memo;
+    filled.add('memo');
+  }
+  if (r.rate) {
+    f.rate = r.rate;
+    filled.add('rate');
+  }
+  if (r.method) {
+    f.method = r.method;
+    filled.add('method');
+  }
+  if (r.kind) {
+    f.kind = r.kind;
+    filled.add('kind');
+  }
+  f.invoiceNo = r.invoiceNo || '';
+  f.filled = filled;
+  st.ocr.result = { texts: r.texts, roles: r.roles, warnings: r.warnings, invoiceNo: r.invoiceNo };
+  st.ocr.selected = -1;
+  renderForm();
+  endOcrStatus();
+  renderOcrResult();
+  log(`レシート読み取り結果 date=${r.date || '-'} amount=${r.amount || '-'} rate=${r.rate || '-'} method=${r.method || '-'} store=${r.store ? 'あり' : 'なし'} items=${r.items.length}`);
+}
+
+const ROLE_LABELS = { store: '店名', date: '日付', item: '商品', total: '合計', tax: '税', pay: '支払い' };
+
+function renderOcrResult() {
+  const r = st.ocr.result;
+  if (!r) return;
+  $('#exp-ocr').hidden = false;
+  $('#exp-ocr-result').hidden = false;
+  $('#exp-ocr-warnings').innerHTML = r.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('');
+  const inv = $('#exp-ocr-invoice');
+  inv.hidden = !r.invoiceNo;
+  inv.textContent = r.invoiceNo ? `登録番号 ${r.invoiceNo}（インボイスの発行事業者の番号。経費の記録に残します）` : '';
+  $('#exp-ocr-lines').innerHTML = r.texts
+    .map((t, i) => {
+      if (!t.trim()) return '';
+      const sel = st.ocr.selected === i;
+      const actions = sel ? lineActions(t) : '';
+      return `<li data-line="${i}" class="${sel ? 'selected' : ''}">
+        <div class="ocr-line">${r.roles[i] ? `<span class="badge">${ROLE_LABELS[r.roles[i]]}</span>` : ''}<span>${escapeHtml(t)}</span></div>
+        ${actions}
+      </li>`;
+    })
+    .join('');
+}
+
+/** 行を押したときに出す「○○にする」のボタン（その行から読めるものだけ） */
+function lineActions(text) {
+  const btns = [
+    ['payee', '支払先にする'],
+    ['memo', '内容にする'],
+    ['memo-add', '内容に足す'],
+  ];
+  if (lastAmount(text)) btns.push(['amount', `金額にする（${yen(lastAmount(text).value)}）`]);
+  if (findDate([text], todayKey())) btns.push(['date', '日付にする']);
+  return `<div class="ocr-actions">${btns.map(([k, label]) => `<button type="button" class="btn small" data-ocr-act="${k}">${escapeHtml(label)}</button>`).join('')}</div>`;
+}
+
+/** 行の文字から、金額や電話番号を除いた名前の部分 */
+function namePart(text) {
+  const amt = lastAmount(text);
+  let s = amt ? text.slice(0, amt.at) : text;
+  s = s.replace(/(TEL|電話)?\s*[:：;]?\s*\d{2,4}-\d{2,4}-\d{3,4}.*$/, '');
+  return s.replace(/[¥YWVyvwfF*ャぞギ\\]{0,2}\s*$/, '').trim();
+}
+
+function onOcrLineClick(e) {
+  const r = st.ocr.result;
+  if (!r) return;
+  const act = e.target.closest('[data-ocr-act]');
+  const li = e.target.closest('[data-line]');
+  if (!li) return;
+  const i = Number(li.dataset.line);
+  if (!act) {
+    st.ocr.selected = st.ocr.selected === i ? -1 : i;
+    renderOcrResult();
+    return;
+  }
+  const text = r.texts[i];
+  const f = st.form;
+  const kind = act.dataset.ocrAct;
+  if (kind === 'payee') {
+    f.payee = namePart(text);
+    f.filled.add('payee');
+  } else if (kind === 'memo') {
+    f.memo = namePart(text);
+    f.filled.add('memo');
+  } else if (kind === 'memo-add') {
+    f.memo = [f.memo, namePart(text)].filter(Boolean).join('・');
+    f.filled.add('memo');
+  } else if (kind === 'amount') {
+    f.amountText = String(lastAmount(text).value);
+    f.filled.add('amount');
+  } else if (kind === 'date') {
+    const d = findDate([text], todayKey());
+    f.day = d < todayKey() ? d : '';
+    f.filled.add('date');
+  }
+  st.ocr.selected = -1;
+  renderForm();
+  renderOcrResult();
+  ctx.toast('入れ直しました');
 }
 
 function renderFormPhotos() {
@@ -208,6 +455,10 @@ function renderFormPhotos() {
 function resetForm() {
   const f = st.form;
   st.form = newForm({ day: f.day, kind: f.kind, rate: f.rate, method: f.method });
+  if (!st.ocr.running) {
+    st.ocr.result = null;
+    $('#exp-ocr').hidden = true;
+  }
   renderForm();
 }
 
@@ -254,12 +505,17 @@ async function onPickPhotos(e) {
   const files = [...(e.target.files || [])];
   e.target.value = '';
   if (!files.length) return;
+  await addPhotoFiles(files);
+}
+
+/** 写真を縮めて、入力中の経費に付ける */
+async function addPhotoFiles(files, { quiet = false } = {}) {
   const room = MAX_PHOTOS - st.form.photos.length;
   if (room <= 0) {
     ctx.toast(`写真は1件に${MAX_PHOTOS}枚までです`);
     return;
   }
-  ctx.toast('写真を読み込んでいます…');
+  if (!quiet) ctx.toast('写真を読み込んでいます…');
   let added = 0;
   for (const file of files.slice(0, room)) {
     try {
@@ -275,7 +531,7 @@ async function onPickPhotos(e) {
   }
   if (added) log(`レシート写真を追加 ${added}枚`);
   renderFormPhotos();
-  if (added) ctx.toast(`写真を${added}枚追加しました`);
+  if (added && !quiet) ctx.toast(`写真を${added}枚追加しました`);
 }
 
 function onFormPhotoClick(e) {
@@ -415,6 +671,7 @@ async function saveExpense() {
     // 写真は撮った端末にだけあるので、どの端末の写真かを一緒に持つ
     receipts: f.photos.map((p) => ({ id: p.id, device: p.isNew ? dev : p.device || '' })),
   };
+  if (f.invoiceNo) exp.invoiceNo = f.invoiceNo; // レシートから読み取った登録番号（2026-12-13 v1.7.0）
   if (editing?.exportedAt) {
     exp.exportedAt = editing.exportedAt;
     exp.exportedFile = editing.exportedFile || '';
@@ -461,6 +718,8 @@ async function startEdit(id) {
     amountText: String(exp.amount),
     memo: exp.memo || '',
     payee: exp.payee || '',
+    invoiceNo: exp.invoiceNo || '',
+    filled: new Set(),
     photos: (exp.receipts || []).map((r) => {
       const s = byId.get(r.id);
       return { id: r.id, device: r.device || '', image: s?.image || null, thumb: s?.thumb || null, isNew: false, local: !!s };
@@ -468,6 +727,8 @@ async function startEdit(id) {
     removed: [],
     editingId: id,
   };
+  st.ocr.result = null;
+  if (!st.ocr.running) $('#exp-ocr').hidden = true;
   renderForm();
   $('#exp-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

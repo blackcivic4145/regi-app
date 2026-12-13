@@ -715,3 +715,24 @@ a.btn { text-decoration: none; }
   .exp-opts .seg { flex: 1 1 auto; }
   .exp-form .keypad button { min-height: 48px; }
 }
+
+/* ───────── レシートの読み取り（2026-12-13 v1.7.0 追加） ─────────
+   理由: 自動で入れた欄に色を付け、確かめてから登録してもらうため */
+.ocr-filled { outline: 2px solid var(--warn-ink); outline-offset: 1px; background: var(--warn-bg) !important; border-radius: 10px; }
+.btn.disabled { opacity: .5; pointer-events: none; }
+.exp-ocr { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel); display: grid; gap: 8px; }
+.exp-ocr-status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; }
+.exp-ocr-status[hidden] { display: none; }
+.exp-ocr-status .progress { grid-column: 1; height: 8px; border-radius: 4px; background: var(--key); overflow: hidden; }
+.exp-ocr-status .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.exp-ocr-status .btn { grid-column: 2; grid-row: 1 / span 2; }
+.exp-ocr-head { margin: 0 0 6px; font-size: .92rem; }
+.exp-ocr-warnings { margin: 0 0 6px; padding-left: 1.2em; color: var(--warn-ink); font-size: .88rem; }
+.exp-ocr-warnings:empty { display: none; }
+.exp-ocr-lines { list-style: none; margin: 6px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.exp-ocr-lines li { padding: 6px 4px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: .9rem; }
+.exp-ocr-lines li.selected { background: var(--accent-soft); }
+.ocr-line { display: flex; gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
+.ocr-line .badge { flex: none; background: var(--accent-soft); color: var(--accent); }
+.ocr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#exp-ocr-lines-box summary { cursor: pointer; font-weight: 600; font-size: .9rem; }

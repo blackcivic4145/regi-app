@@ -14,7 +14,7 @@ import * as sync from './sync.js';
 // 経費（2026-12-13 v1.6.0 追加）
 import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExpenseExport, onExpensesSynced, refreshExpenseDate } from './expenses.js';
 
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 

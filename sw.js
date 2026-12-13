@@ -2,9 +2,9 @@
 // 理由: 会計中はネットにつながらないため、アプリの画面とプログラムを iPad 内に保存しておき、
 //       電波がなくても必ず起動できるようにする。
 //       更新するときは VERSION を上げる → 次にネットにつながったときに新しい版が入る
-// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正／1.2.0: カテゴリーとグラフを追加／1.2.1: カテゴリー欄を品名の上へ移動／1.2.2: カテゴリー欄を常に表示／1.3.0: iPhone 向けレイアウト／1.3.1: iCloud同期の接続テストを追加／1.3.2: iCloudの設定を記入／1.3.3: iCloudのデータ型を RegiItem 1つに統一／1.4.0: iCloud 自動同期を追加／1.5.0: 売上入力モードを追加／1.6.0: 経費を追加）
+// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正／1.2.0: カテゴリーとグラフを追加／1.2.1: カテゴリー欄を品名の上へ移動／1.2.2: カテゴリー欄を常に表示／1.3.0: iPhone 向けレイアウト／1.3.1: iCloud同期の接続テストを追加／1.3.2: iCloudの設定を記入／1.3.3: iCloudのデータ型を RegiItem 1つに統一／1.4.0: iCloud 自動同期を追加／1.5.0: 売上入力モードを追加／1.6.0: 経費を追加／1.7.0: レシートの読み取りを追加）
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const CACHE = `regi-${VERSION}`;
 const ASSETS = [
   './',
@@ -24,6 +24,8 @@ const ASSETS = [
   './js/sync.js',
   './js/expenses.js',
   './js/expense-model.js',
+  './js/ocr.js',
+  './js/receipt-parse.js',
   './js/util.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -52,6 +54,7 @@ const ASSETS = [
   './manual/img/expense.jpg',
   './manual/img/exp_export.jpg',
   './manual/img/exp_settings.jpg',
+  './manual/img/exp_scan.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -64,11 +67,15 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// 文字読み取りの部品（約20MB）は、使ったときだけ保存する別の入れ物に入れる（2026-12-13 v1.7.0）
+// 理由: レジだけ使う端末に、毎回の更新で大きなファイルを読み込ませないため。版を上げても消さない
+const OCR_CACHE = 'ocr-tesseract-7.0.0';
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('regi-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('regi-') && k !== CACHE) || (k.startsWith('ocr-') && k !== OCR_CACHE)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -87,6 +94,22 @@ self.addEventListener('fetch', (event) => {
         .match(req, { ignoreSearch: true })
         .then((cached) => cached || fetch(req))
         .catch(() => caches.match('./index.html')),
+    );
+    return;
+  }
+  if (url.pathname.includes('/vendor/tesseract/')) {
+    // 一度読み込んだら保存し、次からはオフラインでも使えるようにする
+    event.respondWith(
+      caches.open(OCR_CACHE).then((cache) =>
+        cache.match(req).then(
+          (cached) =>
+            cached ||
+            fetch(req).then((res) => {
+              if (res.ok) cache.put(req, res.clone());
+              return res;
+            }),
+        ),
+      ),
     );
     return;
   }

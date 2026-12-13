@@ -200,8 +200,28 @@
           </div>
           <div class="exp-photos-row">
             <div id="exp-photos" class="photo-strip"></div>
+            <!-- レシートを撮る（または選ぶ）と、文字を読み取って各欄に入れる（2026-12-13 v1.7.0 追加） -->
+            <label class="btn small primary" id="btn-exp-scan">レシートを読み取る<input id="exp-scan" type="file" accept="image/*" hidden></label>
             <label class="btn small">カメラで撮る<input id="exp-camera" type="file" accept="image/*" capture="environment" hidden></label>
             <label class="btn small">写真から選ぶ<input id="exp-pick" type="file" accept="image/*" multiple hidden></label>
+          </div>
+          <!-- 読み取りの進み具合と結果（2026-12-13 v1.7.0 追加） -->
+          <div id="exp-ocr" class="exp-ocr" hidden>
+            <div id="exp-ocr-status" class="exp-ocr-status">
+              <span id="exp-ocr-text">読み取りの準備をしています</span>
+              <div class="progress"><div id="exp-ocr-bar"></div></div>
+              <button id="btn-exp-ocr-cancel" type="button" class="btn small ghost">やめる</button>
+            </div>
+            <div id="exp-ocr-result" hidden>
+              <p class="exp-ocr-head">読み取った内容を入れました。<b>色の付いた欄</b>を確かめて、違っていれば直してから「登録」を押してください。</p>
+              <ul id="exp-ocr-warnings" class="exp-ocr-warnings"></ul>
+              <p id="exp-ocr-invoice" class="muted small" hidden></p>
+              <details id="exp-ocr-lines-box">
+                <summary>読み取った文字（押すと、その行を欄に入れ直せます）</summary>
+                <ul id="exp-ocr-lines" class="exp-ocr-lines"></ul>
+              </details>
+              <button id="btn-exp-ocr-close" type="button" class="btn small ghost">閉じる</button>
+            </div>
           </div>
           <div id="exp-notice" class="warn small" hidden></div>
           <!-- テンキー右下の「登録」で保存する（レジと同じ操作） -->
