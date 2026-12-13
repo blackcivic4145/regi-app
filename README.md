@@ -64,6 +64,10 @@ CSV は 1 日 × 税率ごとに「収入／売上高／課税売上10%（また
 - iPad を初期化・機種変更するときは、バックアップを新しい iPad で「バックアップから復元」する。
 - Safari の「履歴と Web サイトデータを消去」を行うと、アプリのデータも消える可能性がある。
 
+## iCloud 同期（準備中）
+
+iPhone と iPad の売上を iCloud で同期する機能を準備中である。準備の手順は `docs/cloudkit-setup.md` にまとめた。現在は接続テスト画面のみで、レジの売上データはまだ同期しない。
+
 ## 更新のしかた
 
 1. ファイルを修正する。
@@ -83,6 +87,12 @@ js/export.js          集計、freee 用 CSV・明細 CSV・バックアップ�
 js/settings.js        freee 取り込み設定・よく使う商品
 js/categories.js      大・中カテゴリーの保存とカテゴリー別の集計
 js/chart.js           円グラフ（SVG）と内訳表の描画
+js/cloud-config.js    iCloud（CloudKit）同期の設定（コンテナID・APIトークン・環境）
+js/cloudkit.js        CloudKit Web Services との通信（サインイン・読み書き・変更の取得）
+js/cloud-test.js      iCloud 同期の接続テスト画面の動き
+cloud-test.html       iCloud 同期の接続テスト画面（設定画面から開く）
+cloud-callback.html   Apple ID サインイン後の戻り先
+docs/cloudkit-setup.md  iCloud 同期の準備手順（コンテナ作成・APIトークン発行・接続テスト）
 js/util.js            日本時間・金額表示・ログ・CSV の共通処理
 manual.html           取扱説明書（アプリの「使い方」から表示）
 css/manual.css        取扱説明書の見た目

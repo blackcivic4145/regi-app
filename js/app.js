@@ -10,7 +10,7 @@ import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDe
 import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
 import { donutSvg, shareTable } from './chart.js';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 

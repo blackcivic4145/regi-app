@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Apple ID サインイン後の戻り先ページ
+  理由: サインインが終わると、Apple がこのページに ckWebAuthToken（または ckSession）を付けて戻してくる。
+        トークンを保存して、元のページ（接続テスト・レジ画面）へ戻す。
+        ホーム画面アプリからサインインしたのに Safari 側に戻ってしまった場合に備え、
+        トークンをコピーしてアプリ側に貼り付ける手段も出す
+  変更日: 2026-12-13
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="css/style.css">
+  <title>サインイン - かんたんレジ</title>
+  <style>
+    body { display: block; height: auto; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 24px) 16px 40px; }
+    .wrap .btn { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel" id="ok" hidden>
+      <h2>Apple ID でサインインできました</h2>
+      <p class="muted" id="ok-msg">元の画面に戻ります…</p>
+      <div id="browser-only" hidden>
+        <p>このページは Safari で開いています。<b>ホーム画面のアプリ</b>で使う場合は、下のボタンでコピーし、アプリの「iCloud同期のテスト」画面にある「トークンを貼り付け」に貼り付けてください。</p>
+        <button id="btn-copy" class="btn">トークンをコピー</button>
+        <button id="btn-continue" class="btn primary">このまま Safari で続ける</button>
+      </div>
+    </div>
+    <div class="panel" id="ng" hidden>
+      <h2>サインインの情報を受け取れませんでした</h2>
+      <p class="muted">もう一度サインインしてください。何度も続く場合は、下の内容を開発者に送ってください。</p>
+      <p class="small" id="ng-detail"></p>
+      <a class="btn" href="./cloud-test.html">iCloud同期のテストに戻る</a>
+    </div>
+  </div>
+  <script type="module">
+    import { setWebAuthToken, takeReturnTo } from './js/cloudkit.js';
+    import { log } from './js/util.js';
+
+    const search = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    // Apple の資料では ckWebAuthToken、フォーラムでは ckSession で戻る例もあるため、両方を受け付ける
+    const token = search.get('ckWebAuthToken') || search.get('ckSession') || hash.get('ckWebAuthToken') || hash.get('ckSession');
+    const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+    if (token) {
+      setWebAuthToken(token);
+      // アドレス欄や履歴にトークンを残さない
+      history.replaceState(null, '', location.pathname);
+      log(`サインインの戻り先でトークンを受け取りました（standalone=${standalone}）`);
+      document.getElementById('ok').hidden = false;
+      if (standalone) {
+        location.replace(takeReturnTo('./cloud-test.html'));
+      } else {
+        document.getElementById('ok-msg').hidden = true;
+        document.getElementById('browser-only').hidden = false;
+        document.getElementById('btn-copy').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(token);
+            document.getElementById('btn-copy').textContent = 'コピーしました';
+          } catch {
+            prompt('このトークンを長押しでコピーしてください', token);
+          }
+        });
+        document.getElementById('btn-continue').addEventListener('click', () => {
+          location.replace(takeReturnTo('./cloud-test.html'));
+        });
+      }
+    } else {
+      document.getElementById('ng').hidden = false;
+      const keys = [...search.keys(), ...hash.keys()];
+      document.getElementById('ng-detail').textContent = `受け取った項目: ${keys.length ? keys.join(', ') : '（なし）'}`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  iCloud（CloudKit）同期の接続テスト
+  理由: 自動同期を作り込む前に、ご家族の端末（ホーム画面から起動したアプリ）で
+        「Apple ID でサインインできるか」「iCloud に書き込み・読み込みできるか」を確かめるため。
+        レジの売上データには触れず、テスト用のデータを書いて読んで消すだけにしている
+  変更日: 2026-12-13
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="css/style.css">
+  <title>iCloud同期のテスト - かんたんレジ</title>
+  <style>
+    body { display: block; height: auto; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 14px 60px; }
+    .wrap h1 { font-size: 1.3rem; margin: 0 0 4px; }
+    .status { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: .95rem; }
+    .status dt { color: var(--muted); }
+    .status dd { margin: 0; overflow-wrap: anywhere; }
+    .steps-result { list-style: none; padding: 0; margin: 8px 0 0; }
+    .steps-result li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .steps-result .ok { color: var(--accent); font-weight: 700; }
+    .steps-result .ng { color: var(--danger); font-weight: 700; }
+    .logbox {
+      font-family: ui-monospace, Menlo, monospace; font-size: .78rem; white-space: pre-wrap; overflow-wrap: anywhere;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 320px; overflow-y: auto;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn-row .btn { flex: 1 1 200px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./">← レジ画面に戻る</a></p>
+    <h1>iCloud同期のテスト</h1>
+    <p class="muted">売上データには触れません。テスト用のデータを iCloud に書いて、読んで、消すだけです。</p>
+
+    <div class="panel">
+      <h2>状態</h2>
+      <dl class="status">
+        <dt>起動のしかた</dt><dd id="st-mode"></dd>
+        <dt>ネット</dt><dd id="st-net"></dd>
+        <dt>コンテナID</dt><dd id="st-container"></dd>
+        <dt>環境</dt><dd id="st-env"></dd>
+        <dt>サインイン</dt><dd id="st-auth"></dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <h2>1. Apple ID でサインイン</h2>
+      <p class="muted">レジを使う方（ご家族）の Apple ID でサインインしてください。サインイン画面で<b>「サインインしたままにする」にチェック</b>を入れると、2週間サインインが続きます（入れないと30分で切れます）。</p>
+      <div class="btn-row">
+        <button id="btn-signin" class="btn primary">Apple ID でサインイン</button>
+        <button id="btn-check" class="btn">サインイン状態を確認</button>
+        <button id="btn-signout" class="btn ghost danger">サインアウト</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. 書き込み・読み込みテスト</h2>
+      <p class="muted">サインインできたら押してください。順番に7つの確認をします（数秒かかります）。</p>
+      <div class="btn-row"><button id="btn-run" class="btn primary">テストを実行</button></div>
+      <ul id="results" class="steps-result"></ul>
+    </div>
+
+    <div class="panel">
+      <h2>3. 結果を送る</h2>
+      <p class="muted">うまくいかなかったときは、「ログをコピー」を押して、その内容を開発者に送ってください。トークンなどの秘密の値は、ログには入りません。</p>
+      <div class="btn-row"><button id="btn-copylog" class="btn">ログをコピー</button></div>
+      <div id="logbox" class="logbox" aria-live="polite"></div>
+    </div>
+
+    <details class="panel">
+      <summary><b>うまく戻れないとき・設定を入力するとき</b></summary>
+      <h3>トークンを貼り付け</h3>
+      <p class="muted small">サインイン後に Safari の画面に戻ってしまった場合は、そこで「トークンをコピー」を押し、ここに貼り付けてください。</p>
+      <div class="inline-form">
+        <input id="in-token" type="text" placeholder="トークンを貼り付け" autocomplete="off">
+        <button id="btn-paste" class="btn">このトークンでサインイン</button>
+      </div>
+      <h3>コンテナID・APIトークン（設定ファイルに入っていない場合）</h3>
+      <div class="inline-form">
+        <input id="in-container" type="text" placeholder="iCloud.com.…" autocomplete="off">
+        <input id="in-apitoken" type="text" placeholder="APIトークン" autocomplete="off">
+        <button id="btn-save-config" class="btn">保存</button>
+      </div>
+    </details>
+  </div>
+
+  <script type="module" src="js/cloud-test.js"></script>
+</body>
+</html>

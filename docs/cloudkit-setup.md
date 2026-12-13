@@ -1,0 +1,67 @@
+# iCloud（CloudKit）同期の準備手順
+
+iPhone と iPad の売上を iCloud で同期するための準備である。Shingo さんの Apple Developer アカウントで iCloud の保存場所（コンテナ）と API トークンを用意し、ご家族の端末で接続テストを行う。
+
+CloudKit Console や Developer サイトの画面の表記は、Apple 側の変更で変わることがある。見当たらない項目があれば、その画面のスクリーンショットを送ってほしい。
+
+## 全体の流れ
+
+1. iCloud コンテナを作る（Shingo さん・Mac）
+2. API トークンを発行する（Shingo さん・Mac）
+3. コンテナ ID と API トークンを開発側に送る → 設定ファイルに入れて公開する
+4. ご家族の iPad・iPhone で接続テストを行い、ログを送る
+5. テストが通ったら、本番環境への反映と自動同期の組み込みに進む
+
+## 1. iCloud コンテナを作る
+
+1. Mac の Safari で https://developer.apple.com/account を開き、Shingo さんの Apple Developer アカウントでサインインする。
+2. 「Certificates, IDs & Profiles（証明書、ID、プロファイル）」→ 左の「Identifiers」を開く。
+3. 「＋」を押し、種類の一覧から **「iCloud Containers」** を選んで「Continue」。
+4. 次のように入力して「Continue」→「Register」。
+   - Description：`かんたんレジ`（英数字しか入らない場合は `KantanRegi`）
+   - Identifier：`iCloud.com.blackcivic4145.kantanregi`（先頭の `iCloud.` は自動で付く場合がある）
+
+> 次の手順の CloudKit Console にこのコンテナが出てこない場合は、Xcode で空の iOS アプリを作り、「Signing & Capabilities」→「＋ Capability」→「iCloud」を追加し、「CloudKit」にチェックを入れて、Containers で上のコンテナを選ぶ（アプリは App Store に出さなくてよい）。
+
+## 2. API トークンを発行する
+
+1. Mac の Safari で https://icloud.developer.apple.com を開き、「CloudKit Database」を開く。
+2. 画面上部のコンテナ選択で `iCloud.com.blackcivic4145.kantanregi` を選ぶ。
+3. 左のメニューから **「Tokens & Keys」** を開き、「API Tokens」の **「＋」（New API Token）** を押す。
+4. 次のように設定して「Save」。
+   - Name：`regi-web`
+   - Sign In Callback（サインイン後の戻り先）：**URL Redirect（カスタム URL）** を選び、`https://blackcivic4145.github.io/regi-app/cloud-callback.html` を入力
+   - Allowed Origins（使えるドメイン）：**Specific domains** を選び、`https://blackcivic4145.github.io` を入力（`https://` を付けると保存できない場合は付けずに入力）
+5. 作成された API トークンの値（長い英数字）をコピーする。
+
+API トークンはパスワードではない。このトークンだけでは、Apple ID でサインインした人の非公開データは読めない。また、使えるドメインを `blackcivic4145.github.io` に限定する。設定ファイル（`js/cloud-config.js`）に書き込み、公開リポジトリに置くことになる。
+
+## 3. 開発側に送るもの
+
+- コンテナ ID（例：`iCloud.com.blackcivic4145.kantanregi`）
+- API トークンの値
+
+受け取ったら `js/cloud-config.js` に入れて公開する。急ぐ場合は、テスト画面の「うまく戻れないとき・設定を入力するとき」から、端末ごとに直接入力することもできる。
+
+## 4. ご家族の端末で接続テストを行う
+
+iPad と iPhone の両方で行う。
+
+1. ネットにつないだ状態で、ホーム画面の「レジ」アイコンからアプリを開く。上に「新しい版を読み込みました」と出たら「再読み込み」を押す。
+2. 下のタブの「設定」→ 右側の「このアプリについて」にある **「iCloud同期のテスト（準備中）」** を押す。
+3. 「状態」のコンテナ ID が表示されていることを確認する。
+4. **「Apple ID でサインイン」** を押し、**ご家族の Apple ID** でサインインする。
+   - サインイン画面で **「サインインしたままにする」にチェック** を入れる（入れないと30分で切れる。入れると2週間）。
+   - 確認コードはご家族の端末に届く。
+5. テスト画面に戻り、「サインイン」が「サインイン中」になっていることを確認する。
+   - Safari の画面に戻ってしまった場合は、その画面の「トークンをコピー」を押し、ホーム画面のアプリのテスト画面で「トークンを貼り付け」に貼り付けて「このトークンでサインイン」を押す。
+6. **「テストを実行」** を押し、7つの確認が「✓ OK」になるかを見る。
+7. 結果に関係なく **「ログをコピー」** を押し、その内容を送る（トークンなどの秘密の値はログに入らない）。
+
+## 5. テストが通ったあと
+
+1. CloudKit Console で「Deploy Schema Changes（スキーマの変更を本番に反映）」を行う。テストで書き込んだデータの型（Sale・ExportMark・Config）が本番環境に反映される。
+2. 開発側で、設定を本番環境（production）に切り替え、レジ本体に自動同期を組み込む。
+   - 会計中（オフライン）は今まで通り端末に保存する。
+   - ネットにつながったとき（起動時・電波が戻ったとき・会計の後）に、自動で iCloud と双方向に同期する。
+   - 取消した会計、書き出し済みの記録、カテゴリー・よく使う商品・設定も同期する。
