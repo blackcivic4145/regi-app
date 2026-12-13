@@ -51,21 +51,23 @@
         <div class="panel reg-input">
           <div id="presets" class="presets"></div>
 
-          <!-- 品名とカテゴリー（2026-12-13 カテゴリーを追加。カテゴリーが1つもないときは選択欄を隠す） -->
-          <div class="name-cat-row">
-            <label class="field name-field">
-              <span class="field-label">品名</span>
-              <input id="in-name" type="text" placeholder="空欄なら「商品」" autocomplete="off" enterkeyhint="done">
-            </label>
-            <label class="field cat-field" hidden>
+          <!-- カテゴリー（品名の上）。カテゴリーが1つもないときは行ごと隠す
+               2026-12-13 v1.2.1: ご要望により、品名の横から品名の上へ移動 -->
+          <div id="cat-row" class="cat-row" hidden>
+            <label class="field cat-field">
               <span class="field-label">大カテゴリー</span>
               <select id="in-major"></select>
             </label>
-            <label class="field cat-field" hidden>
+            <label class="field cat-field">
               <span class="field-label">中カテゴリー</span>
               <select id="in-minor"></select>
             </label>
           </div>
+
+          <label class="field name-field">
+            <span class="field-label">品名</span>
+            <input id="in-name" type="text" placeholder="空欄なら「商品」" autocomplete="off" enterkeyhint="done">
+          </label>
 
           <div class="price-box">
             <span class="field-label">金額（税込）</span>

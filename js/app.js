@@ -10,7 +10,7 @@ import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDe
 import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
 import { donutSvg, shareTable } from './chart.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -177,9 +177,7 @@ function fillCategorySelects(majorSel, minorSel, majorId, minorId) {
 
 function renderRegisterCategories() {
   const has = state.categories.length > 0;
-  $$('#screen-register .cat-field').forEach((el) => {
-    el.hidden = !has;
-  });
+  $('#cat-row').hidden = !has;
   // 削除されたカテゴリーを選んだままにならないよう、選択値を正しい値に合わせ直す
   const cat = resolveCategory(state.categories, state.majorId, state.minorId);
   state.majorId = cat.majorId;

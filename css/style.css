@@ -404,10 +404,10 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 /* ───────── 大きい画面（iPad Pro 12.9インチなど）（2026-12-13 追加） ─────────
    理由: 画面の下半分が空いてしまうので、テンキーと金額表示を大きくして押しやすくする */
 @media (min-width: 1200px) and (min-height: 900px) {
-  .keypad button { min-height: 84px; font-size: 2rem; }
+  .keypad button { min-height: 72px; font-size: 2rem; }
   .keypad .key-action { font-size: 1.6rem; }
-  .price-box .amount-display { font-size: 3.2rem; min-height: 80px; }
-  .preset-btn { min-height: 64px; font-size: 1.05rem; }
+  .price-box .amount-display { font-size: 3rem; min-height: 70px; }
+  .preset-btn { min-height: 56px; font-size: 1.05rem; }
   .btn.big { min-height: 72px; font-size: 1.35rem; }
   .cart-list { max-height: 52vh; }
   .total { font-size: 3rem; }
@@ -416,12 +416,10 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
   .quick .btn { min-height: 64px; font-size: 1.1rem; }
 }
 
-/* ───────── カテゴリー・グラフ（2026-12-13 追加） ─────────
-   理由: レジ画面の高さを増やさないよう、品名とカテゴリーを1行に並べる（幅が狭いときは折り返す） */
-.name-cat-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.name-cat-row .field { margin: 0; }
-.name-cat-row .name-field { flex: 2 1 200px; }
-.name-cat-row .cat-field { flex: 1 1 140px; min-width: 0; }
+/* ───────── カテゴリー・グラフ（2026-12-13 追加） ───────── */
+/* 2026-12-13 v1.2.1: カテゴリーは品名の上に2つ並べる */
+.cat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-row .field { margin: 0; min-width: 0; }
 .field select, .preset-form select {
   width: 100%;
   min-height: 48px;
@@ -479,3 +477,25 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .share-table tr.selected td { background: var(--accent-soft); }
 .share-table .meter { height: 6px; border-radius: 3px; background: var(--key); margin-top: 4px; overflow: hidden; }
 .share-table .meter span { display: block; height: 100%; border-radius: 3px; background: var(--muted); }
+
+/* ───────── 横向きで縦の高さが少ない画面（iPad 11インチ・10.5インチの横向きなど）（2026-12-13 v1.2.1 追加） ─────────
+   理由: カテゴリー欄を品名の上に置いた分、レジ画面が縦にはみ出してスクロールが必要になるため、
+         余白・ボタンの高さを少しずつ詰めて1画面に収める（押しやすさのため、ボタンは44px以上を保つ） */
+@media (min-width: 760px) and (max-height: 900px) {
+  .screen { padding-top: 12px; padding-bottom: 12px; }
+  .reg-input { gap: 8px; }
+  .panel.reg-input { padding: 12px 14px; }
+  .preset-btn { min-height: 46px; padding: 4px 10px; }
+  .reg-input .field-label { font-size: .8rem; margin-bottom: 2px; }
+  .reg-input .field input, .reg-input .field select { min-height: 44px; }
+  .price-box > .field-label { display: none; }
+  .price-box .amount-display { position: relative; font-size: 2.2rem; min-height: 54px; }
+  .price-box .amount-display::before {
+    content: "金額（税込）"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: .8rem; font-weight: 500; color: var(--muted); font-family: var(--font);
+  }
+  .reg-input .btn.round { width: 44px; height: 44px; }
+  .reg-input .seg button { min-height: 44px; }
+  .keypad { gap: 6px; }
+  .keypad button { min-height: 50px; }
+}
