@@ -1,7 +1,7 @@
 // 設定とよく使う商品（プリセット）の保存
 // 理由: freee に取り込むときの勘定科目・税区分・口座の名前は、freee 側の表記と完全に一致させる必要がある。
 //       事業所ごとに違う可能性があるので、決め打ちせず画面から変更できるようにする
-// 変更日: 2026-12-13
+// 変更日: 2026-12-13（v1.6.0: 経費の書き出し設定を追加）
 
 const SETTINGS_KEY = 'regi.settings';
 const PRESETS_KEY = 'regi.presets';
@@ -15,6 +15,19 @@ export const DEFAULT_SETTINGS = Object.freeze({
   item: '',
   // freee のサンプルにあるセグメント列を出力するか（取り込みエラーになる場合はオフにする）
   includeSegments: true,
+  // 経費の書き出し（2026-12-13 v1.6.0 追加）
+  // 理由: 経費も freee の「取引データのインポート」で「支出」として取り込むため。
+  //       種類ごとの勘定科目・税率ごとの税区分・払い方ごとの決済口座を、freee の表記に合わせて変えられるようにする
+  //       （PayPay・メルペイは個人のアカウントで払う扱いにするので、初期値は freee の「プライベート資金」）
+  expAccountPurchase: '仕入高',
+  expAccountTravel: '旅費交通費',
+  expAccountTool: '消耗品費',
+  expAccountOther: '雑費',
+  expTax10: '課対仕入10%',
+  expTax8: '課対仕入8%（軽）',
+  expWalletCash: '現金',
+  expWalletPaypay: 'プライベート資金',
+  expWalletMerpay: 'プライベート資金',
 });
 
 export function loadSettings() {

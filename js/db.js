@@ -3,9 +3,10 @@
 //       localStorage より大きなデータを安全に扱え、トランザクションで書き込みの途中失敗も防げる IndexedDB を使う
 // 変更日: 2026-12-13
 //   2026-12-13 v1.4.0: iCloud 同期のため、送信待ち（outbox）と取り消した会計の記録（tombstones）を追加（DB_VERSION 2）
+//   2026-12-13 v1.6.0: 経費（expenses）とレシート写真（receipts）を追加（DB_VERSION 3）
 
 const DB_NAME = 'regi-app';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise = null;
 
@@ -33,6 +34,16 @@ function openDB() {
       //   理由: ほかの端末から同じ会計が届いても、取り消した会計を生き返らせないため
       if (!db.objectStoreNames.contains('tombstones')) {
         db.createObjectStore('tombstones', { keyPath: 'id' });
+      }
+      // expenses: 経費1件ごとのデータ（2026-12-13 v1.6.0 追加）
+      if (!db.objectStoreNames.contains('expenses')) {
+        const store = db.createObjectStore('expenses', { keyPath: 'id' });
+        store.createIndex('dayKey', 'dayKey');
+      }
+      // receipts: レシート写真（画像と縮小画像）。撮った端末だけに保存し、iCloud には送らない（2026-12-13 v1.6.0 追加）
+      if (!db.objectStoreNames.contains('receipts')) {
+        const store = db.createObjectStore('receipts', { keyPath: 'id' });
+        store.createIndex('expenseId', 'expenseId');
       }
     };
     req.onsuccess = () => {
@@ -69,6 +80,18 @@ async function run(storeName, mode, fn) {
   });
 }
 
+/** 経費と、その経費のレシート写真をまとめて消す（同じトランザクションの中で） */
+function deleteExpenseIn(expenses, receipts, id) {
+  expenses.delete(id);
+  const req = receipts.index('expenseId').openKeyCursor(IDBKeyRange.only(id));
+  req.onsuccess = () => {
+    const cur = req.result;
+    if (!cur) return;
+    receipts.delete(cur.primaryKey);
+    cur.continue();
+  };
+}
+
 /**
  * 複数の保存先にまたがる書き込みを1つのトランザクションで行う（2026-12-13 v1.4.0 追加）
  * 理由: 同期で届いたデータの反映（売上の追加・削除と送信待ちの整理など）を、途中で止まっても半端にならないようにするため
@@ -100,14 +123,36 @@ export const db = {
   deleteExport: (dayKey) => run('exports', 'readwrite', (s) => s.delete(dayKey)),
 
   /** バックアップからの復元。同じIDの会計は上書き、それ以外は追加（既存データは消さない） */
-  async restore({ sales = [], exports = [] }) {
+  async restore({ sales = [], exports = [], expenses = [] }) {
     await run('sales', 'readwrite', (s) => {
       for (const sale of sales) s.put(sale);
     });
     await run('exports', 'readwrite', (s) => {
       for (const r of exports) s.put(r);
     });
+    // 経費（2026-12-13 v1.6.0）。写真はバックアップに入らないので、この端末にある写真はそのまま残す
+    await run('expenses', 'readwrite', (s) => {
+      for (const e of expenses) s.put(e);
+    });
   },
+
+  // ───────── 経費とレシート写真（2026-12-13 v1.6.0 追加） ─────────
+
+  getAllExpenses: () => run('expenses', 'readonly', (s) => s.getAll()),
+  putExpenses: (list) =>
+    run('expenses', 'readwrite', (s) => {
+      for (const e of list) s.put(e);
+    }),
+  /** 経費を保存し、新しく撮ったレシート写真も同じトランザクションで保存する（片方だけ残らないように） */
+  saveExpense: (expense, newReceipts = [], removedReceiptIds = []) =>
+    runMany(['expenses', 'receipts'], ({ expenses, receipts }) => {
+      expenses.put(expense);
+      for (const r of newReceipts) receipts.put(r);
+      for (const id of removedReceiptIds) receipts.delete(id);
+    }),
+  deleteExpense: (id) => runMany(['expenses', 'receipts'], ({ expenses, receipts }) => deleteExpenseIn(expenses, receipts, id)),
+  getReceipt: (id) => run('receipts', 'readonly', (s) => s.get(id)),
+  getReceiptsOf: (expenseId) => run('receipts', 'readonly', (s) => s.index('expenseId').getAll(expenseId)),
 
   // ───────── iCloud 同期用（2026-12-13 v1.4.0 追加） ─────────
 
@@ -150,12 +195,14 @@ export const db = {
 
   /**
    * 同期で届いた変更をまとめて反映する
-   * @param {{ salesPut?, salesDelete?, exportsPut?, exportsDelete?, tombstonesPut?, outboxPut?, outboxDelete? }} w
+   * @param {{ salesPut?, salesDelete?, expensesPut?, expensesDelete?, exportsPut?, exportsDelete?, tombstonesPut?, outboxPut?, outboxDelete? }} w
    */
   applyBatch: (w) =>
-    runMany(['sales', 'exports', 'outbox', 'tombstones'], ({ sales, exports, outbox, tombstones }) => {
+    runMany(['sales', 'exports', 'outbox', 'tombstones', 'expenses', 'receipts'], ({ sales, exports, outbox, tombstones, expenses, receipts }) => {
       for (const x of w.salesPut || []) sales.put(x);
       for (const id of w.salesDelete || []) sales.delete(id);
+      for (const x of w.expensesPut || []) expenses.put(x);
+      for (const id of w.expensesDelete || []) deleteExpenseIn(expenses, receipts, id);
       for (const x of w.exportsPut || []) exports.put(x);
       for (const k of w.exportsDelete || []) exports.delete(k);
       for (const x of w.tombstonesPut || []) tombstones.put(x);

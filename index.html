@@ -169,6 +169,59 @@
     </section>
 
     <!-- ───────── 書き出し ───────── -->
+    <!-- ───────── 経費（2026-12-13 v1.6.0 追加） ─────────
+         理由: 仕入れ・交通費・工具などの経費も、売上と同じ流れで freee に取り込めるようにするため -->
+    <section id="screen-expense" class="screen" hidden>
+      <div class="two-col exp-grid">
+        <div class="panel exp-form" id="exp-form">
+          <div class="panel-head">
+            <h2 id="exp-form-title">経費を入れる</h2>
+            <button id="btn-exp-cancel-edit" type="button" class="btn small ghost" hidden>修正をやめる</button>
+          </div>
+          <div class="exp-date-row" id="exp-date-row">
+            <label class="exp-date-label"><span>日付</span><input id="exp-date" type="date"></label>
+            <button id="btn-exp-today" type="button" class="btn small" hidden>今日に戻す</button>
+          </div>
+          <div class="seg seg-grid" id="exp-kind" role="group" aria-label="経費の種類"></div>
+          <div class="exp-text-row">
+            <label class="field"><span class="field-label">内容</span><input id="exp-memo" type="text" placeholder="例：ネジ・ボルト" autocomplete="off" enterkeyhint="done"></label>
+            <label class="field"><span class="field-label">支払先（なくても可）</span><input id="exp-payee" type="text" placeholder="例：○○ホームセンター" autocomplete="off" enterkeyhint="done"></label>
+          </div>
+          <div class="price-box">
+            <span class="field-label">金額（税込）</span>
+            <div id="exp-amount" class="amount-display" aria-live="polite">¥0</div>
+          </div>
+          <div class="exp-opts">
+            <div class="seg" id="exp-tax" role="group" aria-label="税率">
+              <button type="button" data-rate="10" class="on">10%</button>
+              <button type="button" data-rate="8">8%（軽）</button>
+            </div>
+            <div class="seg" id="exp-method" role="group" aria-label="払い方"></div>
+          </div>
+          <div class="exp-photos-row">
+            <div id="exp-photos" class="photo-strip"></div>
+            <label class="btn small">カメラで撮る<input id="exp-camera" type="file" accept="image/*" capture="environment" hidden></label>
+            <label class="btn small">写真から選ぶ<input id="exp-pick" type="file" accept="image/*" multiple hidden></label>
+          </div>
+          <div id="exp-notice" class="warn small" hidden></div>
+          <!-- テンキー右下の「登録」で保存する（レジと同じ操作） -->
+          <div class="keypad" id="keypad-exp"></div>
+        </div>
+
+        <div class="panel exp-list-panel" id="exp-list-panel">
+          <div class="panel-head month-nav">
+            <button id="btn-exp-prev" type="button" class="btn small" aria-label="前の月">‹</button>
+            <h2 id="exp-month-label"></h2>
+            <button id="btn-exp-next" type="button" class="btn small" aria-label="次の月">›</button>
+          </div>
+          <div id="exp-summary" class="exp-summary"></div>
+          <ul id="exp-list" class="exp-list"></ul>
+          <button id="btn-exp-photos" type="button" class="btn">この月のレシート写真を保存</button>
+          <p class="muted small">レシート写真は、撮った端末だけに保存されます（iCloud同期では送りません）。紙のレシートも保管してください。</p>
+        </div>
+      </div>
+    </section>
+
     <section id="screen-export" class="screen" hidden>
       <div class="two-col">
         <div class="col">
@@ -190,15 +243,35 @@
             <h2>書き出し済みの日</h2>
             <ul id="exported-days" class="plain-list"></ul>
           </div>
+
+          <!-- 経費の freee 用 CSV（2026-12-13 v1.6.0 追加） -->
+          <div class="panel" id="exp-export-panel">
+            <h2>経費のfreee用CSV</h2>
+            <p class="muted">まだ書き出していない経費を、売上と同じ「取引データのインポート」の形式でCSVにします。1件の経費が「支出（決済済み）」の取引1件になります。</p>
+            <ul id="exp-pending" class="check-list"></ul>
+            <div id="exp-csv-warning" class="warn" hidden></div>
+            <button id="btn-exp-build-csv" class="btn primary">経費のCSVを作成</button>
+            <div id="exp-csv-result" class="csv-result" hidden>
+              <h3>作成した内容</h3>
+              <div id="exp-csv-preview" class="preview"></div>
+              <button id="btn-exp-share-csv" class="btn primary big">ファイルを保存・共有</button>
+              <p class="muted small">保存・共有が終わると、これらの経費は「書き出し済み」になります。</p>
+            </div>
+            <details class="exp-exported">
+              <summary id="exp-exported-summary">書き出し済みの経費</summary>
+              <ul id="exp-exported" class="plain-list"></ul>
+            </details>
+          </div>
         </div>
 
         <div class="col">
           <div class="panel">
             <h2>明細CSV（帳簿の控え）</h2>
-            <p class="muted">1会計ごとの品名・金額・お預かり・お釣りを月単位で書き出します。</p>
+            <p class="muted">1会計ごとの品名・金額・お預かり・お釣り、または経費の一覧を、月単位で書き出します。</p>
             <div class="inline-form">
               <input id="detail-month" type="month">
               <button id="btn-detail-csv" class="btn">明細CSVを保存</button>
+              <button id="btn-exp-list-csv" class="btn">経費の一覧CSVを保存</button>
             </div>
           </div>
 
@@ -273,6 +346,32 @@
               <button id="btn-reset-settings" class="btn ghost">初期値に戻す</button>
             </div>
           </div>
+
+          <!-- 経費の書き出しの設定（2026-12-13 v1.6.0 追加） -->
+          <div class="panel" id="exp-settings-panel">
+            <h2>経費の書き出しの設定（freee）</h2>
+            <p class="muted">freee会計にある勘定科目・税区分・口座と、同じ名前にしてください。違うと取り込みでエラーになります。</p>
+            <h3 class="sub-head">勘定科目（種類ごと）</h3>
+            <div class="form-grid">
+              <label class="field"><span class="field-label">仕入れ（部材費など）</span><input id="set-exp-acc-purchase" type="text"></label>
+              <label class="field"><span class="field-label">交通費</span><input id="set-exp-acc-travel" type="text"></label>
+              <label class="field"><span class="field-label">工具・備品</span><input id="set-exp-acc-tool" type="text"></label>
+              <label class="field"><span class="field-label">その他</span><input id="set-exp-acc-other" type="text"></label>
+            </div>
+            <h3 class="sub-head">税区分</h3>
+            <div class="form-grid">
+              <label class="field"><span class="field-label">10%</span><input id="set-exp-tax10" type="text"></label>
+              <label class="field"><span class="field-label">8%（軽減）</span><input id="set-exp-tax8" type="text"></label>
+            </div>
+            <h3 class="sub-head">決済口座（払い方ごと）</h3>
+            <div class="form-grid">
+              <label class="field"><span class="field-label">現金</span><input id="set-exp-wallet-cash" type="text"></label>
+              <label class="field"><span class="field-label">PayPay</span><input id="set-exp-wallet-paypay" type="text"></label>
+              <label class="field"><span class="field-label">メルペイ</span><input id="set-exp-wallet-merpay" type="text"></label>
+            </div>
+            <p class="muted small">「プライベート資金」は、個人のお金で事業の経費を払ったときに使う freee の口座です（事業主借として記帳されます）。「現金」は売上と同じ、お店の現金の口座です。</p>
+            <button id="btn-save-exp-settings" class="btn primary">保存</button>
+          </div>
         </div>
 
         <div class="col">
@@ -329,6 +428,10 @@
     <button data-tab="graph">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
       <span>グラフ</span>
+    </button>
+    <button data-tab="expense">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3"/></svg>
+      <span>経費</span>
     </button>
     <button data-tab="export">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M8 11l4 4 4-4 M5 19h14"/></svg>
@@ -392,6 +495,17 @@
 
   <!-- ───────── 取扱説明書（全画面） ─────────
        理由: 別ページへ移動するとカートの中身が消えるため、iframe で重ねて表示する（2026-12-13 追加） -->
+  <!-- レシート写真を大きく見る（2026-12-13 v1.6.0 追加） -->
+  <div id="modal-photo" class="modal photo-modal" hidden>
+    <div class="sheet photo-sheet">
+      <img id="photo-view" alt="レシート写真">
+      <div class="inline-form">
+        <button id="btn-photo-share" type="button" class="btn primary">保存・共有</button>
+        <button id="btn-photo-close" type="button" class="btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-manual" class="modal manual-modal" hidden>
     <div class="manual-sheet">
       <div class="manual-head">

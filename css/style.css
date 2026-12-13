@@ -409,7 +409,8 @@ a.btn { text-decoration: none; }
 
 /* ───────── 下部タブ ───────── */
 .tabbar {
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  /* 2026-12-13 v1.6.0: 「経費」を足して6つ。何個でも1行に並ぶようにする */
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   border-top: 1px solid var(--line);
   background: var(--panel);
   padding-bottom: env(safe-area-inset-bottom);
@@ -578,9 +579,9 @@ a.btn { text-decoration: none; }
   body.mode-entry .reg-input > * { grid-column: 1 / -1; min-width: 0; }
   body.mode-entry .reg-input > .name-field { grid-column: 1; }
   body.mode-entry .reg-input > .price-box { grid-column: 2; }
-  body.mode-entry .price-box > .field-label { display: block; font-size: .78rem; margin-bottom: 2px; }
-  body.mode-entry .price-box .amount-display { display: flex; align-items: center; justify-content: flex-end; font-size: 1.6rem; min-height: 44px; padding: 0 10px; }
-  body.mode-entry .price-box .amount-display::before { content: none; }
+  body.mode-entry .reg-input .price-box > .field-label { display: block; font-size: .78rem; margin-bottom: 2px; }
+  body.mode-entry .reg-input .price-box .amount-display { display: flex; align-items: center; justify-content: flex-end; font-size: 1.6rem; min-height: 44px; padding: 0 10px; }
+  body.mode-entry .reg-input .price-box .amount-display::before { content: none; }
   /* 同期の表示が出ているときは、幅が足りないのでアプリ名を隠す（下のタブで画面は分かるため。2026-12-13 v1.4.0） */
   .topbar:has(#sync-status:not([hidden])) .brand { display: none; }
   .topbar-right { margin-left: auto; }
@@ -628,7 +629,7 @@ a.btn { text-decoration: none; }
   .total-box .btn.big { width: auto; flex: none; min-height: 52px; padding: 6px 18px; font-size: 1.05rem; }
 
   .toast { bottom: calc(var(--tabbar-h) + 84px); }
-  .tabbar button { font-size: .72rem; padding: 6px 2px 4px; min-height: 52px; }
+  .tabbar button { font-size: .7rem; padding: 6px 0 4px; min-height: 52px; white-space: nowrap; letter-spacing: -.02em; }
   .tabbar svg { width: 24px; height: 24px; }
 
   /* お会計・会計完了 */
@@ -658,4 +659,59 @@ a.btn { text-decoration: none; }
   .cat-add-minor { margin-left: 6px; }
   .cat-add-minor .btn { flex: none; }
   .manual-head { padding: 8px 12px; }
+}
+
+/* ───────── 経費（2026-12-13 v1.6.0 追加） ─────────
+   理由: 経費の入力はレジほど急がないので、テンキーを少し小さくして、種類・払い方・写真の欄を同じ画面に収める */
+.exp-form { display: flex; flex-direction: column; gap: 10px; }
+.exp-form .field { margin: 0; }
+.exp-form.editing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.exp-date-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--accent-soft); }
+.exp-date-row.past { background: var(--warn-bg); border-color: var(--warn-ink); }
+.exp-date-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.exp-date-label input { min-height: 40px; padding: 4px 10px; font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
+.seg.seg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg button small { display: block; font-size: .7rem; font-weight: 500; opacity: .85; }
+.seg.seg-grid button { padding: 4px 6px; line-height: 1.2; }
+.exp-text-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.exp-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.exp-opts .seg button { min-height: 44px; padding: 4px 14px; }
+.exp-photos-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.photo-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.photo-strip[hidden] { display: none; }
+.photo-thumb { position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--key); display: inline-flex; align-items: center; justify-content: center; font-size: .65rem; color: var(--muted); }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.photo-del { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: .75rem; line-height: 24px; padding: 0; }
+.photo-strip.small img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; }
+.exp-form .keypad button { min-height: 52px; font-size: 1.5rem; }
+.exp-form .keypad .key-action { font-size: 1.3rem; }
+.month-nav h2 { flex: 1; text-align: center; }
+.exp-summary .exp-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; }
+.exp-summary .exp-total b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.exp-kinds { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: .85rem; margin: 2px 0 8px; }
+.exp-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.exp-list .empty { color: var(--muted); padding: 20px 4px; text-align: center; }
+.exp-item { display: flex; gap: 10px; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.exp-main { min-width: 0; display: grid; gap: 4px; }
+.exp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.exp-day { font-weight: 700; }
+.exp-memo { overflow-wrap: anywhere; }
+.exp-side { display: grid; justify-items: end; align-content: start; gap: 6px; }
+.exp-amt { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exp-side .ctrls { display: flex; gap: 6px; }
+.badge[class*="kind-"] { background: var(--accent-soft); color: var(--accent); }
+.exp-exported { margin-top: 12px; }
+.exp-exported summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.sub-head { font-size: .95rem; margin: 14px 0 6px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 10px; }
+.photo-modal .photo-sheet { display: grid; gap: 12px; justify-items: center; max-width: 900px; }
+#photo-view { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; background: #fff; }
+@media (min-width: 760px) {
+  .exp-grid { grid-template-columns: minmax(340px, 1fr) minmax(320px, 1fr); }
+}
+@media (max-width: 759px) {
+  .exp-text-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .seg.seg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp-opts .seg { flex: 1 1 auto; }
+  .exp-form .keypad button { min-height: 48px; }
 }

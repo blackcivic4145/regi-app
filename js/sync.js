@@ -10,8 +10,10 @@
 //       sale-<会計ID>       kind=sale    payload=会計のJSON          deleted=1 なら取り消し済み
 //       mark-<日付>         kind=mark    payload=書き出し記録のJSON   deleted=1 なら「未書き出しに戻す」
 //       config-categories / config-presets / config-settings      kind=config  payload=一覧や設定のJSON
+//       exp-<経費ID>        kind=expense payload=経費のJSON（写真は含めない）deleted=1 なら削除済み（2026-12-13 v1.6.0 追加）
 //   - 削除は CloudKit の削除ではなく deleted=1 の印で残す（あとから同期した端末にも取り消しが伝わるように）
 //   - 会計は後から内容が変わらないので、取り消しが常に優先。書き出しの印と設定は、新しく変更したほう（updatedAt）を採用
+//   - 経費は直せるので、新しく変更したほう（updatedAt）を採用。ただし削除は常に優先（消した経費を生き返らせない）
 //   - 初めて同期するときは、iCloud の内容を先に取り込み、設定類はこの端末の内容と合わせてから、iCloud にないものを送る
 //     （先に同期した端末のカテゴリーなどを、あとから同期した端末の内容で消してしまわないため）
 
@@ -237,6 +239,18 @@ function markDeletedItem(dayKey) {
   return { recordName: `mark-${dayKey}`, kind: 'mark', payload: JSON.stringify({ dayKey }), dayKey, deleted: 1, updatedAt: Date.now() };
 }
 
+function expenseItem(exp) {
+  return { recordName: `exp-${exp.id}`, kind: 'expense', payload: JSON.stringify(exp), dayKey: exp.dayKey || '', deleted: 0, updatedAt: exp.updatedAt || Date.now() };
+}
+
+/** 経費の削除の印。取り消した会計と同じ保存先（tombstones）に、ID を「exp-経費ID」として入れる */
+function expenseTombItem(t) {
+  const id = t.id.slice(4);
+  return { recordName: t.id, kind: 'expense', payload: JSON.stringify({ id, dayKey: t.dayKey || '' }), dayKey: t.dayKey || '', deleted: 1, updatedAt: t.deletedAt || Date.now() };
+}
+
+const isExpenseTomb = (t) => t.id.startsWith('exp-');
+
 function configItem(name, value = readConfig(name)) {
   return { recordName: `config-${name}`, kind: 'config', payload: JSON.stringify(value), dayKey: '', deleted: 0, updatedAt: Date.now() };
 }
@@ -271,15 +285,27 @@ export function enqueueMarkDeletion(dayKey) {
   return enqueue([markDeletedItem(dayKey)]);
 }
 
+/** 経費を登録・修正したとき（2026-12-13 v1.6.0） */
+export function enqueueExpense(exp) {
+  return enqueue([expenseItem(exp)]);
+}
+
+/** 経費を削除したとき（同期がオフでも削除の記録は残す） */
+export async function recordExpenseDeletion(exp) {
+  const t = { id: `exp-${exp.id}`, dayKey: exp.dayKey || '', deletedAt: Date.now() };
+  await db.putTombstones([t]);
+  await enqueue([expenseTombItem(t)]);
+}
+
 /** カテゴリー・よく使う商品・freee取り込みの設定を変えたとき（name: categories / presets / settings） */
 export function enqueueConfig(...names) {
   return enqueue(names.map((n) => configItem(n)));
 }
 
-/** バックアップから復元したとき（復元した会計は、取り消し済みでもほかの端末にも戻す） */
-export async function enqueueRestored(sales, exports) {
-  await db.deleteTombstones(sales.map((s) => s.id));
-  await enqueue([...sales.map(saleItem), ...exports.map(markItem), ...CONFIG_NAMES.map((n) => configItem(n))]);
+/** バックアップから復元したとき（復元した会計・経費は、取り消し済みでもほかの端末にも戻す） */
+export async function enqueueRestored(sales, exports, expenses = []) {
+  await db.deleteTombstones([...sales.map((s) => s.id), ...expenses.map((e) => `exp-${e.id}`)]);
+  await enqueue([...sales.map(saleItem), ...exports.map(markItem), ...expenses.map(expenseItem), ...CONFIG_NAMES.map((n) => configItem(n))]);
 }
 
 // ───────── 同期の実行 ─────────
@@ -357,7 +383,7 @@ async function syncOnce(reason) {
   }
 
   setPhase('syncing');
-  const changes = { sales: false, exports: false, config: new Set(), received: 0 };
+  const changes = { sales: false, exports: false, expenses: false, config: new Set(), received: 0 };
   const started = Date.now();
   try {
     if (!st.user || st.checkUser) {
@@ -384,7 +410,7 @@ async function syncOnce(reason) {
   } catch (e) {
     await handleError(e, st);
   } finally {
-    if (changes.sales || changes.exports || changes.config.size) notifyData(changes);
+    if (changes.sales || changes.exports || changes.expenses || changes.config.size) notifyData(changes);
   }
 }
 
@@ -437,11 +463,12 @@ async function pull(st, changes, init) {
     tombs: new Map((await db.getAllTombstones()).map((t) => [t.id, t])),
     outbox: new Map((await db.getOutbox()).map((o) => [o.recordName, o])),
     exports: new Map((await db.getAllExports()).map((r) => [r.dayKey, r])),
+    expenses: new Map((await db.getAllExpenses()).map((e) => [e.id, e])),
   };
   let token = init ? null : st.syncToken || null;
   for (let page = 0; page < 1000; page++) {
     const res = await fetchZoneChanges(token);
-    const w = { salesPut: [], salesDelete: [], exportsPut: [], exportsDelete: [], tombstonesPut: [], outboxPut: [], outboxDelete: [], config: [] };
+    const w = { salesPut: [], salesDelete: [], expensesPut: [], expensesDelete: [], exportsPut: [], exportsDelete: [], tombstonesPut: [], outboxPut: [], outboxDelete: [], config: [] };
     for (const r of res.records) applyRemote(r, local, w, changes, init);
     await db.applyBatch(w);
     for (const [name, value] of w.config) {
@@ -464,7 +491,7 @@ async function pull(st, changes, init) {
 /** iCloud のレコード1件を、端末に反映する内容（w）に振り分ける */
 function applyRemote(r, local, w, changes, init) {
   const name = String(r.recordName || '');
-  const m = /^(sale|mark|config)-(.+)$/.exec(name);
+  const m = /^(sale|mark|config|exp)-(.+)$/.exec(name);
   if (!m) return; // 接続テストのデータ（test-…）などは対象外
   const [, kind, key] = m;
   if (init) init.seen.add(name);
@@ -512,6 +539,54 @@ function applyRemote(r, local, w, changes, init) {
     w.salesPut.push(sale);
     local.saleIds.add(key);
     changes.sales = true;
+    changes.received++;
+    return;
+  }
+
+  if (kind === 'exp') {
+    // 経費（2026-12-13 v1.6.0）
+    if (del) {
+      if (pending && !pending.deleted) {
+        w.outboxDelete.push(name);
+        local.outbox.delete(name);
+      }
+      if (!local.tombs.has(name)) {
+        const t = { id: name, dayKey: f.dayKey || '', deletedAt: time || Date.now() };
+        w.tombstonesPut.push(t);
+        local.tombs.set(name, t);
+      }
+      if (local.expenses.has(key)) {
+        w.expensesDelete.push(key);
+        local.expenses.delete(key);
+        changes.expenses = true;
+        changes.received++;
+      }
+      return;
+    }
+    if (local.tombs.has(name)) {
+      // この端末で消した経費 → 削除を送り直す
+      if (!pending || !pending.deleted) {
+        const item = expenseTombItem(local.tombs.get(name));
+        w.outboxPut.push(item);
+        local.outbox.set(name, item);
+      }
+      return;
+    }
+    if (pending) {
+      // まだ送っていない修正のほうが新しければ、そちらを残す
+      if (pending.updatedAt >= time) return;
+      w.outboxDelete.push(name);
+      local.outbox.delete(name);
+    }
+    const exp = parseJson(f.payload);
+    if (!exp || exp.id !== key || typeof exp.dayKey !== 'string' || !Number.isInteger(exp.amount)) {
+      logError(`同期: 読めない経費データを飛ばしました ${name.slice(0, 24)}`);
+      return;
+    }
+    if (same(local.expenses.get(key), exp)) return;
+    w.expensesPut.push(exp);
+    local.expenses.set(key, exp);
+    changes.expenses = true;
     changes.received++;
     return;
   }
@@ -591,7 +666,12 @@ async function initialSync(st, changes) {
 
   // 端末にあって iCloud にない会計・取り消し・書き出しの印を送る
   for (const s of await db.getAllSales()) if (!init.seen.has(`sale-${s.id}`)) toSend.push(saleItem(s));
-  for (const t of await db.getAllTombstones()) if (!init.seen.has(`sale-${t.id}`)) toSend.push(saleTombItem(t));
+  for (const t of await db.getAllTombstones()) {
+    if (isExpenseTomb(t)) {
+      if (!init.seen.has(t.id)) toSend.push(expenseTombItem(t));
+    } else if (!init.seen.has(`sale-${t.id}`)) toSend.push(saleTombItem(t));
+  }
+  for (const e of await db.getAllExpenses()) if (!init.seen.has(`exp-${e.id}`)) toSend.push(expenseItem(e));
   for (const r of await db.getAllExports()) if (!init.seen.has(`mark-${r.dayKey}`)) toSend.push(markItem(r));
   if (toSend.length) await db.putOutbox(toSend);
 

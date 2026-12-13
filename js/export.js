@@ -4,6 +4,7 @@
 // 変更日: 2026-12-13
 
 import { toCsv, slashDate, jstTimestamp } from './util.js';
+import { kindOf, methodOf, accountFor, walletFor, taxNameFor, isValidExpense } from './expense-model.js';
 
 /** freee 取引インポートの列見出し（freee ヘルプに記載の順番） */
 const FREEE_HEADERS_BASE = ['収支区分', '管理番号', '発生日', '決済期日', '取引先コード', '取引先', '勘定科目', '税区分', '金額', '税計算区分', '税額', '備考', '品目', '部門', 'メモタグ'];
@@ -101,6 +102,86 @@ export function freeeFileName(dayKeys) {
   return from === to ? `freee_torihiki_${from}.csv` : `freee_torihiki_${from}-${to}.csv`;
 }
 
+// ───────── 経費（2026-12-13 v1.6.0 追加） ─────────
+
+/** 経費の書き出しに必要な設定が足りているか。足りない項目名の配列を返す（使っている種類・税率・払い方の分だけ確かめる） */
+export function expenseMissingSettings(settings, expenses) {
+  const missing = new Set();
+  for (const e of expenses) {
+    if (!accountFor(settings, e.kind)) missing.add(`勘定科目（${kindOf(e.kind).label}）`);
+    if (!taxNameFor(settings, e.taxRate)) missing.add(`税区分（経費${e.taxRate}%）`);
+    if (!walletFor(settings, e.method)) missing.add(`決済口座（${methodOf(e.method).label}）`);
+  }
+  return [...missing];
+}
+
+/**
+ * 経費の freee 取引インポート用の行を作る
+ * 1件の経費を「支出・決済済み」の取引1行にする（売上と同じ列・同じ取り込み手順）
+ * 支払先は、freee に取引先として登録していない名前でも取り込めるよう、取引先ではなく備考に入れる
+ */
+export function buildExpenseFreeeRows(expenses, settings) {
+  const headers = [...FREEE_HEADERS_BASE, ...(settings.includeSegments ? FREEE_HEADERS_SEGMENT : []), ...FREEE_HEADERS_PAYMENT];
+  const rows = [headers];
+  const sorted = [...expenses].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+  for (const e of sorted) {
+    const date = slashDate(e.dayKey);
+    const memo = [kindOf(e.kind).label, e.memo, e.payee ? `（${e.payee}）` : ''].filter(Boolean).join(' ');
+    const base = [
+      '支出', // 収支区分
+      `KEIHI-${e.dayKey.replaceAll('-', '')}-${e.id.slice(0, 8)}`, // 管理番号（freee 上でアプリ由来の経費を探しやすくする）
+      date, // 発生日
+      '', // 決済期日
+      '', // 取引先コード
+      '', // 取引先
+      accountFor(settings, e.kind), // 勘定科目
+      taxNameFor(settings, e.taxRate), // 税区分
+      e.amount, // 金額（税込）
+      '', // 税計算区分
+      '', // 税額
+      memo, // 備考
+      '', // 品目
+      '', // 部門
+      '', // メモタグ
+    ];
+    const segments = settings.includeSegments ? ['', '', ''] : [];
+    const payment = [date, walletFor(settings, e.method), e.amount];
+    rows.push([...base, ...segments, ...payment]);
+  }
+  return rows;
+}
+
+/** 経費の書き出しファイル名（期間入り） */
+export function expenseFileName(expenses) {
+  const days = expenses.map((e) => e.dayKey).sort();
+  const from = days[0].replaceAll('-', '');
+  const to = days[days.length - 1].replaceAll('-', '');
+  return from === to ? `freee_keihi_${from}.csv` : `freee_keihi_${from}-${to}.csv`;
+}
+
+/** 経費の一覧CSV（帳簿の控え・確認用） */
+export function buildExpenseListCsv(expenses, settings) {
+  const rows = [['経費ID', '日付', '種類', '勘定科目', '内容', '支払先', '金額', '税率', '払い方', '決済口座', 'レシート写真', 'freee書き出し']];
+  const sorted = [...expenses].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+  for (const e of sorted) {
+    rows.push([
+      e.id,
+      slashDate(e.dayKey),
+      kindOf(e.kind).label,
+      accountFor(settings, e.kind),
+      e.memo || '',
+      e.payee || '',
+      e.amount,
+      `${e.taxRate}%`,
+      methodOf(e.method).label,
+      walletFor(settings, e.method),
+      (e.receipts || []).length ? `${e.receipts.length}枚` : '',
+      e.exportedAt ? `${e.exportedAt}${e.editedAfterExport ? '（書き出し後に修正）' : ''}` : '',
+    ]);
+  }
+  return toCsv(rows);
+}
+
 /** 会計の明細CSV（帳簿の控え・確認用） */
 export function buildDetailCsv(sales) {
   // 2026-12-13: 大カテゴリー・中カテゴリーの列を追加
@@ -133,7 +214,8 @@ export function buildDetailCsv(sales) {
 }
 
 /** バックアップ（JSON） */
-export function buildBackup({ sales, exports, settings, presets, categories = [] }) {
+// 2026-12-13 v1.6.0: 経費（写真は除く）も入れる
+export function buildBackup({ sales, exports, settings, presets, categories = [], expenses = [] }) {
   return JSON.stringify(
     {
       app: 'regi-app',
@@ -144,6 +226,7 @@ export function buildBackup({ sales, exports, settings, presets, categories = []
       settings,
       presets,
       categories,
+      expenses,
     },
     null,
     2,
@@ -166,5 +249,6 @@ export function parseBackup(text) {
     settings: data.settings && typeof data.settings === 'object' ? data.settings : null,
     presets: Array.isArray(data.presets) ? data.presets : null,
     categories: Array.isArray(data.categories) ? data.categories : null,
+    expenses: Array.isArray(data.expenses) ? data.expenses.filter(isValidExpense) : [],
   };
 }

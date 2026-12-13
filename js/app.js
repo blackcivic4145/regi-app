@@ -11,8 +11,10 @@ import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, 
 import { donutSvg, shareTable } from './chart.js';
 // iCloud 自動同期（2026-12-13 v1.4.0 追加）
 import * as sync from './sync.js';
+// 経費（2026-12-13 v1.6.0 追加）
+import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExpenseExport, onExpensesSynced, refreshExpenseDate } from './expenses.js';
 
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -644,6 +646,7 @@ function renderExport() {
 
   if (!$('#detail-month').value) $('#detail-month').value = dayKey().slice(0, 7);
   renderStorageStatus();
+  renderExpenseExport(); // 経費の freee 用 CSV（2026-12-13 v1.6.0）
 }
 
 /** 指定した日の freee 用 CSV を作り、確認用の表を表示する */
@@ -735,7 +738,7 @@ async function onRestore(e) {
   try {
     const data = parseBackup(await file.text());
     const ok = confirm(
-      `バックアップの会計 ${data.sales.length}件を読み込みます。\n今ある会計は消えず、同じ会計は上書きされます。\n設定・カテゴリー・よく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
+      `バックアップの会計 ${data.sales.length}件・経費 ${data.expenses.length}件を読み込みます。\n今ある会計・経費は消えず、同じものは上書きされます（レシート写真はバックアップに入っていません）。\n設定・カテゴリー・よく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
     );
     if (!ok) return;
     await db.restore(data);
@@ -752,8 +755,9 @@ async function onRestore(e) {
       saveCategories(state.categories);
     }
     await loadData();
-    log(`バックアップから復元 sales=${data.sales.length}`);
-    sync.enqueueRestored(data.sales, data.exports || []).catch((e) => logError('復元データの同期に失敗', e));
+    await loadExpenses();
+    log(`バックアップから復元 sales=${data.sales.length} expenses=${data.expenses.length}`);
+    sync.enqueueRestored(data.sales, data.exports || [], data.expenses).catch((e) => logError('復元データの同期に失敗', e));
     renderAll();
     toast('復元しました');
   } catch (err) {
@@ -771,6 +775,16 @@ const SETTING_FIELDS = [
   ['#set-wallet', 'wallet'],
   ['#set-partner', 'partner'],
   ['#set-item', 'item'],
+  // 経費の書き出し（2026-12-13 v1.6.0）
+  ['#set-exp-acc-purchase', 'expAccountPurchase'],
+  ['#set-exp-acc-travel', 'expAccountTravel'],
+  ['#set-exp-acc-tool', 'expAccountTool'],
+  ['#set-exp-acc-other', 'expAccountOther'],
+  ['#set-exp-tax10', 'expTax10'],
+  ['#set-exp-tax8', 'expTax8'],
+  ['#set-exp-wallet-cash', 'expWalletCash'],
+  ['#set-exp-wallet-paypay', 'expWalletPaypay'],
+  ['#set-exp-wallet-merpay', 'expWalletMerpay'],
 ];
 
 function renderSettings() {
@@ -1125,6 +1139,7 @@ function renderSync(s = sync.getStatus()) {
 
 /** ほかの端末の売上・設定が届いたら、今の画面を描き直す（入力中の欄は消さない） */
 async function onSyncData(changes) {
+  if (changes.expenses) await onExpensesSynced();
   if (changes.sales || changes.exports) await loadData();
   if (changes.config.has('settings')) state.settings = loadSettings();
   if (changes.config.has('presets')) state.presets = loadPresets();
@@ -1214,17 +1229,18 @@ function bindSyncEvents() {
 
 function switchTab(tab) {
   state.tab = tab;
-  for (const name of ['register', 'history', 'graph', 'export', 'settings']) {
+  for (const name of ['register', 'history', 'graph', 'expense', 'export', 'settings']) {
     $(`#screen-${name}`).hidden = name !== tab;
   }
   $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (tab === 'register') applyMode();
   if (tab === 'history') renderHistory();
   if (tab === 'graph') renderGraph();
+  if (tab === 'expense') renderExpenseScreen();
   if (tab === 'export') renderExport();
   if (tab === 'settings') renderSettings();
   // 売上を見る画面を開いたときは、ほかの端末の売上を取り込む（30秒以内に同期していれば省略。2026-12-13 v1.4.0）
-  if (tab === 'history' || tab === 'graph' || tab === 'export') sync.requestSync('画面切替', { minIntervalMs: 30 * 1000 });
+  if (tab === 'history' || tab === 'graph' || tab === 'expense' || tab === 'export') sync.requestSync('画面切替', { minIntervalMs: 30 * 1000 });
   $('main').scrollTop = 0;
 }
 
@@ -1411,7 +1427,7 @@ function bindEvents() {
   });
 
   $('#btn-backup').addEventListener('click', () => {
-    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets, categories: state.categories });
+    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets, categories: state.categories, expenses: getExpenses() });
     saveFile(`regi_backup_${dayKey().replaceAll('-', '')}.json`, text, 'application/json').then((ok) => {
       if (!ok) return;
       localStorage.setItem('regi.lastBackup', `${jstTimestamp()} JST`);
@@ -1465,6 +1481,7 @@ function bindEvents() {
     if (!document.hidden) {
       updateTodaySummary();
       applyMode(); // 売上入力モードの「今日」も新しい日付にする（2026-12-13 v1.5.0）
+      refreshExpenseDate(); // 経費の日付も（2026-12-13 v1.6.0）
     }
   });
 
@@ -1473,6 +1490,16 @@ function bindEvents() {
     location.reload();
   });
   bindSyncEvents();
+  $('#btn-save-exp-settings').addEventListener('click', onSaveSettings);
+  // 経費の画面（2026-12-13 v1.6.0）
+  initExpenses({
+    toast,
+    buildKeypad,
+    applyKey,
+    saveFile,
+    settings: () => state.settings,
+    isActive: (tab) => state.tab === tab,
+  });
 }
 
 // ───────────────────────── オフライン対応 ─────────────────────────
@@ -1507,6 +1534,7 @@ async function init() {
   updateNetStatus();
   try {
     await loadData();
+    await loadExpenses(); // 経費（2026-12-13 v1.6.0）
   } catch (e) {
     logError('データの読み込みに失敗', e);
     alert('データを読み込めませんでした。プライベートブラウズでは使えません。ホーム画面のアイコンから起動してください。');

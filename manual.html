@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -39,6 +39,7 @@
     <li><a href="#presets">よく使う商品を登録する</a></li>
     <li><a href="#history">売上履歴と会計の取消</a></li>
     <li><a href="#graph">グラフで売上を見る</a></li>
+    <li><a href="#expense">経費を入れる（レシート写真・freee用CSV）</a></li>
     <li><a href="#export">freee用CSVを書き出す</a></li>
     <li><a href="#freee">freee会計に取り込む</a></li>
     <li><a href="#export-more">書き出し済みの日・明細・バックアップ</a></li>
@@ -171,7 +172,7 @@
     <li><span class="n tap">2</span><div><b>iCloud同期の状態</b>iCloud同期をオンにしているときだけ出ます。「同期済み」なら、売上はiCloudに送り終わっています。押すと「設定」の「iCloud同期」の欄が開きます（<a href="#sync">くわしくはこちら</a>）。</div></li>
     <li><span class="n look">3</span><div><b>オンライン／オフライン</b>ネットにつながっているかどうかの表示です。「オフライン」でも会計はできます。</div></li>
     <li><span class="n tap">4</span><div><b>使い方</b>この説明書を開きます。会計の途中で開いても、閉じればカートはそのまま残っています。</div></li>
-    <li><span class="n tap">5</span><div><b>下のタブ</b>「レジ」「売上履歴」「グラフ」「書き出し」「設定」の5つの画面を切り替えます。</div></li>
+    <li><span class="n tap">5</span><div><b>下のタブ</b>「レジ」「売上履歴」「グラフ」「経費」「書き出し」「設定」の6つの画面を切り替えます。</div></li>
   </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
@@ -379,6 +380,78 @@
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
+<section id="expense">
+  <h2>経費を入れる（レシート写真・freee用CSV）</h2>
+  <p>部材費などの仕入れ・交通費・工具や備品などの経費を入れて、売上と同じようにfreee会計に取り込めます。下のタブの「<b>経費</b>」を押します。金額の入れ方はレジと同じテンキーです。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/expense.jpg" width="1770" height="1500" alt="経費の画面（左が入力、右がその月の一覧）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:13.42%;width:45.59%;height:6.4%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:19.82%;width:45.59%;height:6.0%"><b>2</b></span>
+      <span class="mark tap" style="left:2.71%;top:25.82%;width:45.59%;height:8.3%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:44.02%;width:37.38%;height:5.6%"><b>4</b></span>
+      <span class="mark tap" style="left:2.71%;top:49.62%;width:45.59%;height:7.4%"><b>5</b></span>
+      <span class="mark tap" style="left:2.71%;top:57.02%;width:34.24%;height:24.2%"><b>6</b></span>
+      <span class="mark tap" style="left:36.78%;top:69.02%;width:11.53%;height:12.2%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:13.12%;width:45.59%;height:6.6%"><b>8</b></span>
+      <span class="mark tap" style="left:86.17%;top:23.42%;width:10.95%;height:4.6%"><b>9</b></span>
+      <span class="mark tap" style="left:51.69%;top:50.22%;width:22.46%;height:5.4%"><b>10</b></span>
+    </div>
+    <figcaption>経費の画面（左が入力、右がその月の一覧）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>日付</b>ふだんは今日です。押すと過去の日付を選べます（今日より後は選べません）。過去の日付のときは黄色になり、「今日に戻す」が出ます。</div></li>
+    <li><span class="n tap">2</span><div><b>種類</b>仕入れ（部材費など）・交通費・工具・備品・その他から選びます。種類ごとに、freeeの勘定科目が決まります（<a href="#expense-settings">設定</a>で変えられます）。</div></li>
+    <li><span class="n tap">3</span><div><b>内容・支払先</b>何を買ったか（例：ネジ・ボルト）と、お店の名前です。支払先はなくてもかまいません。freeeでは「備考」に入ります。</div></li>
+    <li><span class="n tap">4</span><div><b>税率・払い方</b>税率（10%／8%軽減）と、払い方（現金／PayPay／メルペイ）を選びます。</div></li>
+    <li><span class="n tap">5</span><div><b>レシート写真</b>「カメラで撮る」か「写真から選ぶ」で付けます（1件に10枚まで）。写真を押すと大きく見られ、✕で外せます。</div></li>
+    <li><span class="n tap">6</span><div><b>テンキー</b>金額（税込）を打ちます。</div></li>
+    <li><span class="n tap">7</span><div><b>登録</b>押すと保存されて、入力欄が空に戻ります（日付・種類・払い方はそのまま残るので、続けて入れられます）。</div></li>
+    <li><span class="n look">8</span><div><b>月の合計</b>その月の件数・合計と、種類ごとの金額です。「‹」「›」で月を切り替えます。</div></li>
+    <li><span class="n tap">9</span><div><b>直す・削除</b>「直す」を押すと左の入力欄に読み込まれ、「保存」で上書きされます。「削除」は写真も一緒に消えます。</div></li>
+    <li><span class="n tap">10</span><div><b>この月のレシート写真を保存</b>その月の写真をまとめて、写真アプリや「ファイル」に保存できます。freeeのアプリにレシートを取り込むときにも使えます。</div></li>
+  </ol>
+  <div class="warn"><b>10万円以上の工具・備品</b>「工具・備品」で10万円以上を入れると、お知らせが出ます。10万円以上の物は、消耗品費ではなく固定資産（減価償却）として扱う場合があります。freeeでの扱いは、税理士・税務署に確認してください。</div>
+  <div class="note"><b>レシート写真は撮った端末だけにあります</b>iCloud同期では、経費の内容（日付・金額など）はもう一方の端末にも届きますが、写真は送りません。もう一方の端末では「写真○枚（別の端末）」と表示されます。写真はバックアップにも入りません。写真は確認用なので、紙のレシートも今までどおり保管してください。</div>
+
+  <h3>freeeに取り込む</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/exp_export.jpg" width="879" height="663" alt="書き出し画面の「経費のfreee用CSV」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:36.69%;width:91.81%;height:36.88%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:71.31%;width:31.05%;height:12.22%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:83.98%;width:91.81%;height:10.63%"><b>3</b></span>
+    </div>
+    <figcaption>書き出し画面の「経費のfreee用CSV」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>未書き出しの経費</b>まだ書き出していない経費が並びます。書き出さないものはチェックを外します。</div></li>
+    <li><span class="n tap">2</span><div><b>経費のCSVを作成</b>内容を確かめて「ファイルを保存・共有」を押すと、その経費は「書き出し済み」になります。freeeへの取り込み方は、<a href="#freee">売上と同じ</a>です（1件の経費が「支出（決済済み）」の取引1件になります）。</div></li>
+    <li><span class="n tap">3</span><div><b>書き出し済みの経費</b>押すと一覧が開きます。書き出した後に金額などを直した経費には「書き出し後に修正」と出るので、freee会計でも直してから「修正済みにする」を押します。取り込みに失敗したときは「未書き出しに戻す」で戻せます。</div></li>
+  </ol>
+  <p>書き出し画面の右側の「経費の一覧CSVを保存」では、選んだ月の経費を一覧にしたCSV（帳簿の控え）を保存できます。</p>
+
+  <h3 id="expense-settings">経費の書き出しの設定</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/exp_settings.jpg" width="879" height="1148" alt="設定画面の「経費の書き出しの設定（freee）」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:25.09%;width:30.6%;height:18.69%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:52.54%;width:61.2%;height:8.1%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:69.93%;width:91.81%;height:7.58%"><b>3</b></span>
+      <span class="mark tap" style="left:4.1%;top:89.78%;width:13.31%;height:7.06%"><b>4</b></span>
+    </div>
+    <figcaption>設定画面の「経費の書き出しの設定（freee）」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>勘定科目</b>種類ごとの勘定科目です。最初は、仕入れ＝仕入高、交通費＝旅費交通費、工具・備品＝消耗品費、その他＝雑費です。</div></li>
+    <li><span class="n tap">2</span><div><b>税区分</b>最初は「課対仕入10%」「課対仕入8%（軽）」です。</div></li>
+    <li><span class="n tap">3</span><div><b>決済口座</b>払い方ごとに、freeeのどの口座から払ったことにするかです。最初は、現金＝「現金」（お店の現金）、PayPay・メルペイ＝「プライベート資金」（個人のお金で払った扱い）です。</div></li>
+    <li><span class="n tap">4</span><div><b>保存</b>変えたら押します。iCloud同期をしていれば、もう一方の端末にも届きます。</div></li>
+  </ol>
+  <p>どれも、freee会計に登録されている名前と1文字も違わないようにしてください。違うと取り込みでエラーになります。どの勘定科目や口座にするかは、税理士・税務署に確認してください。</p>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
 <section id="export">
   <h2>freee用CSVを書き出す</h2>
   <p>閉店後など、その日の会計が終わってから行います。ネットにつながっていなくても書き出せます。</p>
@@ -427,15 +500,15 @@
   <h2>書き出し済みの日・明細・バックアップ</h2>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/export_more.jpg" width="1770" height="998" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
-      <span class="mark look" style="left:2.88%;top:68.73%;width:33.12%;height:8.42%"><b>1</b></span>
-      <span class="mark tap" style="left:36.0%;top:69.49%;width:12.14%;height:6.92%"><b>2</b></span>
-      <span class="mark tap" style="left:2.88%;top:77.15%;width:6.94%;height:6.92%"><b>3</b></span>
-      <span class="mark tap" style="left:9.82%;top:77.15%;width:13.42%;height:6.92%"><b>4</b></span>
-      <span class="mark tap" style="left:51.69%;top:33.97%;width:45.59%;height:8.72%"><b>5</b></span>
-      <span class="mark tap" style="left:51.69%;top:65.7%;width:16.69%;height:8.12%"><b>6</b></span>
-      <span class="mark tap" style="left:68.39%;top:65.7%;width:18.14%;height:8.12%"><b>7</b></span>
-      <span class="mark look" style="left:51.69%;top:74.49%;width:45.59%;height:7.82%"><b>8</b></span>
+      <img src="manual/img/export_more.jpg" width="1770" height="1492" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
+      <span class="mark look" style="left:2.88%;top:45.94%;width:33.12%;height:5.63%"><b>1</b></span>
+      <span class="mark tap" style="left:36.0%;top:46.44%;width:12.14%;height:4.62%"><b>2</b></span>
+      <span class="mark tap" style="left:2.88%;top:51.57%;width:6.94%;height:4.62%"><b>3</b></span>
+      <span class="mark tap" style="left:9.82%;top:51.57%;width:13.42%;height:4.62%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:22.7%;width:45.59%;height:5.83%"><b>5</b></span>
+      <span class="mark tap" style="left:51.69%;top:49.34%;width:16.69%;height:5.43%"><b>6</b></span>
+      <span class="mark tap" style="left:68.39%;top:49.34%;width:18.14%;height:5.43%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:55.21%;width:45.59%;height:5.23%"><b>8</b></span>
     </div>
     <figcaption>書き出し画面の下側と右側</figcaption>
   </figure>
@@ -586,7 +659,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.5.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.6.0）</p>
 
 </div>
 <script>
