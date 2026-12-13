@@ -111,6 +111,18 @@ h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
 }
 .pill.online { color: var(--accent); border-color: var(--accent); }
 
+/* iCloud 同期の状態表示（2026-12-13 v1.4.0 追加）
+   理由: 会計しながらでも「送れているか」「サインインが切れていないか」がひと目で分かるようにするため。押すと設定の同期欄を開く */
+.sync-pill { background: transparent; font-family: inherit; font-size: .8rem; line-height: 1.4; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.sync-pill .sync-short { display: none; }
+.sync-pill.ok { color: var(--accent); border-color: var(--accent); }
+.sync-pill.warn { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-ink); }
+.sync-pill.error { color: var(--danger); border-color: var(--danger); }
+.sync-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 12px 0; }
+.sync-info dt { color: var(--muted); }
+.sync-info dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#sync-panel > .btn.small { margin-top: 4px; }
+
 .banner {
   display: flex; align-items: center; gap: 12px; justify-content: center;
   padding: 8px 16px; background: var(--accent-soft); font-size: .95rem;
@@ -151,6 +163,7 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
 .btn.primary:active { filter: brightness(.92); }
 .btn.big { width: 100%; min-height: 60px; font-size: 1.2rem; }
 .btn.small { min-height: 36px; padding: 4px 12px; font-size: .9rem; }
+a.btn { text-decoration: none; }
 .btn.ghost { background: transparent; }
 .btn.danger { color: var(--danger); }
 .btn.round { width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 1.4rem; }
@@ -524,6 +537,12 @@ main { grid-row: 3; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling:
     background: var(--muted); flex: none;
   }
   #net-status.online { background: var(--accent); }
+  .sync-pill { font-size: .7rem; padding: 3px 7px; }
+  /* 同期の表示が出ているときは、幅が足りないのでアプリ名を隠す（下のタブで画面は分かるため。2026-12-13 v1.4.0） */
+  .topbar:has(#sync-status:not([hidden])) .brand { display: none; }
+  .topbar-right { margin-left: auto; }
+  .sync-pill .sync-long { display: none; }
+  .sync-pill .sync-short { display: inline; }
   .help-btn { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
   .help-btn .help-text { display: none; }
 

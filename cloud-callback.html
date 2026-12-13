@@ -5,7 +5,7 @@
         トークンを保存して、元のページ（接続テスト・レジ画面）へ戻す。
         ホーム画面アプリからサインインしたのに Safari 側に戻ってしまった場合に備え、
         トークンをコピーしてアプリ側に貼り付ける手段も出す
-  変更日: 2026-12-13
+  変更日: 2026-12-13（v1.4.0: レジ本体の iCloud 同期からも使うため、案内の文を変更）
 -->
 <html lang="ja">
 <head>
@@ -25,7 +25,7 @@
       <h2>Apple ID でサインインできました</h2>
       <p class="muted" id="ok-msg">元の画面に戻ります…</p>
       <div id="browser-only" hidden>
-        <p>このページは Safari で開いています。<b>ホーム画面のアプリ</b>で使う場合は、下のボタンでコピーし、アプリの「iCloud同期のテスト」画面にある「トークンを貼り付け」に貼り付けてください。</p>
+        <p>このページは Safari で開いています。<b>ホーム画面のアプリ</b>で使う場合は、下のボタンでコピーし、アプリの「設定」→「iCloud同期」→「接続テスト（うまくいかないとき）」にある「トークンを貼り付け」に貼り付けてください。</p>
         <button id="btn-copy" class="btn">トークンをコピー</button>
         <button id="btn-continue" class="btn primary">このまま Safari で続ける</button>
       </div>
@@ -34,7 +34,8 @@
       <h2>サインインの情報を受け取れませんでした</h2>
       <p class="muted">もう一度サインインしてください。何度も続く場合は、下の内容を開発者に送ってください。</p>
       <p class="small" id="ng-detail"></p>
-      <a class="btn" href="./cloud-test.html">iCloud同期のテストに戻る</a>
+      <a class="btn" href="./index.html">レジに戻る</a>
+      <a class="btn" href="./cloud-test.html">接続テストを開く</a>
     </div>
   </div>
   <script type="module">

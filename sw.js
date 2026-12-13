@@ -2,9 +2,9 @@
 // 理由: 会計中はネットにつながらないため、アプリの画面とプログラムを iPad 内に保存しておき、
 //       電波がなくても必ず起動できるようにする。
 //       更新するときは VERSION を上げる → 次にネットにつながったときに新しい版が入る
-// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正／1.2.0: カテゴリーとグラフを追加／1.2.1: カテゴリー欄を品名の上へ移動／1.2.2: カテゴリー欄を常に表示／1.3.0: iPhone 向けレイアウト／1.3.1: iCloud同期の接続テストを追加／1.3.2: iCloudの設定を記入／1.3.3: iCloudのデータ型を RegiItem 1つに統一）
+// 変更日: 2026-12-13（1.1.0: 取扱説明書と画像をオフライン用に追加、ページ遷移の扱いを修正／1.1.1: iPad のステータスバーと重なる問題を修正／1.2.0: カテゴリーとグラフを追加／1.2.1: カテゴリー欄を品名の上へ移動／1.2.2: カテゴリー欄を常に表示／1.3.0: iPhone 向けレイアウト／1.3.1: iCloud同期の接続テストを追加／1.3.2: iCloudの設定を記入／1.3.3: iCloudのデータ型を RegiItem 1つに統一／1.4.0: iCloud 自動同期を追加）
 
-const VERSION = '1.3.3';
+const VERSION = '1.4.0';
 const CACHE = `regi-${VERSION}`;
 const ASSETS = [
   './',
@@ -21,6 +21,7 @@ const ASSETS = [
   './js/db.js',
   './js/export.js',
   './js/settings.js',
+  './js/sync.js',
   './js/util.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -41,6 +42,9 @@ const ASSETS = [
   './manual/img/settings_presets.jpg',
   './manual/img/graph.jpg',
   './manual/img/update.jpg',
+  './manual/img/topbar.jpg',
+  './manual/img/sync_on.jpg',
+  './manual/img/sync_off.jpg',
 ];
 
 self.addEventListener('install', (event) => {

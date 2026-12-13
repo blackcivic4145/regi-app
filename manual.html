@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -42,6 +42,7 @@
     <li><a href="#freee">freee会計に取り込む</a></li>
     <li><a href="#export-more">書き出し済みの日・明細・バックアップ</a></li>
     <li><a href="#settings">freee取り込みの設定</a></li>
+    <li><a href="#sync">iPhoneとiPadで売上をそろえる（iCloud同期）</a></li>
     <li><a href="#update">アプリの更新</a></li>
     <li><a href="#faq">困ったとき</a></li>
   </ol>
@@ -149,19 +150,27 @@
   <h2>画面の見方</h2>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/register.jpg" width="1770" height="1230" alt="画面の上と下" loading="lazy" decoding="async">
-      <span class="mark look" style="left:72.39%;top:1.34%;width:8.21%;height:4.15%"><b>1</b></span>
-      <span class="mark look" style="left:80.77%;top:1.1%;width:8.47%;height:4.63%"><b>2</b></span>
-      <span class="mark tap" style="left:89.41%;top:0.61%;width:9.31%;height:5.61%"><b>3</b></span>
-      <span class="mark tap" style="left:0.0%;top:91.83%;width:100.0%;height:8.17%"><b>4</b></span>
+      <img src="manual/img/topbar.jpg" width="644" height="86" alt="画面の上（右側）" loading="lazy" decoding="async">
+      <span class="mark look" style="left:3.46%;top:19.3%;width:22.59%;height:59.65%"><b>1</b></span>
+      <span class="mark tap" style="left:26.52%;top:14.88%;width:20.13%;height:68.48%"><b>2</b></span>
+      <span class="mark look" style="left:47.12%;top:15.79%;width:23.3%;height:66.67%"><b>3</b></span>
+      <span class="mark tap" style="left:70.88%;top:8.77%;width:25.62%;height:80.7%"><b>4</b></span>
     </div>
-    <figcaption>画面の上と下</figcaption>
+    <figcaption>画面の上（右側）</figcaption>
+  </figure>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/register.jpg" width="1770" height="1230" alt="画面全体と下のタブ" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:0.0%;top:91.83%;width:100.0%;height:8.17%"><b>5</b></span>
+    </div>
+    <figcaption>画面全体と下のタブ</figcaption>
   </figure>
   <ol class="callouts">
     <li><span class="n look">1</span><div><b>本日の件数と合計</b>今日の会計の数と売上の合計です。日付が変わると自動で0件から始まります。</div></li>
-    <li><span class="n look">2</span><div><b>オンライン／オフライン</b>ネットにつながっているかどうかの表示です。「オフライン」でも会計はできます。</div></li>
-    <li><span class="n tap">3</span><div><b>使い方</b>この説明書を開きます。会計の途中で開いても、閉じればカートはそのまま残っています。</div></li>
-    <li><span class="n tap">4</span><div><b>下のタブ</b>「レジ」「売上履歴」「グラフ」「書き出し」「設定」の5つの画面を切り替えます。</div></li>
+    <li><span class="n tap">2</span><div><b>iCloud同期の状態</b>iCloud同期をオンにしているときだけ出ます。「同期済み」なら、売上はiCloudに送り終わっています。押すと「設定」の「iCloud同期」の欄が開きます（<a href="#sync">くわしくはこちら</a>）。</div></li>
+    <li><span class="n look">3</span><div><b>オンライン／オフライン</b>ネットにつながっているかどうかの表示です。「オフライン」でも会計はできます。</div></li>
+    <li><span class="n tap">4</span><div><b>使い方</b>この説明書を開きます。会計の途中で開いても、閉じればカートはそのまま残っています。</div></li>
+    <li><span class="n tap">5</span><div><b>下のタブ</b>「レジ」「売上履歴」「グラフ」「書き出し」「設定」の5つの画面を切り替えます。</div></li>
   </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
@@ -287,10 +296,10 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/history.jpg" width="1770" height="1230" alt="売上履歴の画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:14.66%;width:45.59%;height:10.37%"><b>1</b></span>
-      <span class="mark look" style="left:34.62%;top:19.41%;width:13.01%;height:22.32%"><b>2</b></span>
-      <span class="mark look" style="left:51.69%;top:14.66%;width:45.59%;height:4.27%"><b>3</b></span>
-      <span class="mark tap" style="left:90.54%;top:20.51%;width:5.64%;height:5.61%"><b>4</b></span>
+      <span class="mark tap" style="left:2.71%;top:18.06%;width:45.59%;height:10.37%"><b>1</b></span>
+      <span class="mark look" style="left:34.62%;top:22.81%;width:13.01%;height:22.32%"><b>2</b></span>
+      <span class="mark look" style="left:51.69%;top:18.06%;width:45.59%;height:4.27%"><b>3</b></span>
+      <span class="mark tap" style="left:90.54%;top:23.91%;width:5.64%;height:5.61%"><b>4</b></span>
     </div>
     <figcaption>売上履歴の画面</figcaption>
   </figure>
@@ -314,13 +323,13 @@
   <p>下のタブの「グラフ」を押すと、期間を指定して、カテゴリーごとの売上の比率と金額を円グラフで見られます。最初は「今月1日〜今日」が表示されます。金額はすべて税込です。</p>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/graph.jpg" width="1770" height="1605" alt="グラフ画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:6.01%;top:7.94%;width:34.49%;height:5.42%"><b>1</b></span>
-      <span class="mark look" style="left:2.71%;top:13.36%;width:94.58%;height:3.36%"><b>2</b></span>
-      <span class="mark tap" style="left:10.68%;top:24.13%;width:29.66%;height:30.01%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:61.57%;width:45.59%;height:5.7%"><b>4</b></span>
-      <span class="mark look" style="left:51.69%;top:24.13%;width:45.59%;height:46.92%"><b>5</b></span>
-      <span class="mark look" style="left:51.69%;top:74.98%;width:45.59%;height:21.68%"><b>6</b></span>
+      <img src="manual/img/graph.jpg" width="1770" height="1647" alt="グラフ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:6.01%;top:10.28%;width:34.49%;height:5.28%"><b>1</b></span>
+      <span class="mark look" style="left:2.71%;top:15.56%;width:94.58%;height:3.28%"><b>2</b></span>
+      <span class="mark tap" style="left:10.68%;top:26.05%;width:29.66%;height:29.24%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:62.54%;width:45.59%;height:5.56%"><b>4</b></span>
+      <span class="mark look" style="left:51.69%;top:26.05%;width:45.59%;height:45.73%"><b>5</b></span>
+      <span class="mark look" style="left:51.69%;top:75.6%;width:45.59%;height:21.13%"><b>6</b></span>
     </div>
     <figcaption>グラフ画面</figcaption>
   </figure>
@@ -341,10 +350,10 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/export_csv.jpg" width="1770" height="1230" alt="書き出し画面（CSVを作成したところ）" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:26.71%;width:50.7%;height:7.32%"><b>1</b></span>
-      <span class="mark tap" style="left:2.71%;top:34.39%;width:11.1%;height:6.59%"><b>2</b></span>
-      <span class="mark look" style="left:2.71%;top:45.71%;width:50.7%;height:18.05%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:64.0%;width:50.7%;height:8.54%"><b>4</b></span>
+      <span class="mark tap" style="left:2.71%;top:30.11%;width:45.59%;height:7.32%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:37.79%;width:11.1%;height:6.59%"><b>2</b></span>
+      <span class="mark look" style="left:2.71%;top:49.11%;width:45.59%;height:18.05%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:67.4%;width:45.59%;height:8.54%"><b>4</b></span>
     </div>
     <figcaption>書き出し画面（CSVを作成したところ）</figcaption>
   </figure>
@@ -383,15 +392,15 @@
   <h2>書き出し済みの日・明細・バックアップ</h2>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/export_more.jpg" width="1770" height="958" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
-      <span class="mark look" style="left:2.88%;top:67.17%;width:33.12%;height:8.92%"><b>1</b></span>
-      <span class="mark tap" style="left:36.0%;top:68.03%;width:12.14%;height:7.2%"><b>2</b></span>
-      <span class="mark tap" style="left:2.88%;top:76.09%;width:6.94%;height:7.2%"><b>3</b></span>
-      <span class="mark tap" style="left:9.82%;top:76.09%;width:13.42%;height:7.2%"><b>4</b></span>
-      <span class="mark tap" style="left:51.69%;top:30.99%;width:45.59%;height:9.08%"><b>5</b></span>
-      <span class="mark tap" style="left:51.69%;top:64.01%;width:16.69%;height:8.45%"><b>6</b></span>
-      <span class="mark tap" style="left:68.39%;top:64.01%;width:18.14%;height:8.45%"><b>7</b></span>
-      <span class="mark look" style="left:51.69%;top:73.15%;width:45.59%;height:8.14%"><b>8</b></span>
+      <img src="manual/img/export_more.jpg" width="1770" height="998" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
+      <span class="mark look" style="left:2.88%;top:68.73%;width:33.12%;height:8.42%"><b>1</b></span>
+      <span class="mark tap" style="left:36.0%;top:69.49%;width:12.14%;height:6.92%"><b>2</b></span>
+      <span class="mark tap" style="left:2.88%;top:77.15%;width:6.94%;height:6.92%"><b>3</b></span>
+      <span class="mark tap" style="left:9.82%;top:77.15%;width:13.42%;height:6.92%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:33.97%;width:45.59%;height:8.72%"><b>5</b></span>
+      <span class="mark tap" style="left:51.69%;top:65.7%;width:16.69%;height:8.12%"><b>6</b></span>
+      <span class="mark tap" style="left:68.39%;top:65.7%;width:18.14%;height:8.12%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:74.49%;width:45.59%;height:7.82%"><b>8</b></span>
     </div>
     <figcaption>書き出し画面の下側と右側</figcaption>
   </figure>
@@ -411,20 +420,20 @@
     <li>freee会計の取引の金額を、レジに表示されている「現在」の金額に手で直し、レジ側で <span class="n tap" style="width:22px;height:22px;font-size:12px">2</span> 「修正済みにする」を押す。</li>
     <li>または、freee会計の取り込み履歴からその日の取り込みを削除し、レジ側で <span class="n tap" style="width:22px;height:22px;font-size:12px">3</span> 「再出力」したCSVを取り込み直す。</li>
   </ol>
-  <div class="warn"><b>売上データはこのiPadの中にだけあります</b>iPadの故障や紛失に備えて、週に1回くらいは「バックアップを保存」で「ファイル」アプリ（iCloud Driveなど）に保存してください。</div>
+  <div class="warn"><b>バックアップもときどき保存してください</b>iCloud同期をオフにしているときは、売上データはこの端末の中にだけあります。同期をオンにしていても、まちがえて取り消した会計などに備えて、週に1回くらいは「バックアップを保存」で「ファイル」アプリ（iCloud Driveなど）に保存してください。</div>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
 <section id="settings">
   <h2>freee取り込みの設定</h2>
-  <p>下のタブの「設定」の左側です。最初に1回確認すれば、あとは触る必要はありません。カテゴリーを付けても、freee用CSVの中身（1日・税率ごとの売上）は変わりません。</p>
+  <p>下のタブの「設定」の左側、「iCloud同期」の下です。最初に1回確認すれば、あとは触る必要はありません。iCloud同期をオンにしていれば、ここで変えた内容はもう一方の端末にも届きます。カテゴリーを付けても、freee用CSVの中身（1日・税率ごとの売上）は変わりません。</p>
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/settings.jpg" width="879" height="1148" alt="設定画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:4.1%;top:21.18%;width:91.81%;height:40.92%"><b>1</b></span>
-      <span class="mark tap" style="left:4.1%;top:65.62%;width:91.81%;height:18.69%"><b>2</b></span>
-      <span class="mark tap" style="left:4.1%;top:84.58%;width:91.81%;height:4.97%"><b>3</b></span>
-      <span class="mark tap" style="left:4.1%;top:89.8%;width:13.31%;height:7.06%"><b>4</b></span>
+      <span class="mark tap" style="left:4.1%;top:21.16%;width:91.81%;height:40.92%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:65.6%;width:91.81%;height:18.69%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:84.56%;width:91.81%;height:4.97%"><b>3</b></span>
+      <span class="mark tap" style="left:4.1%;top:89.79%;width:13.31%;height:7.06%"><b>4</b></span>
     </div>
     <figcaption>設定画面</figcaption>
   </figure>
@@ -442,6 +451,53 @@
     <tr><td>決済口座</td><td>現金</td></tr>
   </table>
   <p class="muted small">消費税の扱い（課税事業者か免税事業者か）は、freeeの事業所の設定や税理士の指示にしたがってください。</p>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="sync">
+  <h2>iPhoneとiPadで売上をそろえる（iCloud同期）</h2>
+  <p>iPhoneとiPadの両方で会計するときは、iCloud同期をオンにすると、売上が自動で両方にそろいます。<b>2台とも、同じApple ID</b>でサインインしてください（アプリの中のサインインなので、端末本体のApple IDとは別でかまいません）。</p>
+  <h3>はじめ方（端末ごとに1回）</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/sync_off.jpg" width="879" height="744" alt="設定画面の「iCloud同期」（オフのとき）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:57.66%;width:24.91%;height:10.89%"><b>1</b></span>
+    </div>
+    <figcaption>設定画面の「iCloud同期」（オフのとき）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>同期を始める</b>押すと確認が出て、Apple IDのサインイン画面に移ります。サインインするときは<b>「サインインしたままにする」にチェック</b>を入れてください（入れないと30分でサインインが切れます。入れると2週間続きます）。サインインが終わるとアプリに戻り、自動で同期が始まります。</div></li>
+  </ol>
+  <p>もう1台の端末でも、同じApple IDで同じようにします。あとから同期した端末の売上も、先に同期した端末に届きます。カテゴリーとよく使う商品は、両方の端末の分を合わせます（同じ名前のものは1つにまとめます）。</p>
+  <h3>同期しているとき</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/sync_on.jpg" width="879" height="744" alt="設定画面の「iCloud同期」（オンのとき）" loading="lazy" decoding="async">
+      <span class="mark look" style="left:18.43%;top:37.7%;width:77.47%;height:7.06%"><b>1</b></span>
+      <span class="mark look" style="left:18.43%;top:43.95%;width:77.47%;height:13.31%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:57.66%;width:22.01%;height:10.89%"><b>3</b></span>
+      <span class="mark tap" style="left:26.11%;top:57.66%;width:24.91%;height:10.89%"><b>4</b></span>
+    </div>
+    <figcaption>設定画面の「iCloud同期」（オンのとき）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n look">1</span><div><b>状態とID</b>「オン」と、サインインしているApple IDの見分け用の番号（ID）が出ます。<b>iPhoneとiPadでIDが同じ</b>なら、同じApple IDです。</div></li>
+    <li><span class="n look">2</span><div><b>最終同期・未送信</b>最後に同期した時刻と、まだiCloudに送れていない変更の数です。オフラインで会計すると未送信が増え、ネットにつながると自動で送ります。</div></li>
+    <li><span class="n tap">3</span><div><b>今すぐ同期</b>すぐに同期します。ふだんは押さなくても、アプリを開いたとき・会計の後・電波が戻ったとき・「売上履歴」「グラフ」「書き出し」を開いたとき・開いている間は5分ごとに、自動で同期します。</div></li>
+    <li><span class="n tap">4</span><div><b>同期をやめる</b>この端末の同期をやめて、サインアウトします。この端末の売上も、iCloudにある売上も消えません。</div></li>
+  </ol>
+  <h3>そろうもの</h3>
+  <p>売上（会計・取消）、書き出し済みの印、カテゴリー、よく使う商品、freee取り込みの設定がそろいます。片方の端末で会計を取り消すと、もう片方でも取り消されます。同じ設定を両方の端末で変えたときは、あとから変えたほうになります。</p>
+  <h3>上の表示の意味</h3>
+  <table>
+    <tr><th>iPadの表示</th><th>iPhoneの表示</th><th>意味</th></tr>
+    <tr><td>同期済み</td><td>同期済</td><td>すべてiCloudに送り終わっています。</td></tr>
+    <tr><td>同期中…</td><td>同期中</td><td>iCloudとやり取りしています。そのまま会計を続けてかまいません。</td></tr>
+    <tr><td>未送信 ○件</td><td>未送信○</td><td>まだ送れていない変更があります。オフラインのときに出ます。ネットにつながると自動で送ります。</td></tr>
+    <tr><td>iCloud 要サインイン</td><td>要サインイン</td><td>サインインが切れています。押して「Apple ID でサインイン」を押してください。切れている間も会計はでき、売上は端末に保存されています。</td></tr>
+    <tr><td>同期エラー</td><td>同期エラー</td><td>送れなかった変更があります。押すと理由が出ます。しばらくしてから「今すぐ同期」を押してください。</td></tr>
+  </table>
+  <div class="warn"><b>freee用CSVは、両方の端末で同期してから書き出してください</b>同期する前に書き出すと、もう一方の端末の売上が入りません。片方の端末で書き出した日は、もう一方の端末でも「書き出し済み」になるので、2回取り込んでしまうことを防げます。</div>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
@@ -467,7 +523,7 @@
   <h2>困ったとき</h2>
   <dl class="faq">
     <dt>電波のない場所でも使えますか？</dt>
-    <dd>使えます。一度ホーム画面のアイコンから起動していれば、会計・履歴・CSVの書き出しまでネットなしでできます。freee会計への取り込みだけはネットが必要です。</dd>
+    <dd>使えます。一度ホーム画面のアイコンから起動していれば、会計・履歴・CSVの書き出しまでネットなしでできます。freee会計への取り込みと、iCloud同期だけはネットが必要です（オフラインの間の会計は、つながったときに自動で送ります）。</dd>
     <dt>説明書を開いたら、入れていたカートは消えますか？</dt>
     <dd>消えません。「✕ 閉じてレジに戻る」で元の画面に戻ります。</dd>
     <dt>会計したあとで、商品のカテゴリーを直せますか？</dt>
@@ -475,11 +531,15 @@
     <dt>カテゴリーを付けずに会計した商品はどうなりますか？</dt>
     <dd>グラフでは「未分類」として集計されます。売上やfreee用CSVには影響ありません。</dd>
     <dt>iPhoneでも使えますか？</dt>
-    <dd>使えます。iPhoneのSafariで同じアドレスを開き、iPadと同じように「ホーム画面に追加」してください。iPhoneでは、合計と「会計へ進む」が画面の下（タブの上）に固定して表示されます。ただし、<b>売上データはiPhoneとiPadで別々に保存され、自動ではつながりません</b>。ふだん会計する端末は1台に決めておくのがおすすめです。端末を移るときは、「バックアップを保存」したファイルを、もう一方の端末で「バックアップから復元」してください。</dd>
+    <dd>使えます。iPhoneのSafariで同じアドレスを開き、iPadと同じように「ホーム画面に追加」してください。iPhoneでは、合計と「会計へ進む」が画面の下（タブの上）に固定して表示されます。両方で会計するときは、<a href="#sync">iCloud同期</a>をオンにすると売上がそろいます。</dd>
+    <dt>iPhoneとiPadで売上が合いません</dt>
+    <dd>次の順に確認してください。①両方の端末の「設定」→「iCloud同期」で、状態が「オン」で、<b>IDが同じ</b>か。違うときは、片方で「同期をやめる」を押して、同じApple IDで「同期を始める」からやり直します。②「未送信」が0件か。0件でなければ、ネットにつながる場所で「今すぐ同期」を押します。③両方の端末で「今すぐ同期」を押します。</dd>
+    <dt>「iCloud 要サインイン」と出ました</dt>
+    <dd>サインインが切れています（「サインインしたままにする」を選んでいても、2週間で切れます）。表示を押して「Apple ID でサインイン」からサインインし直してください。切れている間の会計も端末に保存されていて、サインインすると送られます。</dd>
     <dt>日付が変わったらどうなりますか？</dt>
     <dd>会計を確定した時刻の日付（日本時間）で記録されます。0時を過ぎた会計は次の日の売上になります。</dd>
     <dt>売上が消えてしまいました／iPadを替えたい</dt>
-    <dd>「書き出し」画面の「バックアップから復元」で、保存しておいたバックアップを読み込みます。新しいiPadでも、ホーム画面に追加してから同じように復元できます。</dd>
+    <dd>iCloud同期をオンにしていた場合は、新しいiPadでホーム画面に追加し、同じApple IDで「同期を始める」を押すと、iCloudにある売上が届きます。同期していなかった場合は、「書き出し」画面の「バックアップから復元」で、保存しておいたバックアップを読み込みます。</dd>
     <dt>freeeへの取り込みでエラーが出ます</dt>
     <dd>まず「設定」の勘定科目・税区分・決済口座がfreeeの名前と同じか確認します。列の名前のエラーなら「セグメント列を出力する」を外して、「書き出し済みの日」から「再出力」してください。失敗した日は「未書き出しに戻す」で戻せます。</dd>
     <dt>同じ日を2回取り込んでしまいました</dt>
@@ -491,7 +551,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.3.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.4.0）</p>
 
 </div>
 <script>

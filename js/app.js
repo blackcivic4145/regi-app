@@ -9,8 +9,10 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets 
 import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
 import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
 import { donutSvg, shareTable } from './chart.js';
+// iCloud 自動同期（2026-12-13 v1.4.0 追加）
+import * as sync from './sync.js';
 
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.4.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -349,6 +351,8 @@ async function confirmSale() {
     await db.addSale(sale);
     state.sales.push(sale);
     log(`会計確定 day=${sale.dayKey} total=${total} received=${received} change=${change} lines=${sale.lines.length}`);
+    // iCloud へ送る（2026-12-13 v1.4.0）。会計の保存は済んでいるので、ここで失敗しても会計は止めない
+    sync.enqueueSale(sale).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
     state.cart = [];
     renderCart();
     updateTodaySummary();
@@ -469,6 +473,8 @@ async function cancelSale(id) {
     await db.deleteSale(id);
     state.sales = state.sales.filter((s) => s.id !== id);
     log(`会計取消 day=${sale.dayKey} total=${sale.total}`);
+    // ほかの端末でも取り消されるように記録する（2026-12-13 v1.4.0）
+    sync.recordSaleDeletion(sale).catch((e) => logError('取消の同期記録に失敗', e));
     renderHistory();
     updateTodaySummary();
     toast('会計を取り消しました');
@@ -575,6 +581,8 @@ async function shareCsv() {
     await db.putExports(records);
     for (const r of records) state.exports.set(r.dayKey, r);
     log(`freee用CSV書き出し ${p.filename} days=${records.length}`);
+    // ほかの端末でも「書き出し済み」になるようにする（二重取り込み防止。2026-12-13 v1.4.0）
+    sync.enqueueMarks(records).catch((e) => logError('書き出しの印の同期に失敗', e));
   } catch (e) {
     logError('書き出し記録の保存に失敗', e);
   }
@@ -627,6 +635,7 @@ async function onRestore(e) {
     }
     await loadData();
     log(`バックアップから復元 sales=${data.sales.length}`);
+    sync.enqueueRestored(data.sales, data.exports || []).catch((e) => logError('復元データの同期に失敗', e));
     renderAll();
     toast('復元しました');
   } catch (err) {
@@ -674,6 +683,7 @@ function onSaveSettings() {
   next.includeSegments = $('#set-segments').checked;
   state.settings = next;
   saveSettings(next);
+  sync.enqueueConfig('settings').catch((e) => logError('設定の同期に失敗', e));
   log('設定を保存');
   toast('設定を保存しました');
 }
@@ -689,6 +699,7 @@ function onAddPreset() {
   const cat = resolveCategory(state.categories, $('#preset-major').value, $('#preset-minor').value);
   state.presets.push({ id: newId(), name, price, taxRate: Number($('#preset-tax').value), majorId: cat.majorId, minorId: cat.minorId });
   savePresets(state.presets);
+  sync.enqueueConfig('presets').catch((e) => logError('よく使う商品の同期に失敗', e));
   $('#preset-name').value = '';
   $('#preset-price').value = '';
   renderSettings();
@@ -753,6 +764,8 @@ function cleanCategoryName(raw, siblings, current = null) {
 function commitCategories(message) {
   saveCategories(state.categories);
   savePresets(state.presets);
+  // カテゴリーを消すと、よく使う商品のカテゴリーも外れるので、両方送る（2026-12-13 v1.4.0）
+  sync.enqueueConfig('categories', 'presets').catch((e) => logError('カテゴリーの同期に失敗', e));
   renderSettings();
   renderPresets();
   renderRegisterCategories();
@@ -950,6 +963,134 @@ function openManual(section = 'top') {
   log(`取扱説明書を表示 section=${section}`);
 }
 
+// ───────────────────────── iCloud 同期（2026-12-13 v1.4.0 追加） ─────────────────────────
+// 理由: 同じ Apple ID でサインインした iPhone と iPad の売上・設定を自動でそろえるため。
+//       同期の中身は sync.js。ここでは状態の表示と、ほかの端末のデータが届いたときの画面の描き直しを行う
+
+/** 上部の「同期済み」などの表示と、設定画面の「iCloud同期」欄を描く */
+function renderSync(s = sync.getStatus()) {
+  const pill = $('#sync-status');
+  pill.hidden = !s.enabled;
+  if (s.enabled) {
+    let long = '同期済み';
+    let short = '同期済';
+    let cls = 'ok';
+    if (s.phase === 'auth') [long, short, cls] = ['iCloud 要サインイン', '要サインイン', 'warn'];
+    else if (s.phase === 'error') [long, short, cls] = ['同期エラー', '同期エラー', 'error'];
+    else if (s.phase === 'syncing') [long, short, cls] = ['同期中…', '同期中', ''];
+    else if (s.pending > 0) [long, short, cls] = [`未送信 ${s.pending}件`, `未送信${s.pending}`, 'warn'];
+    else if (!s.online || s.phase === 'offline') cls = '';
+    pill.querySelector('.sync-long').textContent = long;
+    pill.querySelector('.sync-short').textContent = short;
+    pill.className = `pill sync-pill ${cls}`;
+    pill.title = s.lastSyncAt ? `最終同期 ${s.lastSyncAt}` : 'まだ同期していません';
+  }
+
+  const id = s.user ? `ID ${s.user.slice(0, 8)}…` : 'ID 確認中';
+  const where = s.environment === 'production' ? '' : '（開発用の保存先）';
+  let stateText = 'オフ（この端末の中だけに保存しています）';
+  if (s.enabled && (s.phase === 'auth' || !s.signedIn)) stateText = 'サインインが切れています（売上はこの端末に保存されています）';
+  else if (s.enabled) stateText = `オン　${id}${where}${s.phase === 'syncing' ? '　同期中…' : ''}`;
+  $('#sync-state').textContent = stateText;
+  $('#sync-last').textContent = s.enabled ? s.lastSyncAt || 'まだありません' : '―';
+  $('#sync-pending').textContent = s.enabled ? `${s.pending}件${s.pending && !s.online ? '（ネットにつながったら送ります）' : ''}` : '―';
+  const err = $('#sync-error');
+  err.hidden = !(s.enabled && s.phase === 'error' && s.error);
+  err.textContent = s.error ? `同期できませんでした：${s.error}` : '';
+  $('#btn-sync-start').hidden = s.enabled;
+  $('#btn-sync-signin').hidden = !(s.enabled && (s.phase === 'auth' || !s.signedIn));
+  $('#btn-sync-now').hidden = !s.enabled || s.phase === 'auth' || !s.signedIn;
+  $('#btn-sync-now').disabled = s.phase === 'syncing';
+  $('#btn-sync-stop').hidden = !s.enabled;
+}
+
+/** ほかの端末の売上・設定が届いたら、今の画面を描き直す（入力中の欄は消さない） */
+async function onSyncData(changes) {
+  if (changes.sales || changes.exports) await loadData();
+  if (changes.config.has('settings')) state.settings = loadSettings();
+  if (changes.config.has('presets')) state.presets = loadPresets();
+  if (changes.config.has('categories')) state.categories = loadCategories();
+  if (changes.config.size) {
+    renderRegisterCategories();
+    renderPresets();
+  }
+  updateTodaySummary();
+  const tab = state.tab;
+  if (tab === 'history' && (changes.sales || changes.exports)) renderHistory();
+  if (tab === 'graph' && (changes.sales || changes.config.has('categories'))) renderGraph();
+  if (tab === 'export' && (changes.sales || changes.exports)) {
+    if (state.pendingCsv && changes.sales) {
+      // 作成済みの CSV にはほかの端末の売上が入っていないので、作り直してもらう
+      state.pendingCsv = null;
+      $('#csv-result').hidden = true;
+      toast('ほかの端末の売上が届きました。もう一度「CSVを作成」を押してください');
+    }
+    renderExport();
+  }
+  if (tab === 'settings' && changes.config.size) {
+    const active = document.activeElement;
+    const typing = active && $('#screen-settings').contains(active) && active.matches('input, select, textarea');
+    if (!typing) renderSettings();
+  }
+  log(`同期データを画面に反映 sales=${changes.sales} exports=${changes.exports} config=${[...changes.config].join('/')}`);
+}
+
+function showSyncPanel() {
+  switchTab('settings');
+  requestAnimationFrame(() => $('#sync-panel').scrollIntoView({ behavior: 'instant', block: 'start' }));
+}
+
+/** サインイン画面に移るとカートが消えるので、商品が入っていたら確認する */
+function okToLeaveForSignIn() {
+  if (sync.getStatus().signedIn || !state.cart.length) return true;
+  return confirm('カートに商品があります。サインイン画面に移るとカートは空になります。よろしいですか？');
+}
+
+function bindSyncEvents() {
+  $('#sync-status').addEventListener('click', showSyncPanel);
+  $('#btn-sync-start').addEventListener('click', async (e) => {
+    if (!okToLeaveForSignIn()) return;
+    const ok = confirm(
+      'iCloud同期を始めます。\n\nこの端末の売上・書き出し済みの印・カテゴリー・よく使う商品・freee取り込みの設定を、Apple ID の iCloud に送り、ほかの端末の分と合わせます。\n\nサインインしていない場合は、Apple ID のサインイン画面に移ります。iPhone と iPad で同じ Apple ID を使ってください。',
+    );
+    if (!ok) return;
+    e.currentTarget.disabled = true;
+    try {
+      const r = await sync.enable();
+      if (r === 'started') toast('iCloud同期を始めました');
+    } catch (err) {
+      logError('同期の開始に失敗', err);
+      alert(`同期を始められませんでした。\n${err?.message || err}`);
+    } finally {
+      $('#btn-sync-start').disabled = false;
+      renderSync();
+    }
+  });
+  $('#btn-sync-signin').addEventListener('click', async () => {
+    if (!okToLeaveForSignIn()) return;
+    try {
+      await sync.signIn();
+    } catch (err) {
+      logError('サインインの開始に失敗', err);
+      alert(`サインイン画面を開けませんでした。ネットにつながっているか確認してください。\n${err?.message || err}`);
+    }
+  });
+  $('#btn-sync-now').addEventListener('click', async () => {
+    await sync.syncNow('手動');
+    const s = sync.getStatus();
+    if (s.phase === 'ok') toast('同期しました');
+    else if (s.phase === 'offline') toast('オフラインです。ネットにつながったら自動で同期します');
+  });
+  $('#btn-sync-stop').addEventListener('click', async () => {
+    const ok = confirm(
+      'この端末の iCloud 同期をやめますか？\n\nこの端末の売上も、iCloud にある売上も消えません。まだ送っていない変更は送られなくなります。\nもう一度「同期を始める」を押すと再開できます。',
+    );
+    if (!ok) return;
+    await sync.disable();
+    toast('iCloud同期をやめました');
+  });
+}
+
 // ───────────────────────── 画面切り替え ─────────────────────────
 
 function switchTab(tab) {
@@ -962,6 +1103,8 @@ function switchTab(tab) {
   if (tab === 'graph') renderGraph();
   if (tab === 'export') renderExport();
   if (tab === 'settings') renderSettings();
+  // 売上を見る画面を開いたときは、ほかの端末の売上を取り込む（30秒以内に同期していれば省略。2026-12-13 v1.4.0）
+  if (tab === 'history' || tab === 'graph' || tab === 'export') sync.requestSync('画面切替', { minIntervalMs: 30 * 1000 });
   $('main').scrollTop = 0;
 }
 
@@ -1112,6 +1255,7 @@ function bindEvents() {
         const rec = { ...state.exports.get(key), total, byRate: day ? { ...day.byRate } : {}, resolvedAt: `${jstTimestamp()} JST` };
         await db.putExports([rec]);
         state.exports.set(key, rec);
+        sync.enqueueMarks([rec]).catch((err) => logError('書き出しの印の同期に失敗', err));
         log(`変更ありを修正済みに day=${key} total=${total}`);
         renderExport();
       }
@@ -1123,6 +1267,7 @@ function bindEvents() {
     if (un && confirm('この日を「未書き出し」に戻しますか？\n（freeeへの取り込みに失敗した場合などに使います）')) {
       await db.deleteExport(un.dataset.unexport);
       state.exports.delete(un.dataset.unexport);
+      sync.enqueueMarkDeletion(un.dataset.unexport).catch((err) => logError('書き出しの印の同期に失敗', err));
       renderExport();
     }
   });
@@ -1153,6 +1298,7 @@ function bindEvents() {
     if (!confirm('freee取り込みの設定を初期値に戻しますか？')) return;
     state.settings = { ...DEFAULT_SETTINGS };
     saveSettings(state.settings);
+    sync.enqueueConfig('settings').catch((e) => logError('設定の同期に失敗', e));
     renderSettings();
   });
   $('#btn-add-preset').addEventListener('click', onAddPreset);
@@ -1169,6 +1315,7 @@ function bindEvents() {
     }
     if (del || up) {
       savePresets(state.presets);
+      sync.enqueueConfig('presets').catch((err) => logError('よく使う商品の同期に失敗', err));
       renderSettings();
       renderPresets();
     }
@@ -1194,6 +1341,7 @@ function bindEvents() {
     if (state.cart.length && !confirm('カートに商品があります。再読み込みするとカートは空になります。よろしいですか？')) return;
     location.reload();
   });
+  bindSyncEvents();
 }
 
 // ───────────────────────── オフライン対応 ─────────────────────────
@@ -1236,6 +1384,18 @@ async function init() {
   setupServiceWorker();
   requestPersistentStorage();
   log(`起動 version=${APP_VERSION} sales=${state.sales.length}`);
+
+  // iCloud 同期（2026-12-13 v1.4.0）。サインイン画面から戻ってきたとき（#sync）は、設定画面の同期欄を開く
+  const returned = location.hash === '#sync';
+  if (returned) {
+    history.replaceState(null, '', location.pathname + location.search);
+    showSyncPanel();
+  }
+  sync.onStatus(renderSync);
+  sync.onData((changes) => onSyncData(changes).catch((e) => logError('同期データの反映に失敗', e)));
+  sync.startAutoSync();
+  renderSync();
+  sync.start({ returned }).catch((e) => logError('同期の開始に失敗', e));
 }
 
 init();

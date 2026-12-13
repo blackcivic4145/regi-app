@@ -2,9 +2,10 @@
 // 理由: 会計中はオフラインのため、売上データはすべて端末内に保存する。
 //       localStorage より大きなデータを安全に扱え、トランザクションで書き込みの途中失敗も防げる IndexedDB を使う
 // 変更日: 2026-12-13
+//   2026-12-13 v1.4.0: iCloud 同期のため、送信待ち（outbox）と取り消した会計の記録（tombstones）を追加（DB_VERSION 2）
 
 const DB_NAME = 'regi-app';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -23,8 +24,23 @@ function openDB() {
       if (!db.objectStoreNames.contains('exports')) {
         db.createObjectStore('exports', { keyPath: 'dayKey' });
       }
+      // outbox: iCloud へまだ送っていない変更（2026-12-13 v1.4.0 追加）
+      //   理由: 会計中はオフラインなので、変更をいったんここに貯め、つながったときにまとめて送る
+      if (!db.objectStoreNames.contains('outbox')) {
+        db.createObjectStore('outbox', { keyPath: 'recordName' });
+      }
+      // tombstones: 取り消した会計のID（2026-12-13 v1.4.0 追加）
+      //   理由: ほかの端末から同じ会計が届いても、取り消した会計を生き返らせないため
+      if (!db.objectStoreNames.contains('tombstones')) {
+        db.createObjectStore('tombstones', { keyPath: 'id' });
+      }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // 新しい版のアプリが同じデータベースを開こうとしたら、こちらを閉じて邪魔をしない
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;
@@ -53,10 +69,28 @@ async function run(storeName, mode, fn) {
   });
 }
 
+/**
+ * 複数の保存先にまたがる書き込みを1つのトランザクションで行う（2026-12-13 v1.4.0 追加）
+ * 理由: 同期で届いたデータの反映（売上の追加・削除と送信待ちの整理など）を、途中で止まっても半端にならないようにするため
+ * @param fn (stores) => void  stores は { sales, exports, outbox, tombstones } のうち指定したもの
+ */
+async function runMany(storeNames, fn) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeNames, 'readwrite');
+    const stores = Object.fromEntries(storeNames.map((n) => [n, tx.objectStore(n)]));
+    fn(stores);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
 export const db = {
   addSale: (sale) => run('sales', 'readwrite', (s) => s.add(sale)),
   deleteSale: (id) => run('sales', 'readwrite', (s) => s.delete(id)),
   getAllSales: () => run('sales', 'readonly', (s) => s.getAll()),
+  getAllSaleIds: () => run('sales', 'readonly', (s) => s.getAllKeys()),
 
   getAllExports: () => run('exports', 'readonly', (s) => s.getAll()),
   putExports: (records) =>
@@ -74,4 +108,58 @@ export const db = {
       for (const r of exports) s.put(r);
     });
   },
+
+  // ───────── iCloud 同期用（2026-12-13 v1.4.0 追加） ─────────
+
+  /** 送信待ちを追加・上書きする（同じレコードへの変更は最新の1件だけ残る） */
+  putOutbox: (items) =>
+    run('outbox', 'readwrite', (s) => {
+      for (const it of items) s.put(it);
+    }),
+  getOutbox: () => run('outbox', 'readonly', (s) => s.getAll()),
+  countOutbox: () => run('outbox', 'readonly', (s) => s.count()),
+  clearOutbox: () => run('outbox', 'readwrite', (s) => s.clear()),
+  deleteOutbox: (names) =>
+    run('outbox', 'readwrite', (s) => {
+      for (const n of names) s.delete(n);
+    }),
+  /**
+   * 送り終えた送信待ちを消す。ただし送信中に同じレコードがまた変更されていたら（中身が違えば）残す
+   * 理由: 送信中に設定を変えた場合などに、新しい変更を送り忘れないため
+   */
+  deleteOutboxIfSame: (items) =>
+    runMany(['outbox'], ({ outbox }) => {
+      for (const it of items) {
+        const req = outbox.get(it.recordName);
+        req.onsuccess = () => {
+          const cur = req.result;
+          if (cur && cur.updatedAt === it.updatedAt && cur.payload === it.payload && cur.deleted === it.deleted) outbox.delete(it.recordName);
+        };
+      }
+    }),
+
+  putTombstones: (list) =>
+    run('tombstones', 'readwrite', (s) => {
+      for (const t of list) s.put(t);
+    }),
+  getAllTombstones: () => run('tombstones', 'readonly', (s) => s.getAll()),
+  deleteTombstones: (ids) =>
+    run('tombstones', 'readwrite', (s) => {
+      for (const id of ids) s.delete(id);
+    }),
+
+  /**
+   * 同期で届いた変更をまとめて反映する
+   * @param {{ salesPut?, salesDelete?, exportsPut?, exportsDelete?, tombstonesPut?, outboxPut?, outboxDelete? }} w
+   */
+  applyBatch: (w) =>
+    runMany(['sales', 'exports', 'outbox', 'tombstones'], ({ sales, exports, outbox, tombstones }) => {
+      for (const x of w.salesPut || []) sales.put(x);
+      for (const id of w.salesDelete || []) sales.delete(id);
+      for (const x of w.exportsPut || []) exports.put(x);
+      for (const k of w.exportsDelete || []) exports.delete(k);
+      for (const x of w.tombstonesPut || []) tombstones.put(x);
+      for (const n of w.outboxDelete || []) outbox.delete(n);
+      for (const x of w.outboxPut || []) outbox.put(x);
+    }),
 };

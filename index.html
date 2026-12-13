@@ -33,6 +33,8 @@
     <h1 class="brand">かんたんレジ</h1>
     <div class="topbar-right">
       <span id="today-summary" class="today"></span>
+      <!-- iCloud 同期の状態。押すと設定画面の「iCloud同期」欄を開く（2026-12-13 v1.4.0 追加） -->
+      <button id="sync-status" class="pill sync-pill" type="button" hidden><span class="sync-long"></span><span class="sync-short"></span></button>
       <span id="net-status" class="pill"></span>
       <!-- 使い方（取扱説明書）を開く。会計中でもカートを消さずに見られるよう、画面の上に重ねて表示する（2026-12-13 追加） -->
       <button id="btn-manual" class="btn small help-btn" type="button" data-manual="top"><span class="help-icon" aria-hidden="true">?</span><span class="help-text">使い方</span></button>
@@ -206,19 +208,41 @@
     <!-- ───────── 設定 ───────── -->
     <section id="screen-settings" class="screen" hidden>
       <div class="two-col">
-        <div class="panel">
-          <h2>freee取り込みの設定</h2>
-          <p class="muted">freee会計に登録されている名前と、1文字も違わないように入力してください（全角・半角の違いにも注意）。</p>
-          <label class="field"><span class="field-label">勘定科目</span><input id="set-account" type="text"></label>
-          <label class="field"><span class="field-label">税区分（10%）</span><input id="set-tax10" type="text"></label>
-          <label class="field"><span class="field-label">税区分（8% 軽減）</span><input id="set-tax8" type="text"></label>
-          <label class="field"><span class="field-label">決済口座</span><input id="set-wallet" type="text"></label>
-          <label class="field"><span class="field-label">取引先（任意）</span><input id="set-partner" type="text" placeholder="空欄でOK"></label>
-          <label class="field"><span class="field-label">品目（任意）</span><input id="set-item" type="text" placeholder="空欄でOK"></label>
-          <label class="check"><input id="set-segments" type="checkbox"> セグメント列を出力する（取り込みでエラーになる場合はオフ）</label>
-          <div class="inline-form">
-            <button id="btn-save-settings" class="btn primary">保存</button>
-            <button id="btn-reset-settings" class="btn ghost">初期値に戻す</button>
+        <div class="col">
+          <!-- iCloud 同期（2026-12-13 v1.4.0 追加） -->
+          <div class="panel" id="sync-panel">
+            <h2>iCloud同期（iPhone・iPad）</h2>
+            <p class="muted">同じ Apple ID でサインインした iPhone と iPad の間で、売上・書き出し済みの印・カテゴリー・よく使う商品・freee取り込みの設定を自動でそろえます。会計はこれまでどおりこの端末に保存し、ネットにつながったときに送ります。</p>
+            <dl class="sync-info">
+              <dt>状態</dt><dd id="sync-state"></dd>
+              <dt>最終同期</dt><dd id="sync-last"></dd>
+              <dt>未送信</dt><dd id="sync-pending"></dd>
+            </dl>
+            <p id="sync-error" class="warn" hidden></p>
+            <div class="inline-form">
+              <button id="btn-sync-start" type="button" class="btn primary">同期を始める</button>
+              <button id="btn-sync-signin" type="button" class="btn primary" hidden>Apple ID でサインイン</button>
+              <button id="btn-sync-now" type="button" class="btn" hidden>今すぐ同期</button>
+              <button id="btn-sync-stop" type="button" class="btn ghost danger" hidden>同期をやめる</button>
+            </div>
+            <p class="muted small">サインイン画面で「サインインしたままにする」にチェックを入れると、2週間サインインが続きます。iPhone と iPad の「状態」に出る ID が同じなら、同じ Apple ID です。</p>
+            <a class="btn small ghost" href="./cloud-test.html">接続テスト（うまくいかないとき）</a>
+          </div>
+
+          <div class="panel" id="freee-panel">
+            <h2>freee取り込みの設定</h2>
+            <p class="muted">freee会計に登録されている名前と、1文字も違わないように入力してください（全角・半角の違いにも注意）。</p>
+            <label class="field"><span class="field-label">勘定科目</span><input id="set-account" type="text"></label>
+            <label class="field"><span class="field-label">税区分（10%）</span><input id="set-tax10" type="text"></label>
+            <label class="field"><span class="field-label">税区分（8% 軽減）</span><input id="set-tax8" type="text"></label>
+            <label class="field"><span class="field-label">決済口座</span><input id="set-wallet" type="text"></label>
+            <label class="field"><span class="field-label">取引先（任意）</span><input id="set-partner" type="text" placeholder="空欄でOK"></label>
+            <label class="field"><span class="field-label">品目（任意）</span><input id="set-item" type="text" placeholder="空欄でOK"></label>
+            <label class="check"><input id="set-segments" type="checkbox"> セグメント列を出力する（取り込みでエラーになる場合はオフ）</label>
+            <div class="inline-form">
+              <button id="btn-save-settings" class="btn primary">保存</button>
+              <button id="btn-reset-settings" class="btn ghost">初期値に戻す</button>
+            </div>
           </div>
         </div>
 
@@ -252,14 +276,11 @@
 
           <div class="panel">
             <h2>このアプリについて</h2>
-            <p class="muted">売上データはこのiPadの中（ブラウザのデータ領域）にだけ保存され、インターネットには送信されません。必ずホーム画面のアイコンから起動してください（Safariのタブで開くと、別の保存場所になります）。</p>
+            <p class="muted">売上データはこの端末の中（ブラウザのデータ領域）に保存されます。「iCloud同期」をオンにしたときだけ、サインインした Apple ID の iCloud にも保存されます。必ずホーム画面のアイコンから起動してください（Safariのタブで開くと、別の保存場所になります）。</p>
             <div class="inline-form">
               <button type="button" class="btn" data-manual="quick">かんたんレジ打ち説明</button>
               <button type="button" class="btn" data-manual="top">取扱説明書（くわしい説明）</button>
             </div>
-            <!-- iPhone と iPad の売上を iCloud で同期するための接続テスト（2026-12-13 追加・準備中） -->
-            <p class="muted small" style="margin-top:12px">iPhone と iPad の売上を iCloud で同期する機能を準備中です。</p>
-            <a class="btn" href="./cloud-test.html">iCloud同期のテスト（準備中）</a>
             <p class="muted small" id="app-version"></p>
           </div>
         </div>
