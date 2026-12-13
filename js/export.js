@@ -104,8 +104,10 @@ export function freeeFileName(dayKeys) {
 /** 会計の明細CSV（帳簿の控え・確認用） */
 export function buildDetailCsv(sales) {
   // 2026-12-13: 大カテゴリー・中カテゴリーの列を追加
-  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り']];
-  const sorted = [...sales].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  // 2026-12-13 v1.5.0: 売上入力モードの売上が分かるように「入力」の列を追加（お預かり・お釣りは空欄）。
+  //                    後から過去の日付で入力した売上もあるので、日付順→記録順に並べる
+  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り', '入力']];
+  const sorted = [...sales].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || a.createdAt.localeCompare(b.createdAt));
   for (const sale of sorted) {
     sale.lines.forEach((line, i) => {
       rows.push([
@@ -121,8 +123,9 @@ export function buildDetailCsv(sales) {
         `${line.taxRate}%`,
         // 会計単位の金額は1行目だけに入れ、合計を取ったときに二重計上されないようにする
         i === 0 ? sale.total : '',
-        i === 0 ? sale.received : '',
-        i === 0 ? sale.change : '',
+        i === 0 && sale.mode !== 'entry' ? sale.received : '',
+        i === 0 && sale.mode !== 'entry' ? sale.change : '',
+        sale.mode === 'entry' ? `売上入力${sale.enteredDay ? `（${slashDate(sale.enteredDay)}に入力）` : ''}` : 'レジ',
       ]);
     });
   }

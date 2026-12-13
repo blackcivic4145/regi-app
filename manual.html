@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -34,6 +34,7 @@
     <li><a href="#overview">画面の見方</a></li>
     <li><a href="#register">レジ画面のくわしい使い方</a></li>
     <li><a href="#checkout">お会計画面のくわしい使い方</a></li>
+    <li><a href="#entry">売上入力モード（お釣りを計算しない）</a></li>
     <li><a href="#categories">カテゴリーを作る</a></li>
     <li><a href="#presets">よく使う商品を登録する</a></li>
     <li><a href="#history">売上履歴と会計の取消</a></li>
@@ -51,7 +52,7 @@
 <!-- ════════════════ かんたんレジ打ち ════════════════ -->
 <section id="quick" class="quick">
   <h2>かんたんレジ打ち（まずはここだけ）</h2>
-  <p>お客様1人ぶんの会計は、この流れでできます。</p>
+  <p>お客様1人ぶんの会計は、この流れでできます。お釣りの計算をせずに売上だけを記録したいときは、<a href="#entry">売上入力モード</a>を使います。</p>
   <ol class="flow">
     <li>商品を入れる</li>
     <li>会計へ進む</li>
@@ -238,6 +239,40 @@
     <li><span class="n tap">7</span><div><b>← 戻る</b>レジ画面に戻ります。商品を追加・修正したいときに使います。カートは残っています。</div></li>
   </ol>
   <div class="note"><b>二重に保存されることはありません</b>「確定」を続けて2回押しても、会計は1回分しか保存されません。</div>
+  <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="entry">
+  <h2>売上入力モード（お釣りを計算しない）</h2>
+  <p>お預かり金額を入れずに、売上だけを記録するモードです。イベントの売上を後からまとめて入れるときや、お釣りの計算がいらないときに使います。商品の入れ方はレジと同じで、「会計へ進む」の代わりに「売上を記録」を押すと、その場で保存されます。</p>
+  <h3>切り替え方</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/mode_panel.jpg" width="879" height="549" alt="設定画面の「使い方のモード」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:4.1%;top:39.67%;width:91.81%;height:28.69%"><b>1</b></span>
+    </div>
+    <figcaption>設定画面の「使い方のモード」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>売上入力</b>「設定」の一番上で選ぶと、すぐに切り替わります。レジに戻すときは「レジ」を選びます。モードは端末ごとの設定なので、iPadはレジ、iPhoneは売上入力のように使い分けられます。</div></li>
+  </ol>
+  <h3>売上を記録する</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/entry.jpg" width="1770" height="1230" alt="売上入力モードのレジ画面（過去の日付を選んだところ）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:63.68%;top:8.9%;width:14.41%;height:6.1%"><b>1</b></span>
+      <span class="mark tap" style="left:78.25%;top:9.15%;width:9.53%;height:5.61%"><b>2</b></span>
+      <span class="mark tap" style="left:51.69%;top:63.19%;width:45.59%;height:8.54%"><b>3</b></span>
+    </div>
+    <figcaption>売上入力モードのレジ画面（過去の日付を選んだところ）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>売上日</b>ふだんは今日です。押して日付を選ぶと、過去の日の売上として記録できます（今日より後の日付は選べません）。過去の日付のときは、欄が黄色になります。選んだ日付は、続けて入力できるようにそのまま残ります。</div></li>
+    <li><span class="n tap">2</span><div><b>今日に戻す</b>過去の日付を選んでいるときだけ出ます。押すと今日に戻ります。アプリを開き直したときも今日に戻ります。</div></li>
+    <li><span class="n tap">3</span><div><b>売上を記録</b>カートの内容を1件の売上として保存します。過去の日付のときは、ボタンに日付が出て、記録する前に確認が出ます。</div></li>
+  </ol>
+  <p>記録した売上は、レジで会計した売上と同じように、売上履歴・グラフ・freee用CSVに入ります。売上履歴では「売上入力」と表示され、後から入力した売上には入力した日も出ます。</p>
+  <div class="warn"><b>書き出し済みの日に記録したとき</b>freee用CSVに書き出し済みの日を選ぶと、確認の画面でお知らせします。記録すると、その日は書き出し画面で「書き出し後に変更あり」になるので、<a href="#export-more">「変更あり」になったときの直し方</a>の手順で、freee側も直してください。</div>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
@@ -430,10 +465,10 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/settings.jpg" width="879" height="1148" alt="設定画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:4.1%;top:21.16%;width:91.81%;height:40.92%"><b>1</b></span>
-      <span class="mark tap" style="left:4.1%;top:65.6%;width:91.81%;height:18.69%"><b>2</b></span>
-      <span class="mark tap" style="left:4.1%;top:84.56%;width:91.81%;height:4.97%"><b>3</b></span>
-      <span class="mark tap" style="left:4.1%;top:89.79%;width:13.31%;height:7.06%"><b>4</b></span>
+      <span class="mark tap" style="left:4.1%;top:21.17%;width:91.81%;height:40.92%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:65.61%;width:91.81%;height:18.69%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:84.57%;width:91.81%;height:4.97%"><b>3</b></span>
+      <span class="mark tap" style="left:4.1%;top:89.8%;width:13.31%;height:7.06%"><b>4</b></span>
     </div>
     <figcaption>設定画面</figcaption>
   </figure>
@@ -461,7 +496,7 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/sync_off.jpg" width="879" height="744" alt="設定画面の「iCloud同期」（オフのとき）" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:4.1%;top:57.66%;width:24.91%;height:10.89%"><b>1</b></span>
+      <span class="mark tap" style="left:4.1%;top:57.67%;width:24.91%;height:10.89%"><b>1</b></span>
     </div>
     <figcaption>設定画面の「iCloud同期」（オフのとき）</figcaption>
   </figure>
@@ -473,10 +508,10 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/sync_on.jpg" width="879" height="744" alt="設定画面の「iCloud同期」（オンのとき）" loading="lazy" decoding="async">
-      <span class="mark look" style="left:18.43%;top:37.7%;width:77.47%;height:7.06%"><b>1</b></span>
-      <span class="mark look" style="left:18.43%;top:43.95%;width:77.47%;height:13.31%"><b>2</b></span>
-      <span class="mark tap" style="left:4.1%;top:57.66%;width:22.01%;height:10.89%"><b>3</b></span>
-      <span class="mark tap" style="left:26.11%;top:57.66%;width:24.91%;height:10.89%"><b>4</b></span>
+      <span class="mark look" style="left:18.43%;top:37.71%;width:77.47%;height:7.06%"><b>1</b></span>
+      <span class="mark look" style="left:18.43%;top:43.96%;width:77.47%;height:13.31%"><b>2</b></span>
+      <span class="mark tap" style="left:4.1%;top:57.67%;width:22.01%;height:10.89%"><b>3</b></span>
+      <span class="mark tap" style="left:26.11%;top:57.67%;width:24.91%;height:10.89%"><b>4</b></span>
     </div>
     <figcaption>設定画面の「iCloud同期」（オンのとき）</figcaption>
   </figure>
@@ -551,7 +586,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.4.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.5.0）</p>
 
 </div>
 <script>

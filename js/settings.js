@@ -43,3 +43,17 @@ export function loadPresets() {
 export function savePresets(presets) {
   localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
 }
+
+// ───────── 使い方のモード（2026-12-13 v1.5.0 追加） ─────────
+// 理由: レジとして使う（お預かり・お釣りを計算する）ほかに、売上だけを記録したい場面があるため。
+//       端末ごとの設定にする（iPad はレジ、iPhone は売上入力、のように使い分けられるように。iCloud 同期の対象外）
+const MODE_KEY = 'regi.mode';
+
+/** 'register'（レジ）または 'entry'（売上入力） */
+export function loadMode() {
+  return localStorage.getItem(MODE_KEY) === 'entry' ? 'entry' : 'register';
+}
+
+export function saveMode(mode) {
+  localStorage.setItem(MODE_KEY, mode === 'entry' ? 'entry' : 'register');
+}

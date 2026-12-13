@@ -50,6 +50,19 @@
     <!-- ───────── レジ ───────── -->
     <section id="screen-register" class="screen">
       <div class="reg-grid">
+        <!-- 売上入力モードのときだけ出す、売上日の欄（2026-12-13 v1.5.0 追加）
+             理由: お釣りを計算せずに売上だけを記録するモードでは、後からまとめて入力できるように日付を選べるようにする。
+                   iPad ではカートの上（右側）、iPhone では一番上に置き、テンキーの位置は変えない -->
+        <div id="entry-bar" class="entry-bar" hidden>
+          <span class="entry-badge">売上入力</span>
+          <label class="entry-date-label">
+            <span>売上日</span>
+            <input id="entry-date" type="date">
+          </label>
+          <button id="btn-entry-today" type="button" class="btn small" hidden>今日に戻す</button>
+          <span id="entry-note" class="entry-note"></span>
+        </div>
+
         <div class="panel reg-input">
           <div id="presets" class="presets"></div>
 
@@ -209,6 +222,22 @@
     <section id="screen-settings" class="screen" hidden>
       <div class="two-col">
         <div class="col">
+          <!-- 使い方のモード（2026-12-13 v1.5.0 追加） -->
+          <div class="panel" id="mode-panel">
+            <h2>使い方のモード（この端末）</h2>
+            <div class="mode-options" role="radiogroup" aria-label="使い方のモード">
+              <label class="mode-option">
+                <input type="radio" name="mode" value="register">
+                <span><b>レジ</b><small>お預かり金額を入れて、お釣りを計算します。</small></span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="entry">
+                <span><b>売上入力</b><small>お釣りの計算をせずに、売上だけを記録します。日付を選んで、後からまとめて入力することもできます。</small></span>
+              </label>
+            </div>
+            <p class="muted small">モードは端末ごとの設定です（iCloud同期をしていても、もう一方の端末のモードは変わりません）。どちらのモードで入れた売上も、同じように集計・書き出しされます。</p>
+          </div>
+
           <!-- iCloud 同期（2026-12-13 v1.4.0 追加） -->
           <div class="panel" id="sync-panel">
             <h2>iCloud同期（iPhone・iPad）</h2>

@@ -5,14 +5,14 @@
 
 import { db } from './db.js';
 import { dayKey, jstTime, jstTimestamp, displayDay, yen, log, logError, escapeHtml, newId, toCsv } from './util.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets, loadMode, saveMode } from './settings.js';
 import { summarizeByDay, missingSettings, buildFreeeRows, freeeFileName, buildDetailCsv, buildBackup, parseBackup } from './export.js';
 import { loadCategories, saveCategories, makeMajor, makeMinor, resolveCategory, categoryLabel, aggregateByCategory, buildSlices, PALETTE_SIZE } from './categories.js';
 import { donutSvg, shareTable } from './chart.js';
 // iCloud 自動同期（2026-12-13 v1.4.0 追加）
 import * as sync from './sync.js';
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -25,6 +25,8 @@ const state = {
   settings: loadSettings(),
   presets: loadPresets(),
   categories: loadCategories(), // [{ id, name, children: [{ id, name }] }]（2026-12-13 追加）
+  mode: loadMode(), // 'register'（レジ）／'entry'（売上入力）（2026-12-13 v1.5.0 追加）
+  entryDay: '', // 売上入力モードで選んだ売上日（空なら今日）（2026-12-13 v1.5.0 追加）
   majorId: '', // レジで選んでいる大カテゴリー（税率と同じく、追加しても選んだまま）
   minorId: '',
   graph: { from: '', to: '', selectedMajor: null, selectedMinor: null },
@@ -261,6 +263,122 @@ function onCartAction(e) {
   renderCart();
 }
 
+// ───────────────────────── 売上入力モード（2026-12-13 v1.5.0 追加） ─────────────────────────
+// 理由: お釣りを計算せずに売上だけを記録したいときのため。入れ方はレジと同じで、
+//       「会計へ進む」の代わりに「売上を記録」で保存する。売上日を選べば、後からまとめて入力もできる
+
+/** 売上入力モードで記録する日（選んだ日が今日より前ならその日、それ以外は今日） */
+function entryDay() {
+  const today = dayKey(new Date());
+  return state.entryDay && state.entryDay < today ? state.entryDay : today;
+}
+
+/** "2026-12-10" → "12/10" */
+function shortDay(key) {
+  const [, m, d] = key.split('-').map(Number);
+  return `${m}/${d}`;
+}
+
+/** モードに合わせて、売上日の欄と下のボタンの文字を切り替える */
+function applyMode() {
+  const entry = state.mode === 'entry';
+  document.body.classList.toggle('mode-entry', entry);
+  $('#entry-bar').hidden = !entry;
+  const btn = $('#btn-checkout');
+  if (!entry) {
+    btn.textContent = '会計へ進む';
+    return;
+  }
+  const today = dayKey(new Date());
+  const day = entryDay();
+  const past = day !== today;
+  const input = $('#entry-date');
+  input.max = today;
+  if (input.value !== day) input.value = day;
+  $('#entry-bar').classList.toggle('past', past);
+  $('#btn-entry-today').hidden = !past;
+  const exported = state.exports.has(day);
+  $('#entry-note').textContent = past ? `${displayDay(day)}の売上として記録します${exported ? '（書き出し済みの日）' : ''}` : '今日の売上として記録します';
+  btn.innerHTML = past ? `売上を記録 <small>${escapeHtml(shortDay(day))}分</small>` : '売上を記録';
+}
+
+function onEntryDateChange(e) {
+  const v = e.target.value;
+  const today = dayKey(new Date());
+  // 空（消去）や未来の日付は今日にする（未来の売上は記録しない）
+  state.entryDay = /^\d{4}-\d{2}-\d{2}$/.test(v) && v < today ? v : '';
+  if (v > today) toast('今日より後の日付は選べません');
+  applyMode();
+}
+
+function onModeChange(e) {
+  const mode = e.target.value === 'entry' ? 'entry' : 'register';
+  state.mode = mode;
+  state.entryDay = '';
+  saveMode(mode);
+  applyMode();
+  log(`モード切り替え mode=${mode}`);
+  toast(mode === 'entry' ? '売上入力モードにしました（お釣りの計算をしません）' : 'レジモードにしました');
+}
+
+/** 「売上を記録」：お預かり・お釣りの画面を出さずに、カートの内容を1件の売上として保存する */
+async function recordEntry() {
+  if (state.saving || !state.cart.length) return;
+  const { total } = cartTotals();
+  const today = dayKey(new Date());
+  const day = entryDay();
+  if (day !== today) {
+    const exported = state.exports.has(day);
+    const msg =
+      `${displayDay(day)}の売上として ${yen(total)} を記録しますか？` +
+      (exported ? '\n\nこの日はfreee用CSVに書き出し済みです。記録すると、書き出し画面で「書き出し後に変更あり」になります。' : '');
+    if (!confirm(msg)) return;
+  }
+
+  state.saving = true;
+  $('#btn-checkout').disabled = true;
+  const now = new Date();
+  const sale = {
+    id: newId(),
+    createdAt: now.toISOString(),
+    dayKey: day,
+    time: jstTime(now),
+    total,
+    // 売上入力ではお預かりを受け取っていないので、お預かり＝合計・お釣り0円として持つ（以前の版の画面・集計とも食い違わないように）
+    received: total,
+    change: 0,
+    mode: 'entry',
+    ...(day !== today ? { enteredDay: today } : {}),
+    lines: state.cart.map((i) => ({
+      name: i.name,
+      unitPrice: i.unitPrice,
+      quantity: i.quantity,
+      taxRate: i.taxRate,
+      majorId: i.majorId || '',
+      majorName: i.majorName || '',
+      minorId: i.minorId || '',
+      minorName: i.minorName || '',
+    })),
+  };
+  try {
+    await db.addSale(sale);
+    state.sales.push(sale);
+    log(`売上入力 day=${sale.dayKey} total=${total} lines=${sale.lines.length}${sale.enteredDay ? ` entered=${sale.enteredDay}` : ''}`);
+    sync.enqueueSale(sale).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
+    state.cart = [];
+    renderCart();
+    updateTodaySummary();
+    toast(`売上を記録しました ${yen(total)}${day !== today ? `（${shortDay(day)}）` : ''}`);
+  } catch (e) {
+    logError('売上の保存に失敗', e);
+    alert(`保存に失敗しました。もう一度「売上を記録」を押してください。\n${e?.message || e}`);
+  } finally {
+    state.saving = false;
+    renderCart();
+    applyMode();
+  }
+}
+
 // ───────────────────────── お会計 ─────────────────────────
 
 function openCheckout() {
@@ -444,7 +562,7 @@ function renderDayDetail() {
         (s) => `
       <div class="sale-card">
         <div class="sale-head">
-          <span class="time">${escapeHtml(s.time)}</span>
+          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}</span>
           <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
         </div>
         <ul class="sale-lines">
@@ -455,7 +573,7 @@ function renderDayDetail() {
             )
             .join('')}
         </ul>
-        <div class="sale-foot"><span>合計 <b>${yen(s.total)}</b></span><span>お預かり ${yen(s.received)}</span><span>お釣り ${yen(s.change)}</span></div>
+        <div class="sale-foot"><span>合計 <b>${yen(s.total)}</b></span>${s.mode === 'entry' ? '' : `<span>お預かり ${yen(s.received)}</span><span>お釣り ${yen(s.change)}</span>`}</div>
       </div>`,
       )
       .join('')}`;
@@ -656,6 +774,7 @@ const SETTING_FIELDS = [
 ];
 
 function renderSettings() {
+  for (const r of $$('input[name=mode]')) r.checked = r.value === state.mode;
   for (const [sel, key] of SETTING_FIELDS) $(sel).value = state.settings[key] ?? '';
   $('#set-segments').checked = !!state.settings.includeSegments;
   $('#preset-list').innerHTML = state.presets.length
@@ -1099,6 +1218,7 @@ function switchTab(tab) {
     $(`#screen-${name}`).hidden = name !== tab;
   }
   $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'register') applyMode();
   if (tab === 'history') renderHistory();
   if (tab === 'graph') renderGraph();
   if (tab === 'export') renderExport();
@@ -1112,6 +1232,7 @@ function renderAll() {
   renderRegisterCategories();
   renderPresets();
   renderCart();
+  applyMode();
   updatePriceUI();
   updateTodaySummary();
   switchTab(state.tab);
@@ -1204,7 +1325,14 @@ function bindEvents() {
       renderCart();
     }
   });
-  $('#btn-checkout').addEventListener('click', openCheckout);
+  // 売上入力モードではお会計の画面を出さずに記録する（2026-12-13 v1.5.0）
+  $('#btn-checkout').addEventListener('click', () => (state.mode === 'entry' ? recordEntry() : openCheckout()));
+  $('#entry-date').addEventListener('change', onEntryDateChange);
+  $('#btn-entry-today').addEventListener('click', () => {
+    state.entryDay = '';
+    applyMode();
+  });
+  for (const r of $$('input[name=mode]')) r.addEventListener('change', onModeChange);
 
   $('#btn-checkout-back').addEventListener('click', closeCheckout);
   $('#quick-buttons').addEventListener('click', onQuick);
@@ -1334,7 +1462,10 @@ function bindEvents() {
   window.addEventListener('offline', updateNetStatus);
   // 日付が変わったときや、しばらく閉じていたあとに戻ったときに「本日」の表示を更新する
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) updateTodaySummary();
+    if (!document.hidden) {
+      updateTodaySummary();
+      applyMode(); // 売上入力モードの「今日」も新しい日付にする（2026-12-13 v1.5.0）
+    }
   });
 
   $('#btn-reload').addEventListener('click', () => {
