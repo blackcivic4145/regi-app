@@ -13,8 +13,10 @@ import { donutSvg, shareTable } from './chart.js';
 import * as sync from './sync.js';
 // 経費（2026-12-13 v1.6.0 追加）
 import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExpenseExport, onExpensesSynced, refreshExpenseDate } from './expenses.js';
+// イベント（2026-12-15 v1.8.0 追加）
+import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents } from './events.js';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -32,6 +34,12 @@ const state = {
   majorId: '', // レジで選んでいる大カテゴリー（税率と同じく、追加しても選んだまま）
   minorId: '',
   graph: { from: '', to: '', selectedMajor: null, selectedMinor: null },
+  // イベント（2026-12-15 v1.8.0 追加）
+  events: loadEvents(), // [{ id, name, createdAt }]
+  currentEvent: loadCurrentEvent(), // この端末で今選んでいるイベント { id, since } または null
+  historyView: 'day', // 売上履歴の表示 'day'（日付別）／'event'（イベント別）
+  selectedEvent: null,
+  eventPicker: { mode: 'register', saleId: null }, // イベントの選択画面を開いた目的（'register' 今のイベント／'sale' 会計の付け直し）
   cart: [], // { id, name, unitPrice, quantity, taxRate }
   priceText: '',
   quantity: 1,
@@ -351,6 +359,7 @@ async function recordEntry() {
     change: 0,
     mode: 'entry',
     ...(day !== today ? { enteredDay: today } : {}),
+    ...currentEventField(), // イベント（2026-12-15 v1.8.0）
     lines: state.cart.map((i) => ({
       name: i.name,
       unitPrice: i.unitPrice,
@@ -365,7 +374,7 @@ async function recordEntry() {
   try {
     await db.addSale(sale);
     state.sales.push(sale);
-    log(`売上入力 day=${sale.dayKey} total=${total} lines=${sale.lines.length}${sale.enteredDay ? ` entered=${sale.enteredDay}` : ''}`);
+    log(`売上入力 day=${sale.dayKey} total=${total} lines=${sale.lines.length}${sale.enteredDay ? ` entered=${sale.enteredDay}` : ''}${sale.event ? ' event=あり' : ''}`);
     sync.enqueueSale(sale).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
     state.cart = [];
     renderCart();
@@ -454,6 +463,7 @@ async function confirmSale() {
     total,
     received,
     change,
+    ...currentEventField(), // イベント（2026-12-15 v1.8.0）
     lines: state.cart.map((i) => ({
       name: i.name,
       unitPrice: i.unitPrice,
@@ -470,7 +480,7 @@ async function confirmSale() {
   try {
     await db.addSale(sale);
     state.sales.push(sale);
-    log(`会計確定 day=${sale.dayKey} total=${total} received=${received} change=${change} lines=${sale.lines.length}`);
+    log(`会計確定 day=${sale.dayKey} total=${total} received=${received} change=${change} lines=${sale.lines.length}${sale.event ? ' event=あり' : ''}`);
     // iCloud へ送る（2026-12-13 v1.4.0）。会計の保存は済んでいるので、ここで失敗しても会計は止めない
     sync.enqueueSale(sale).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
     state.cart = [];
@@ -515,6 +525,13 @@ function exportStatus(day) {
 }
 
 function renderHistory() {
+  // 日付別とイベント別の切り替え（2026-12-15 v1.8.0）
+  for (const b of $$('#history-view button')) b.classList.toggle('on', b.dataset.view === state.historyView);
+  if (state.historyView === 'event') {
+    renderEventHistory();
+    return;
+  }
+  $('#history-list-title').textContent = '日別の売上';
   const days = [...summarizeByDay(state.sales).values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
   const todayKey = dayKey();
   $('#day-list').innerHTML = days.length
@@ -559,13 +576,20 @@ function renderDayDetail() {
       <span class="badge ${st.cls}">${st.label}</span>
     </div>
     ${warn}
-    ${day.sales
-      .map(
-        (s) => `
+    ${day.sales.map(saleCardHtml).join('')}`;
+}
+
+/** 会計1件の表示（日付別・イベント別で共通） */
+function saleCardHtml(s) {
+  const ev = eventName(state.events, s.event);
+  return `
       <div class="sale-card">
         <div class="sale-head">
-          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}</span>
-          <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
+          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}${ev ? `<span class="badge event">${escapeHtml(ev)}</span>` : ''}</span>
+          <span class="sale-actions">
+            <button type="button" class="btn small ghost" data-sale-event="${escapeHtml(s.id)}">イベント</button>
+            <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
+          </span>
         </div>
         <ul class="sale-lines">
           ${s.lines
@@ -576,7 +600,245 @@ function renderDayDetail() {
             .join('')}
         </ul>
         <div class="sale-foot"><span>合計 <b>${yen(s.total)}</b></span>${s.mode === 'entry' ? '' : `<span>お預かり ${yen(s.received)}</span><span>お釣り ${yen(s.change)}</span>`}</div>
-      </div>`,
+      </div>`;
+}
+
+// ───────────────────────── イベント（2026-12-15 v1.8.0 追加） ─────────────────────────
+// 理由: イベントで売った分を、お店の売上と分けてイベントごとに集計するため
+
+/** 今選んでいるイベント（一覧から消されていれば null） */
+function activeEvent() {
+  return (state.currentEvent && state.events.find((e) => e.id === state.currentEvent.id)) || null;
+}
+
+/** 会計に付けるイベントの項目（イベントを選んでいなければ何も付けない） */
+function currentEventField() {
+  const ev = activeEvent();
+  return ev ? { event: { id: ev.id, name: ev.name } } : {};
+}
+
+/** "12/14" または "12/14〜12/15" */
+function periodLabel(g) {
+  if (!g.from) return '';
+  return g.from === g.to ? shortDay(g.from) : `${shortDay(g.from)}〜${shortDay(g.to)}`;
+}
+
+/** お会計画面のカートの上の「イベント」の表示 */
+function renderEventChip() {
+  if (state.currentEvent && !activeEvent()) {
+    // ほかの端末などでイベントが削除された
+    state.currentEvent = null;
+    saveCurrentEvent(null);
+  }
+  const ev = activeEvent();
+  const since = ev && state.currentEvent.since && state.currentEvent.since < dayKey() ? state.currentEvent.since : '';
+  const btn = $('#btn-event');
+  btn.classList.toggle('on', !!ev);
+  // 前の日に選んだまま：終わったイベントを選んだままにしていないか気づけるように、選んだ日も出す
+  btn.classList.toggle('stale', !!since);
+  $('#event-chip-name').textContent = ev ? `${ev.name}${since ? `（${shortDay(since)}から）` : ''}` : 'なし';
+}
+
+function openEventPicker(mode, saleId = null) {
+  state.eventPicker = { mode, saleId };
+  $('#event-new-name').value = '';
+  renderEventPicker();
+  $('#modal-event').hidden = false;
+}
+
+function closeEventPicker() {
+  $('#modal-event').hidden = true;
+}
+
+function renderEventPicker() {
+  const { mode, saleId } = state.eventPicker;
+  const sale = mode === 'sale' ? state.sales.find((s) => s.id === saleId) : null;
+  if (mode === 'sale' && !sale) {
+    closeEventPicker();
+    return;
+  }
+  const selectedId = mode === 'sale' ? sale.event?.id || '' : activeEvent()?.id || '';
+  $('#event-sheet-title').textContent = mode === 'sale' ? 'この会計のイベント' : 'イベントを選ぶ';
+  $('#event-sheet-note').textContent =
+    mode === 'sale'
+      ? `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を、どのイベントの売上にするか選びます。`
+      : 'イベントを選ぶと、選んでいる間の会計がそのイベントの売上になります。イベントが終わったら「イベントなし」に戻してください。';
+  const sums = summarizeByEvent(state.sales, state.events);
+  const chosen = '<span class="badge done">選択中</span>';
+  const none = `<li class="${selectedId ? '' : 'selected'}">
+      <button type="button" class="event-pick" data-pick=""><span class="name">イベントなし</span><span class="sub">${mode === 'sale' ? 'イベントを外す' : 'ふだんの売上として記録'}</span>${selectedId ? '' : chosen}</button>
+    </li>`;
+  const rows = sortEvents(state.events).map((ev) => {
+    const g = sums.get(ev.id);
+    const sub = g.count ? `${g.count}件 ${yen(g.total)}・${periodLabel(g)}` : 'まだ売上なし';
+    const id = escapeHtml(ev.id);
+    return `<li class="${ev.id === selectedId ? 'selected' : ''}">
+      <button type="button" class="event-pick" data-pick="${id}"><span class="name">${escapeHtml(ev.name)}</span><span class="sub">${escapeHtml(sub)}</span>${ev.id === selectedId ? chosen : ''}</button>
+      <span class="event-row-actions">
+        <button type="button" class="btn small ghost" data-rename="${id}">名前</button>
+        <button type="button" class="btn small ghost danger" data-remove="${id}">削除</button>
+      </span>
+    </li>`;
+  });
+  $('#event-list').innerHTML = none + rows.join('');
+}
+
+async function onPickEvent(id) {
+  const ev = id ? state.events.find((e) => e.id === id) : null;
+  if (id && !ev) return;
+  if (state.eventPicker.mode === 'sale') {
+    await setSaleEvent(state.eventPicker.saleId, ev);
+    closeEventPicker();
+    return;
+  }
+  state.currentEvent = ev ? { id: ev.id, since: dayKey() } : null;
+  saveCurrentEvent(state.currentEvent);
+  renderEventChip();
+  closeEventPicker();
+  log(`イベントの選択 ${ev ? 'あり' : 'なし'}`);
+  toast(ev ? `「${ev.name}」の売上として記録します` : 'イベントなしに戻しました');
+}
+
+/** 会計のイベントを付け直す（ev が null なら外す） */
+async function setSaleEvent(saleId, ev) {
+  const sale = state.sales.find((s) => s.id === saleId);
+  if (!sale || (sale.event?.id || '') === (ev?.id || '')) return;
+  // 付け直した時刻を持たせる（ほかの端末でも付け直したときに、新しいほうを採用するため）
+  const updated = { ...sale, eventAt: Date.now() };
+  if (ev) updated.event = { id: ev.id, name: ev.name };
+  else delete updated.event;
+  try {
+    await db.putSale(updated);
+    state.sales = state.sales.map((s) => (s.id === saleId ? updated : s));
+    sync.enqueueSale(updated).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
+    log(`会計のイベントを付け直し day=${sale.dayKey} ${ev ? 'あり' : 'なし'}`);
+    renderHistory();
+    toast(ev ? `「${ev.name}」の売上にしました` : 'イベントを外しました');
+  } catch (e) {
+    logError('会計のイベントの付け直しに失敗', e);
+    alert(`イベントを付け直せませんでした。\n${e?.message || e}`);
+  }
+}
+
+function cleanEventName(raw) {
+  return String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+}
+
+function commitEvents() {
+  saveEvents(state.events);
+  sync.enqueueConfig('events').catch((e) => logError('イベントの同期に失敗', e));
+  renderEventChip();
+  if (!$('#modal-event').hidden) renderEventPicker();
+  if (state.tab === 'history') renderHistory();
+}
+
+/** 新しいイベントを作り、そのまま選ぶ（会計の付け直しのときは、その会計に付ける） */
+function onAddEvent() {
+  const input = $('#event-new-name');
+  const name = cleanEventName(input.value);
+  if (!name) {
+    toast('イベント名を入れてください');
+    input.focus();
+    return;
+  }
+  if (state.events.some((e) => e.name === name)) {
+    toast('同じ名前のイベントがあります。日付などを付けて分けてください');
+    return;
+  }
+  const ev = { id: newId(), name, createdAt: new Date().toISOString() };
+  state.events = [...state.events, ev];
+  input.value = '';
+  input.blur();
+  commitEvents();
+  log('イベントを追加');
+  onPickEvent(ev.id);
+}
+
+function onRenameEvent(id) {
+  const ev = state.events.find((e) => e.id === id);
+  if (!ev) return;
+  const raw = prompt('イベントの名前', ev.name);
+  if (raw === null) return;
+  const name = cleanEventName(raw);
+  if (!name || name === ev.name) return;
+  if (state.events.some((e) => e.id !== id && e.name === name)) {
+    toast('同じ名前のイベントがあります');
+    return;
+  }
+  state.events = state.events.map((e) => (e.id === id ? { ...e, name } : e));
+  commitEvents();
+  toast('名前を変えました');
+}
+
+function onRemoveEvent(id) {
+  const ev = state.events.find((e) => e.id === id);
+  if (!ev) return;
+  const g = summarizeByEvent(state.sales, state.events).get(id);
+  const msg = g.count
+    ? `イベント「${ev.name}」を一覧から削除しますか？\n\nこのイベントの会計（${g.count}件 ${yen(g.total)}）は消えません。売上履歴の「イベント別」にもそのまま残ります。`
+    : `イベント「${ev.name}」を削除しますか？`;
+  if (!confirm(msg)) return;
+  state.events = state.events.filter((e) => e.id !== id);
+  if (state.currentEvent?.id === id) {
+    state.currentEvent = null;
+    saveCurrentEvent(null);
+  }
+  commitEvents();
+  log('イベントを削除');
+  toast('イベントを削除しました');
+}
+
+/** 売上履歴のイベント別の一覧 */
+function renderEventHistory() {
+  $('#history-list-title').textContent = 'イベント別';
+  const groups = [...summarizeByEvent(state.sales, state.events).values()];
+  // 最後に売れた日が新しい順。まだ売上のないイベント（これからのイベント）は上に
+  groups.sort((a, b) => (b.to || '9999').localeCompare(a.to || '9999'));
+  $('#day-list').innerHTML = groups.length
+    ? groups
+        .map(
+          (g) => `<li><button type="button" class="day-item ${g.id === state.selectedEvent ? 'selected' : ''}" data-event="${escapeHtml(g.id)}">
+            <span class="date">${escapeHtml(g.name)}</span>
+            <span class="amount">${yen(g.total)}</span>
+            <span class="sub">${g.count ? `${g.count}件・${escapeHtml(periodLabel(g))}` : 'まだ売上なし'}</span>
+            ${g.removed ? '<span class="badge pending">一覧から削除済み</span>' : ''}
+          </button></li>`,
+        )
+        .join('')
+    : '<li class="empty muted">まだイベントがありません。お会計画面のカートの上にある「イベント」から作れます。</li>';
+  renderEventDetail();
+}
+
+function renderEventDetail() {
+  const title = $('#day-detail-title');
+  const body = $('#day-detail-body');
+  const g = state.selectedEvent && summarizeByEvent(state.sales, state.events).get(state.selectedEvent);
+  if (!g) {
+    title.textContent = 'イベントを選んでください';
+    body.className = 'muted';
+    body.textContent = '左の一覧からイベントを選ぶと、そのイベントの売上の合計と会計が表示されます。';
+    return;
+  }
+  title.textContent = g.name;
+  body.className = '';
+  if (!g.count) {
+    body.innerHTML = '<p class="muted">このイベントの会計はまだありません。お会計画面でこのイベントを選んでから会計すると、ここに入ります。</p>';
+    return;
+  }
+  const period = g.from === g.to ? displayDay(g.from) : `${displayDay(g.from)}〜${displayDay(g.to)}`;
+  const days = [...summarizeByDay(g.sales).values()].sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  body.innerHTML = `
+    <div class="detail-summary">
+      <span>${escapeHtml(period)}</span>
+      <span>${g.count}件</span>
+      <span>合計 <b>${yen(g.total)}</b></span>
+      <span>10%対象 ${yen(g.byRate[10] || 0)}</span>
+      ${g.byRate[8] ? `<span>8%対象 ${yen(g.byRate[8])}</span>` : ''}
+    </div>
+    ${days
+      .map(
+        (d) => `<h3 class="sub-day">${displayDay(d.dayKey)}<span>${d.count}件 ${yen(d.total)}</span></h3>
+      ${d.sales.map(saleCardHtml).join('')}`,
       )
       .join('')}`;
 }
@@ -738,7 +1000,7 @@ async function onRestore(e) {
   try {
     const data = parseBackup(await file.text());
     const ok = confirm(
-      `バックアップの会計 ${data.sales.length}件・経費 ${data.expenses.length}件を読み込みます。\n今ある会計・経費は消えず、同じものは上書きされます（レシート写真はバックアップに入っていません）。\n設定・カテゴリー・よく使う商品は、バックアップの内容に置き換わります。\nよろしいですか？`,
+      `バックアップの会計 ${data.sales.length}件・経費 ${data.expenses.length}件を読み込みます。\n今ある会計・経費は消えず、同じものは上書きされます（レシート写真はバックアップに入っていません）。\n設定・カテゴリー・よく使う商品・イベントの一覧は、バックアップの内容に置き換わります。\nよろしいですか？`,
     );
     if (!ok) return;
     await db.restore(data);
@@ -753,6 +1015,11 @@ async function onRestore(e) {
     if (data.categories) {
       state.categories = data.categories;
       saveCategories(state.categories);
+    }
+    const events = normalizeEvents(data.events); // 2026-12-15 v1.8.0（それより前のバックアップには入っていない）
+    if (events) {
+      state.events = events;
+      saveEvents(state.events);
     }
     await loadData();
     await loadExpenses();
@@ -1144,13 +1411,18 @@ async function onSyncData(changes) {
   if (changes.config.has('settings')) state.settings = loadSettings();
   if (changes.config.has('presets')) state.presets = loadPresets();
   if (changes.config.has('categories')) state.categories = loadCategories();
+  if (changes.config.has('events')) {
+    state.events = loadEvents();
+    renderEventChip();
+    if (!$('#modal-event').hidden) renderEventPicker();
+  }
   if (changes.config.size) {
     renderRegisterCategories();
     renderPresets();
   }
   updateTodaySummary();
   const tab = state.tab;
-  if (tab === 'history' && (changes.sales || changes.exports)) renderHistory();
+  if (tab === 'history' && (changes.sales || changes.exports || changes.config.has('events'))) renderHistory();
   if (tab === 'graph' && (changes.sales || changes.config.has('categories'))) renderGraph();
   if (tab === 'export' && (changes.sales || changes.exports)) {
     if (state.pendingCsv && changes.sales) {
@@ -1245,6 +1517,7 @@ function switchTab(tab) {
 }
 
 function renderAll() {
+  renderEventChip();
   renderRegisterCategories();
   renderPresets();
   renderCart();
@@ -1360,9 +1633,10 @@ function bindEvents() {
   });
 
   $('#day-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-day]');
+    const btn = e.target.closest('[data-day], [data-event]');
     if (!btn) return;
-    state.selectedDay = btn.dataset.day;
+    if (btn.dataset.event) state.selectedEvent = btn.dataset.event;
+    else state.selectedDay = btn.dataset.day;
     renderHistory();
     // 画面が狭く明細が下に来るとき（iPhone など）は、明細までスクロールする（2026-12-13 v1.3.0）
     if (matchMedia('(max-width: 899px)').matches) $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1370,6 +1644,29 @@ function bindEvents() {
   $('#day-detail-body').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cancel]');
     if (btn) cancelSale(btn.dataset.cancel);
+    const evBtn = e.target.closest('[data-sale-event]');
+    if (evBtn) openEventPicker('sale', evBtn.dataset.saleEvent);
+  });
+
+  // イベント（2026-12-15 v1.8.0）
+  $('#history-view').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    state.historyView = b.dataset.view === 'event' ? 'event' : 'day';
+    renderHistory();
+  });
+  $('#btn-event').addEventListener('click', () => openEventPicker('register'));
+  $('#btn-event-close').addEventListener('click', closeEventPicker);
+  $('#btn-event-add').addEventListener('click', onAddEvent);
+  $('#event-new-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) onAddEvent();
+  });
+  $('#event-list').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-pick], [data-rename], [data-remove]');
+    if (!t) return;
+    if (t.dataset.rename) onRenameEvent(t.dataset.rename);
+    else if (t.dataset.remove) onRemoveEvent(t.dataset.remove);
+    else onPickEvent(t.dataset.pick);
   });
 
   $('#btn-build-csv').addEventListener('click', () => {
@@ -1423,11 +1720,11 @@ function bindEvents() {
       toast('この月の会計はありません');
       return;
     }
-    saveFile(`regi_meisai_${month ? month.replace('-', '') : 'all'}.csv`, buildDetailCsv(sales), 'text/csv').then((ok) => ok && toast('明細CSVを保存しました'));
+    saveFile(`regi_meisai_${month ? month.replace('-', '') : 'all'}.csv`, buildDetailCsv(sales, state.events), 'text/csv').then((ok) => ok && toast('明細CSVを保存しました'));
   });
 
   $('#btn-backup').addEventListener('click', () => {
-    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets, categories: state.categories, expenses: getExpenses() });
+    const text = buildBackup({ sales: state.sales, exports: [...state.exports.values()], settings: state.settings, presets: state.presets, categories: state.categories, expenses: getExpenses(), events: state.events });
     saveFile(`regi_backup_${dayKey().replaceAll('-', '')}.json`, text, 'application/json').then((ok) => {
       if (!ok) return;
       localStorage.setItem('regi.lastBackup', `${jstTimestamp()} JST`);
@@ -1482,6 +1779,7 @@ function bindEvents() {
       updateTodaySummary();
       applyMode(); // 売上入力モードの「今日」も新しい日付にする（2026-12-13 v1.5.0）
       refreshExpenseDate(); // 経費の日付も（2026-12-13 v1.6.0）
+      renderEventChip(); // 前の日に選んだイベントの表示（2026-12-15 v1.8.0）
     }
   });
 
@@ -1541,6 +1839,11 @@ async function init() {
   }
   renderAll();
   setupServiceWorker();
+  const ev = activeEvent();
+  if (ev && state.currentEvent.since && state.currentEvent.since < dayKey()) {
+    // 終わったイベントを選んだままにして、ふだんの売上がイベントに入らないように知らせる（2026-12-15 v1.8.0）
+    toast(`イベント「${ev.name}」を選んだままです。終わっていれば「イベント」から「イベントなし」に戻してください`);
+  }
   requestPersistentStorage();
   log(`起動 version=${APP_VERSION} sales=${state.sales.length}`);
 

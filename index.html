@@ -109,6 +109,8 @@
         <div class="panel reg-cart">
           <div class="panel-head">
             <h2>カート</h2>
+            <!-- イベント（2026-12-15 v1.8.0 追加）。押すとイベントを選べる。選んでいる間の会計は、そのイベントの売上になる -->
+            <button id="btn-event" type="button" class="event-chip"><span class="event-chip-label">イベント</span><span id="event-chip-name" class="event-chip-name">なし</span></button>
             <button id="btn-clear-cart" class="btn ghost danger small" disabled>すべて取り消す</button>
           </div>
           <ul id="cart-list" class="cart-list"></ul>
@@ -128,7 +130,14 @@
     <section id="screen-history" class="screen" hidden>
       <div class="two-col">
         <div class="panel">
-          <h2>日別の売上</h2>
+          <div class="panel-head">
+            <h2 id="history-list-title">日別の売上</h2>
+            <!-- 日付別とイベント別の切り替え（2026-12-15 v1.8.0 追加） -->
+            <div class="seg" id="history-view" role="group" aria-label="表示">
+              <button type="button" data-view="day" class="on">日付別</button>
+              <button type="button" data-view="event">イベント別</button>
+            </div>
+          </div>
           <ul id="day-list" class="day-list"></ul>
         </div>
         <div class="panel" id="day-detail">
@@ -515,6 +524,24 @@
 
   <!-- ───────── 取扱説明書（全画面） ─────────
        理由: 別ページへ移動するとカートの中身が消えるため、iframe で重ねて表示する（2026-12-13 追加） -->
+  <!-- イベントを選ぶ・作る（2026-12-15 v1.8.0 追加）
+       お会計画面では「今のイベント」を選び、売上履歴では会計のイベントを付け直すのに使う -->
+  <div id="modal-event" class="modal" hidden>
+    <div class="sheet event-sheet">
+      <div class="sheet-head">
+        <button id="btn-event-close" type="button" class="btn ghost">← 戻る</button>
+        <h2 id="event-sheet-title">イベントを選ぶ</h2>
+        <span></span>
+      </div>
+      <p id="event-sheet-note" class="muted event-sheet-note"></p>
+      <div class="inline-form event-add">
+        <input id="event-new-name" type="text" maxlength="40" placeholder="新しいイベント名（例：〇〇マルシェ 12/20）" autocomplete="off" enterkeyhint="done">
+        <button id="btn-event-add" type="button" class="btn primary">追加</button>
+      </div>
+      <ul id="event-list" class="event-list"></ul>
+    </div>
+  </div>
+
   <!-- レシート写真を大きく見る（2026-12-13 v1.6.0 追加） -->
   <div id="modal-photo" class="modal photo-modal" hidden>
     <div class="sheet photo-sheet">

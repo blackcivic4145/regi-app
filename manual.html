@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -38,6 +38,7 @@
     <li><a href="#categories">カテゴリーを作る</a></li>
     <li><a href="#presets">よく使う商品を登録する</a></li>
     <li><a href="#history">売上履歴と会計の取消</a></li>
+    <li><a href="#event">イベントごとに集計する</a></li>
     <li><a href="#graph">グラフで売上を見る</a></li>
     <li><a href="#expense">経費を入れる（レシート写真・freee用CSV）</a></li>
     <li><a href="#receipt-scan">レシートを読み取って経費を入れる</a></li>
@@ -333,8 +334,8 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/history.jpg" width="1770" height="1230" alt="売上履歴の画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:18.06%;width:45.59%;height:10.37%"><b>1</b></span>
-      <span class="mark look" style="left:34.62%;top:22.81%;width:13.01%;height:22.32%"><b>2</b></span>
+      <span class="mark tap" style="left:2.71%;top:19.16%;width:45.59%;height:10.37%"><b>1</b></span>
+      <span class="mark look" style="left:34.62%;top:23.91%;width:13.01%;height:22.32%"><b>2</b></span>
       <span class="mark look" style="left:51.69%;top:18.06%;width:45.59%;height:4.27%"><b>3</b></span>
       <span class="mark tap" style="left:90.54%;top:23.91%;width:5.64%;height:5.61%"><b>4</b></span>
     </div>
@@ -353,6 +354,60 @@
     <tr><td>書き出し後に変更あり</td><td>書き出した後に、会計の追加や取消がありました。freee側の金額と合わなくなっています（<a href="#export-more">対処のしかた</a>）。</td></tr>
   </table>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
+</section>
+
+<section id="event">
+  <h2>イベントごとに集計する</h2>
+  <p>マルシェなどのイベントで売るときは、お会計画面でイベントを選んでから会計します。イベントを選んでいる間の会計は、そのイベントの売上として記録されます。売上履歴の「イベント別」で、イベントごとの売上の合計と件数を見られます。同じ日にお店の売上があっても、イベントの分だけを分けて数えます。</p>
+
+  <h3>イベントを選ぶ</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/event_chip.jpg" width="867" height="669" alt="イベントを選んでいるときのカート" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:14.98%;top:4.48%;width:39.82%;height:10.31%"><b>1</b></span>
+    </div>
+    <figcaption>イベントを選んでいるときのカート</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>イベント</b>カートの上にあります。押すと、イベントを選ぶ画面が開きます。イベントを選んでいる間は緑色になり、イベント名が出ます（iPhoneでは「カート」の下に出ます）。</div></li>
+  </ol>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/event_picker.jpg" width="960" height="628" alt="イベントを選ぶ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.34%;top:28.52%;width:95.31%;height:13.84%"><b>1</b></span>
+      <span class="mark tap" style="left:2.34%;top:77.68%;width:75.75%;height:19.57%"><b>2</b></span>
+      <span class="mark tap" style="left:2.34%;top:42.84%;width:95.31%;height:19.57%"><b>3</b></span>
+      <span class="mark tap" style="left:77.47%;top:64.56%;width:20.19%;height:10.98%"><b>4</b></span>
+    </div>
+    <figcaption>イベントを選ぶ画面</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>新しいイベント</b>名前を入れて「追加」を押すと、イベントを作ってそのまま選びます。同じ名前は作れないので、毎月ある催しなどは「〇〇マルシェ 12/20」のように日付を付けてください。</div></li>
+    <li><span class="n tap">2</span><div><b>イベント</b>押すと選ばれます。作ったイベントは、売上の件数・合計・日付と一緒に並びます。</div></li>
+    <li><span class="n tap">3</span><div><b>イベントなし</b>イベントが終わったら、これを押して戻します。戻し忘れると、ふだんの売上もイベントの売上になります。</div></li>
+    <li><span class="n tap">4</span><div><b>名前・削除</b>イベントの名前を変えたり、一覧から消したりします。消しても、そのイベントの会計は消えません（売上履歴の「イベント別」にも残ります）。</div></li>
+  </ol>
+  <div class="note"><b>前の日のイベントを選んだまま</b>アプリを開いたとき、前の日に選んだイベントがまだ選ばれていると、カートの上の表示が黄色になり「（12/20から）」のように選んだ日が出ます。続けて同じイベントで売るときはそのままで、終わっていれば「イベントなし」に戻してください。</div>
+  <div class="note"><b>iPhoneとiPadで使うとき</b>イベントの一覧は、iCloud同期をオンにしていれば両方にそろいます。どのイベントを選ぶかは端末ごとなので、両方で売るときはそれぞれで選んでください。売上入力モードの「売上を記録」でも、選んでいるイベントが付きます。</div>
+
+  <h3>イベント別の売上を見る・付け直す</h3>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/history_event.jpg" width="1770" height="1230" alt="売上履歴の「イベント別」" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:32.85%;top:13.28%;width:15.46%;height:5.85%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:28.06%;width:45.59%;height:10.12%"><b>2</b></span>
+      <span class="mark look" style="left:51.69%;top:18.06%;width:45.59%;height:8.29%"><b>3</b></span>
+      <span class="mark tap" style="left:82.81%;top:32.81%;width:8.24%;height:5.61%"><b>4</b></span>
+    </div>
+    <figcaption>売上履歴の「イベント別」</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>日付別／イベント別</b>「イベント別」にすると、イベントごとの売上の合計・件数・日付が並びます。</div></li>
+    <li><span class="n tap">2</span><div><b>イベント</b>押すと、右側にそのイベントの会計が日付ごとに出ます。</div></li>
+    <li><span class="n look">3</span><div><b>イベントの集計</b>期間、会計の件数、合計、税率ごとの金額です。</div></li>
+    <li><span class="n tap">4</span><div><b>イベント（付け直し）</b>イベントを選び忘れて会計したときや、まちがえたときに押します。会計をほかのイベントに移したり、「イベントなし」にしたりできます。日付別の画面からも付け直せます。</div></li>
+  </ol>
+  <div class="note"><b>freeeへの書き出しは変わりません</b>freee用CSVは、これまでどおり日ごとにまとめて書き出します。イベントを付けたり付け直したりしても、freee側の金額は変わりません。明細CSVには「イベント」の列が付きます。</div>
 </section>
 
 <section id="graph">
@@ -525,14 +580,14 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/export_more.jpg" width="1770" height="1492" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
-      <span class="mark look" style="left:2.88%;top:45.94%;width:33.12%;height:5.63%"><b>1</b></span>
-      <span class="mark tap" style="left:36.0%;top:46.44%;width:12.14%;height:4.62%"><b>2</b></span>
-      <span class="mark tap" style="left:2.88%;top:51.57%;width:6.94%;height:4.62%"><b>3</b></span>
-      <span class="mark tap" style="left:9.82%;top:51.57%;width:13.42%;height:4.62%"><b>4</b></span>
-      <span class="mark tap" style="left:51.69%;top:22.7%;width:45.59%;height:5.83%"><b>5</b></span>
-      <span class="mark tap" style="left:51.69%;top:49.34%;width:16.69%;height:5.43%"><b>6</b></span>
-      <span class="mark tap" style="left:68.39%;top:49.34%;width:18.14%;height:5.43%"><b>7</b></span>
-      <span class="mark look" style="left:51.69%;top:55.21%;width:45.59%;height:5.23%"><b>8</b></span>
+      <span class="mark look" style="left:2.88%;top:43.13%;width:33.12%;height:5.63%"><b>1</b></span>
+      <span class="mark tap" style="left:36.0%;top:43.64%;width:12.14%;height:4.62%"><b>2</b></span>
+      <span class="mark tap" style="left:2.88%;top:48.76%;width:6.94%;height:4.62%"><b>3</b></span>
+      <span class="mark tap" style="left:9.82%;top:48.76%;width:13.42%;height:4.62%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:19.9%;width:45.59%;height:5.83%"><b>5</b></span>
+      <span class="mark tap" style="left:51.69%;top:46.53%;width:16.69%;height:5.43%"><b>6</b></span>
+      <span class="mark tap" style="left:68.39%;top:46.53%;width:18.14%;height:5.43%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:52.41%;width:45.59%;height:5.23%"><b>8</b></span>
     </div>
     <figcaption>書き出し画面の下側と右側</figcaption>
   </figure>
@@ -683,7 +738,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.7.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.8.0）</p>
 
 </div>
 <script>

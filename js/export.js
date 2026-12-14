@@ -3,6 +3,7 @@
 //       API やサーバーを使わずにレジの売上を freee へ取り込めるようにするため
 // 変更日: 2026-12-13
 
+import { eventName } from './events.js';
 import { toCsv, slashDate, jstTimestamp } from './util.js';
 import { kindOf, methodOf, accountFor, walletFor, taxNameFor, isValidExpense } from './expense-model.js';
 
@@ -185,11 +186,12 @@ export function buildExpenseListCsv(expenses, settings) {
 }
 
 /** 会計の明細CSV（帳簿の控え・確認用） */
-export function buildDetailCsv(sales) {
+export function buildDetailCsv(sales, events = []) {
   // 2026-12-13: 大カテゴリー・中カテゴリーの列を追加
   // 2026-12-13 v1.5.0: 売上入力モードの売上が分かるように「入力」の列を追加（お預かり・お釣りは空欄）。
   //                    後から過去の日付で入力した売上もあるので、日付順→記録順に並べる
-  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り', '入力']];
+  // 2026-12-15 v1.8.0: イベントの列を追加
+  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り', '入力', 'イベント']];
   const sorted = [...sales].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || a.createdAt.localeCompare(b.createdAt));
   for (const sale of sorted) {
     sale.lines.forEach((line, i) => {
@@ -209,6 +211,7 @@ export function buildDetailCsv(sales) {
         i === 0 && sale.mode !== 'entry' ? sale.received : '',
         i === 0 && sale.mode !== 'entry' ? sale.change : '',
         sale.mode === 'entry' ? `売上入力${sale.enteredDay ? `（${slashDate(sale.enteredDay)}に入力）` : ''}` : 'レジ',
+        eventName(events, sale.event),
       ]);
     });
   }
@@ -217,7 +220,7 @@ export function buildDetailCsv(sales) {
 
 /** バックアップ（JSON） */
 // 2026-12-13 v1.6.0: 経費（写真は除く）も入れる
-export function buildBackup({ sales, exports, settings, presets, categories = [], expenses = [] }) {
+export function buildBackup({ sales, exports, settings, presets, categories = [], expenses = [], events = [] }) {
   return JSON.stringify(
     {
       app: 'regi-app',
@@ -229,6 +232,7 @@ export function buildBackup({ sales, exports, settings, presets, categories = []
       presets,
       categories,
       expenses,
+      events, // 2026-12-15 v1.8.0
     },
     null,
     2,

@@ -11,8 +11,10 @@
 //       mark-<日付>         kind=mark    payload=書き出し記録のJSON   deleted=1 なら「未書き出しに戻す」
 //       config-categories / config-presets / config-settings      kind=config  payload=一覧や設定のJSON
 //       exp-<経費ID>        kind=expense payload=経費のJSON（写真は含めない）deleted=1 なら削除済み（2026-12-13 v1.6.0 追加）
+//       config-events       kind=config  payload=イベントの一覧（2026-12-15 v1.8.0 追加）
 //   - 削除は CloudKit の削除ではなく deleted=1 の印で残す（あとから同期した端末にも取り消しが伝わるように）
 //   - 会計は後から内容が変わらないので、取り消しが常に優先。書き出しの印と設定は、新しく変更したほう（updatedAt）を採用
+//   - ただし会計のイベントだけは後から付け直せるので、付け直した時刻（会計の eventAt）が新しいほうを採用（2026-12-15 v1.8.0）
 //   - 経費は直せるので、新しく変更したほう（updatedAt）を採用。ただし削除は常に優先（消した経費を生き返らせない）
 //   - 初めて同期するときは、iCloud の内容を先に取り込み、設定類はこの端末の内容と合わせてから、iCloud にないものを送る
 //     （先に同期した端末のカテゴリーなどを、あとから同期した端末の内容で消してしまわないため）
@@ -25,6 +27,7 @@ import { db } from './db.js';
 import { log, logError, jstTimestamp } from './util.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadPresets, savePresets } from './settings.js';
 import { loadCategories, saveCategories } from './categories.js';
+import { loadEvents, saveEvents, normalizeEvents, mergeEvents } from './events.js';
 
 /** CloudKit Console で登録したレコードの型（項目: kind, payload, dayKey, deviceId, deleted, updatedAt） */
 export const RECORD_TYPE = 'RegiItem';
@@ -36,7 +39,7 @@ const WANT_KEY = 'regi.sync.wantStart';
 const BATCH_SIZE = 100;
 /** 開いている間に自動で同期する間隔 */
 const INTERVAL_MS = 5 * 60 * 1000;
-const CONFIG_NAMES = ['categories', 'presets', 'settings'];
+const CONFIG_NAMES = ['categories', 'presets', 'settings', 'events']; // events: 2026-12-15 v1.8.0 追加
 
 // ───────── 同期の状態（端末に保存） ─────────
 // { env, container, user, syncToken, initialized, checkUser, lastSyncAt, lastSyncMs }
@@ -134,12 +137,14 @@ function notifyData(changes) {
 function readConfig(name) {
   if (name === 'categories') return loadCategories();
   if (name === 'presets') return loadPresets();
+  if (name === 'events') return loadEvents();
   return loadSettings();
 }
 
 function writeConfig(name, value) {
   if (name === 'categories') saveCategories(value);
   else if (name === 'presets') savePresets(value);
+  else if (name === 'events') saveEvents(value);
   else saveSettings(value);
 }
 
@@ -159,6 +164,7 @@ function normalizeConfig(name, v) {
     if (!Array.isArray(v)) return null;
     return v.filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && Number.isFinite(Number(p.price)));
   }
+  if (name === 'events') return normalizeEvents(v);
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   return { ...DEFAULT_SETTINGS, ...v };
 }
@@ -297,7 +303,7 @@ export async function recordExpenseDeletion(exp) {
   await enqueue([expenseTombItem(t)]);
 }
 
-/** カテゴリー・よく使う商品・freee取り込みの設定を変えたとき（name: categories / presets / settings） */
+/** カテゴリー・よく使う商品・freee取り込みの設定・イベントを変えたとき（name: categories / presets / settings / events） */
 export function enqueueConfig(...names) {
   return enqueue(names.map((n) => configItem(n)));
 }
@@ -458,8 +464,10 @@ function parseJson(text) {
  */
 async function pull(st, changes, init) {
   // 端末内の状況を先にまとめて読む（1件ずつ問い合わせると遅いため）
+  const sales = await db.getAllSales();
   const local = {
-    saleIds: new Set(await db.getAllSaleIds()),
+    saleIds: new Set(sales.map((s) => s.id)),
+    sales: new Map(sales.map((s) => [s.id, s])), // イベントの付け直しを反映するため（2026-12-15 v1.8.0）
     tombs: new Map((await db.getAllTombstones()).map((t) => [t.id, t])),
     outbox: new Map((await db.getOutbox()).map((o) => [o.recordName, o])),
     exports: new Map((await db.getAllExports()).map((r) => [r.dayKey, r])),
@@ -530,7 +538,27 @@ function applyRemote(r, local, w, changes, init) {
       }
       return;
     }
-    if (local.saleIds.has(key)) return; // 会計は後から内容が変わらないので、すでにあれば何もしない
+    if (local.saleIds.has(key)) {
+      // 会計の中身は変わらないが、イベントだけは後から付け直せる。付け直した時刻が新しいほうを採用（2026-12-15 v1.8.0）
+      const remote = parseJson(f.payload);
+      const mine = local.sales.get(key);
+      if (!remote || remote.id !== key || !mine) return;
+      const remoteAt = Number(remote.eventAt) || 0;
+      if (remoteAt <= (Number(mine.eventAt) || 0)) return;
+      if (pending && !pending.deleted) {
+        // まだ送っていない、この端末での付け直しのほうが古い → 送らずに捨てる
+        w.outboxDelete.push(name);
+        local.outbox.delete(name);
+      }
+      const updated = { ...mine, eventAt: remoteAt };
+      if (remote.event && typeof remote.event.id === 'string') updated.event = { id: remote.event.id, name: String(remote.event.name || '') };
+      else delete updated.event;
+      w.salesPut.push(updated);
+      local.sales.set(key, updated);
+      changes.sales = true;
+      changes.received++;
+      return;
+    }
     const sale = parseJson(f.payload);
     if (!sale || sale.id !== key || !Array.isArray(sale.lines) || typeof sale.dayKey !== 'string') {
       logError(`同期: 読めない会計データを飛ばしました ${name.slice(0, 24)}`);
@@ -538,6 +566,7 @@ function applyRemote(r, local, w, changes, init) {
     }
     w.salesPut.push(sale);
     local.saleIds.add(key);
+    local.sales.set(key, sale);
     changes.sales = true;
     changes.received++;
     return;
@@ -655,7 +684,9 @@ async function initialSync(st, changes) {
   if (rc.presets) presets = mergePresets(presets, rc.presets);
   let settings = loadSettings();
   if (rc.settings) settings = mergeSettings(settings, rc.settings);
-  for (const [name, merged] of [['categories', categories], ['presets', presets], ['settings', settings]]) {
+  let events = loadEvents();
+  if (rc.events) events = mergeEvents(events, rc.events);
+  for (const [name, merged] of [['categories', categories], ['presets', presets], ['settings', settings], ['events', events]]) {
     if (!same(merged, readConfig(name))) {
       writeConfig(name, merged);
       changes.config.add(name);

@@ -111,6 +111,8 @@ async function runMany(storeNames, fn) {
 
 export const db = {
   addSale: (sale) => run('sales', 'readwrite', (s) => s.add(sale)),
+  // 会計のイベントを付け直したとき（2026-12-15 v1.8.0）
+  putSale: (sale) => run('sales', 'readwrite', (s) => s.put(sale)),
   deleteSale: (id) => run('sales', 'readwrite', (s) => s.delete(id)),
   getAllSales: () => run('sales', 'readonly', (s) => s.getAll()),
   getAllSaleIds: () => run('sales', 'readonly', (s) => s.getAllKeys()),
