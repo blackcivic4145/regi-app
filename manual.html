@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加／v1.9.0: 月の売上の説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -334,10 +334,11 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/history.jpg" width="1770" height="1230" alt="売上履歴の画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:19.16%;width:45.59%;height:10.37%"><b>1</b></span>
-      <span class="mark look" style="left:34.62%;top:23.91%;width:13.01%;height:22.32%"><b>2</b></span>
+      <span class="mark tap" style="left:2.71%;top:46.84%;width:45.59%;height:10.37%"><b>1</b></span>
+      <span class="mark look" style="left:34.62%;top:51.59%;width:13.01%;height:22.32%"><b>2</b></span>
       <span class="mark look" style="left:51.69%;top:18.06%;width:45.59%;height:4.27%"><b>3</b></span>
       <span class="mark tap" style="left:90.54%;top:23.91%;width:5.64%;height:5.61%"><b>4</b></span>
+      <span class="mark tap" style="left:3.81%;top:20.5%;width:43.39%;height:6.59%"><b>5</b></span>
     </div>
     <figcaption>売上履歴の画面</figcaption>
   </figure>
@@ -346,7 +347,9 @@
     <li><span class="n look">2</span><div><b>書き出しの状態</b>freee用CSVに書き出したかどうかです（下の表）。</div></li>
     <li><span class="n look">3</span><div><b>その日の集計</b>会計の件数、合計、税率ごとの金額です。</div></li>
     <li><span class="n tap">4</span><div><b>取消</b>まちがえた会計を消します（確認が出ます）。消した会計は元に戻せません。</div></li>
+    <li><span class="n tap">5</span><div><b>月の売上</b>その月の売上の合計、会計の件数、売上のあった日数と1日あたりの平均、税率ごとの金額です。過去の月では、先月より多いか少ないかも出ます（今月はまだ途中なので、先月の1か月分の売上を並べて出します）。この欄を<b>左右にスワイプ</b>するか「‹」「›」を押すと、月を移れます。左へ払うと次の月、右へ払うと前の月です。下の日付の一覧も、その月の分だけになります。今月以外を見ているときは「今月へ」で戻れます。</div></li>
   </ol>
+  <div class="note"><b>書き出していない日のお知らせ</b>その月にfreee用CSVへ書き出していない日や、書き出した後に会計が変わった日があると、月の売上の欄に日数が出ます。「書き出し」画面で書き出してください。</div>
   <table>
     <tr><th>表示</th><th>意味</th></tr>
     <tr><td>未書き出し</td><td>まだfreee用CSVに書き出していない日です。</td></tr>
@@ -364,7 +367,7 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/event_chip.jpg" width="867" height="669" alt="イベントを選んでいるときのカート" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:14.98%;top:4.48%;width:39.82%;height:10.31%"><b>1</b></span>
+      <span class="mark tap" style="left:14.98%;top:4.48%;width:35.91%;height:10.31%"><b>1</b></span>
     </div>
     <figcaption>イベントを選んでいるときのカート</figcaption>
   </figure>
@@ -416,12 +419,12 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/graph.jpg" width="1770" height="1647" alt="グラフ画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:6.01%;top:10.28%;width:34.49%;height:5.28%"><b>1</b></span>
-      <span class="mark look" style="left:2.71%;top:15.56%;width:94.58%;height:3.28%"><b>2</b></span>
-      <span class="mark tap" style="left:10.68%;top:26.05%;width:29.66%;height:29.24%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:62.54%;width:45.59%;height:5.56%"><b>4</b></span>
-      <span class="mark look" style="left:51.69%;top:26.05%;width:45.59%;height:45.73%"><b>5</b></span>
-      <span class="mark look" style="left:51.69%;top:75.6%;width:45.59%;height:21.13%"><b>6</b></span>
+      <span class="mark tap" style="left:6.01%;top:7.74%;width:34.49%;height:5.28%"><b>1</b></span>
+      <span class="mark look" style="left:2.71%;top:13.02%;width:94.58%;height:3.28%"><b>2</b></span>
+      <span class="mark tap" style="left:10.68%;top:23.51%;width:29.66%;height:29.24%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:60.0%;width:45.59%;height:5.56%"><b>4</b></span>
+      <span class="mark look" style="left:51.69%;top:23.51%;width:45.59%;height:45.73%"><b>5</b></span>
+      <span class="mark look" style="left:51.69%;top:73.06%;width:45.59%;height:21.13%"><b>6</b></span>
     </div>
     <figcaption>グラフ画面</figcaption>
   </figure>
@@ -474,12 +477,12 @@
   <p>レシートを撮ると、書いてある文字を読み取って、日付・金額・支払先（店名）・内容（商品名）・税率・払い方を入力欄に入れます。<b>自動では登録しません。</b>入った内容を確かめて、違っていれば直してから「登録」を押します。読み取りはiPhone・iPadの中だけで行い、写真をどこかに送ることはありません。</p>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/exp_scan.jpg" width="879" height="2313" alt="レシートを読み取った後の入力欄（見本のレシート）" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:16.38%;top:29.13%;width:29.64%;height:2.98%"><b>1</b></span>
-      <span class="mark look" style="left:4.1%;top:12.79%;width:91.81%;height:15.43%"><b>2</b></span>
-      <span class="mark look" style="left:6.31%;top:33.73%;width:87.37%;height:3.63%"><b>3</b></span>
-      <span class="mark tap" style="left:6.31%;top:57.07%;width:87.37%;height:8.5%"><b>4</b></span>
-      <span class="mark tap" style="left:72.7%;top:90.54%;width:23.21%;height:7.91%"><b>5</b></span>
+      <img src="manual/img/exp_scan.jpg" width="879" height="2382" alt="レシートを読み取った後の入力欄（見本のレシート）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:16.38%;top:28.29%;width:29.64%;height:2.9%"><b>1</b></span>
+      <span class="mark look" style="left:4.1%;top:12.42%;width:91.81%;height:14.99%"><b>2</b></span>
+      <span class="mark look" style="left:6.31%;top:32.76%;width:87.37%;height:3.53%"><b>3</b></span>
+      <span class="mark tap" style="left:6.31%;top:58.44%;width:87.37%;height:8.25%"><b>4</b></span>
+      <span class="mark tap" style="left:72.7%;top:90.81%;width:23.21%;height:7.68%"><b>5</b></span>
     </div>
     <figcaption>レシートを読み取った後の入力欄（見本のレシート）</figcaption>
   </figure>
@@ -537,10 +540,10 @@
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/export_csv.jpg" width="1770" height="1230" alt="書き出し画面（CSVを作成したところ）" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:30.11%;width:45.59%;height:7.32%"><b>1</b></span>
-      <span class="mark tap" style="left:2.71%;top:37.79%;width:11.1%;height:6.59%"><b>2</b></span>
-      <span class="mark look" style="left:2.71%;top:49.11%;width:45.59%;height:18.05%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:67.4%;width:45.59%;height:8.54%"><b>4</b></span>
+      <span class="mark tap" style="left:2.71%;top:26.71%;width:45.59%;height:7.32%"><b>1</b></span>
+      <span class="mark tap" style="left:2.71%;top:34.39%;width:11.1%;height:6.59%"><b>2</b></span>
+      <span class="mark look" style="left:2.71%;top:45.71%;width:45.59%;height:18.05%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:64.0%;width:45.59%;height:8.54%"><b>4</b></span>
     </div>
     <figcaption>書き出し画面（CSVを作成したところ）</figcaption>
   </figure>
@@ -579,15 +582,15 @@
   <h2>書き出し済みの日・明細・バックアップ</h2>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/export_more.jpg" width="1770" height="1492" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
-      <span class="mark look" style="left:2.88%;top:43.13%;width:33.12%;height:5.63%"><b>1</b></span>
-      <span class="mark tap" style="left:36.0%;top:43.64%;width:12.14%;height:4.62%"><b>2</b></span>
-      <span class="mark tap" style="left:2.88%;top:48.76%;width:6.94%;height:4.62%"><b>3</b></span>
-      <span class="mark tap" style="left:9.82%;top:48.76%;width:13.42%;height:4.62%"><b>4</b></span>
-      <span class="mark tap" style="left:51.69%;top:19.9%;width:45.59%;height:5.83%"><b>5</b></span>
-      <span class="mark tap" style="left:51.69%;top:46.53%;width:16.69%;height:5.43%"><b>6</b></span>
-      <span class="mark tap" style="left:68.39%;top:46.53%;width:18.14%;height:5.43%"><b>7</b></span>
-      <span class="mark look" style="left:51.69%;top:52.41%;width:45.59%;height:5.23%"><b>8</b></span>
+      <img src="manual/img/export_more.jpg" width="1770" height="1450" alt="書き出し画面の下側と右側" loading="lazy" decoding="async">
+      <span class="mark look" style="left:2.88%;top:44.38%;width:33.12%;height:5.79%"><b>1</b></span>
+      <span class="mark tap" style="left:36.0%;top:44.9%;width:12.14%;height:4.76%"><b>2</b></span>
+      <span class="mark tap" style="left:2.88%;top:50.17%;width:6.94%;height:4.76%"><b>3</b></span>
+      <span class="mark tap" style="left:9.82%;top:50.17%;width:13.42%;height:4.76%"><b>4</b></span>
+      <span class="mark tap" style="left:51.69%;top:20.48%;width:45.59%;height:6.0%"><b>5</b></span>
+      <span class="mark tap" style="left:51.69%;top:47.88%;width:16.69%;height:5.58%"><b>6</b></span>
+      <span class="mark tap" style="left:68.39%;top:47.88%;width:18.14%;height:5.58%"><b>7</b></span>
+      <span class="mark look" style="left:51.69%;top:53.92%;width:45.59%;height:5.38%"><b>8</b></span>
     </div>
     <figcaption>書き出し画面の下側と右側</figcaption>
   </figure>
@@ -738,7 +741,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.8.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.9.0）</p>
 
 </div>
 <script>

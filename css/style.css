@@ -783,3 +783,28 @@ a.btn { text-decoration: none; }
   .reg-cart .panel-head { flex-wrap: wrap; row-gap: 6px; }
   .reg-cart .event-chip { order: 3; flex: 1 1 100%; margin-right: 0; min-height: 34px; padding: 2px 12px; font-size: .88rem; }
 }
+
+/* ───────── 月の売上（2026-12-19 v1.9.0 追加） ─────────
+   理由: 売上履歴で月の合計をひと目で見られるようにし、左右のスワイプで月を移れるようにする */
+#history-list-panel { touch-action: pan-y; } /* 縦のスクロールはそのまま、横の動きはスワイプとして受ける */
+.month-card { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; margin-bottom: 12px; background: var(--accent-soft); overflow: hidden; user-select: none; -webkit-user-select: none; }
+.month-card[hidden] { display: none; }
+.month-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.month-title { display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
+.month-title .btn { font-size: .8rem; min-height: 28px; padding: 2px 10px; }
+.month-arrow { width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--accent); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.month-arrow:disabled { color: var(--muted); opacity: .35; cursor: default; }
+.month-body { margin-top: 4px; will-change: transform; }
+.month-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.month-total span { color: var(--muted); font-size: .9rem; }
+.month-total b { font-family: var(--num); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.month-stats { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.month-compare { margin-top: 6px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.month-warn { margin-top: 6px; padding: 4px 8px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: .82rem; }
+.month-body.slide-next { animation: month-in-next .22s ease; }
+.month-body.slide-prev { animation: month-in-prev .22s ease; }
+.month-body.bounce { animation: month-bounce .25s ease; }
+@keyframes month-in-next { from { transform: translateX(40px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes month-in-prev { from { transform: translateX(-40px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes month-bounce { 0%, 100% { transform: none; } 30% { transform: translateX(-8px); } 60% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .month-body.slide-next, .month-body.slide-prev, .month-body.bounce { animation: none; } }

@@ -16,7 +16,7 @@ import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExp
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents } from './events.js';
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -38,6 +38,7 @@ const state = {
   events: loadEvents(), // [{ id, name, createdAt }]
   currentEvent: loadCurrentEvent(), // この端末で今選んでいるイベント { id, since } または null
   historyView: 'day', // 売上履歴の表示 'day'（日付別）／'event'（イベント別）
+  historyMonth: dayKey().slice(0, 7), // 売上履歴で見ている月 'YYYY-MM'（2026-12-19 v1.9.0）
   selectedEvent: null,
   eventPicker: { mode: 'register', saleId: null }, // イベントの選択画面を開いた目的（'register' 今のイベント／'sale' 会計の付け直し）
   cart: [], // { id, name, unitPrice, quantity, taxRate }
@@ -527,12 +528,19 @@ function exportStatus(day) {
 function renderHistory() {
   // 日付別とイベント別の切り替え（2026-12-15 v1.8.0）
   for (const b of $$('#history-view button')) b.classList.toggle('on', b.dataset.view === state.historyView);
+  $('#month-card').hidden = state.historyView !== 'day';
   if (state.historyView === 'event') {
     renderEventHistory();
     return;
   }
   $('#history-list-title').textContent = '日別の売上';
-  const days = [...summarizeByDay(state.sales).values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
+  // 月の売上と、その月の日別の一覧（2026-12-19 v1.9.0）
+  const { min, max } = monthRange();
+  if (state.historyMonth < min) state.historyMonth = min;
+  if (state.historyMonth > max) state.historyMonth = max;
+  const month = summarizeMonth(state.historyMonth);
+  renderMonthCard(month);
+  const days = [...month.days.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
   const todayKey = dayKey();
   $('#day-list').innerHTML = days.length
     ? days
@@ -546,8 +554,160 @@ function renderHistory() {
           </button></li>`;
         })
         .join('')
-    : '<li class="empty muted">まだ会計がありません</li>';
+    : `<li class="empty muted">${state.sales.length ? 'この月の会計はありません' : 'まだ会計がありません'}</li>`;
   renderDayDetail();
+}
+
+// ───────────────────────── 月の売上（2026-12-19 v1.9.0 追加） ─────────────────────────
+// 理由: 毎月の売上を売上履歴でひと目で分かるようにし、左右のスワイプで月を移れるようにするため
+
+/** 'YYYY-MM' を n か月ずらす */
+function shiftMonth(ym, n) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function monthLabel(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return `${y}年${m}月`;
+}
+
+/** 移れる月の範囲（いちばん古い会計の月〜今月） */
+function monthRange() {
+  const today = dayKey();
+  const first = state.sales.reduce((min, s) => (s.dayKey < min ? s.dayKey : min), today);
+  return { min: first.slice(0, 7), max: today.slice(0, 7) };
+}
+
+/** 1か月分の集計 */
+function summarizeMonth(ym) {
+  const sales = state.sales.filter((s) => s.dayKey.slice(0, 7) === ym);
+  const days = summarizeByDay(sales);
+  const byRate = {};
+  let total = 0;
+  for (const s of sales) {
+    total += s.total;
+    for (const l of s.lines) byRate[l.taxRate] = (byRate[l.taxRate] || 0) + l.unitPrice * l.quantity;
+  }
+  const notExported = [...days.values()].filter((d) => exportStatus(d).cls !== 'done').length;
+  return { ym, days, total, count: sales.length, dayCount: days.size, byRate, notExported };
+}
+
+function renderMonthCard(m) {
+  const { min, max } = monthRange();
+  const isThisMonth = m.ym === max;
+  $('#month-label').textContent = monthLabel(m.ym);
+  $('#btn-month-prev').disabled = m.ym <= min;
+  $('#btn-month-next').disabled = m.ym >= max;
+  $('#btn-month-now').hidden = isThisMonth;
+  const prev = summarizeMonth(shiftMonth(m.ym, -1));
+  let compare = '';
+  if (isThisMonth) {
+    // 今月はまだ途中なので、増減は出さずに先月の1か月分を並べる
+    if (prev.total) compare = `先月は1か月で ${yen(prev.total)}`;
+  } else if (prev.total && m.total) {
+    const diff = m.total - prev.total;
+    const pct = Math.round((diff / prev.total) * 100);
+    compare = `先月（${yen(prev.total)}）より ${yen(Math.abs(diff))} ${diff >= 0 ? '多い' : '少ない'}（${diff >= 0 ? '+' : '−'}${Math.abs(pct)}%）`;
+  }
+  const avg = m.dayCount ? Math.round(m.total / m.dayCount) : 0;
+  $('#month-body').innerHTML = `
+    <div class="month-total"><span>月の売上${isThisMonth ? '（今日まで）' : ''}</span><b>${yen(m.total)}</b></div>
+    <div class="month-stats">
+      <span>会計 ${m.count}件</span>
+      <span>売上のあった日 ${m.dayCount}日</span>
+      ${m.dayCount ? `<span>1日平均 ${yen(avg)}</span>` : ''}
+    </div>
+    ${m.total ? `<div class="month-stats"><span>10%対象 ${yen(m.byRate[10] || 0)}</span>${m.byRate[8] ? `<span>8%対象 ${yen(m.byRate[8])}</span>` : ''}</div>` : ''}
+    ${compare ? `<div class="month-compare">${compare}</div>` : ''}
+    ${m.notExported ? `<div class="month-warn">freee用CSVに書き出していない（または書き出し後に変更のある）日が ${m.notExported}日 あります</div>` : ''}`;
+}
+
+/** 月を n か月移る（範囲の外なら、少し揺らして知らせる） */
+function moveMonth(n) {
+  const body = $('#month-body');
+  const { min, max } = monthRange();
+  const next = shiftMonth(state.historyMonth, n);
+  body.classList.remove('slide-next', 'slide-prev', 'bounce');
+  body.style.transform = '';
+  void body.offsetWidth; // アニメーションをやり直すため
+  if (next < min || next > max) {
+    body.classList.add('bounce');
+    return;
+  }
+  state.historyMonth = next;
+  // 別の月の日を選んだままにしない
+  if (state.selectedDay && state.selectedDay.slice(0, 7) !== next) state.selectedDay = null;
+  renderHistory();
+  body.classList.add(n > 0 ? 'slide-next' : 'slide-prev');
+}
+
+/** 日別の売上の欄を左右にスワイプして月を移る（左へ払うと次の月、右へ払うと前の月） */
+function bindMonthSwipe() {
+  const area = $('#history-list-panel');
+  const body = $('#month-body');
+  let start = null; // { x, y, id, dragging }
+  let suppressClick = false;
+  const reset = () => {
+    body.style.transition = 'transform .2s ease';
+    body.style.transform = '';
+    setTimeout(() => (body.style.transition = ''), 220);
+  };
+  area.addEventListener('pointerdown', (e) => {
+    if (state.historyView !== 'day' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('#month-card button')) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId, dragging: false };
+  });
+  area.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!start.dragging) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) start.dragging = true;
+      else if (Math.abs(dy) > 12) {
+        start = null; // 縦のスクロール
+        return;
+      } else return;
+    }
+    body.style.transform = `translateX(${Math.max(-120, Math.min(120, dx * 0.5))}px)`;
+  });
+  const end = (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x;
+    const swiped = start.dragging && Math.abs(dx) > 50;
+    const dragged = start.dragging;
+    start = null;
+    if (dragged) {
+      // スワイプのあとに、指を置いた日の行が押されたことにならないように
+      suppressClick = true;
+      setTimeout(() => (suppressClick = false), 80);
+    }
+    if (swiped) moveMonth(dx < 0 ? 1 : -1);
+    else if (dragged) reset();
+  };
+  area.addEventListener('pointerup', end);
+  area.addEventListener('pointercancel', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    start = null;
+    reset();
+  });
+  area.addEventListener(
+    'click',
+    (e) => {
+      if (!suppressClick) return;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+  $('#btn-month-prev').addEventListener('click', () => moveMonth(-1));
+  $('#btn-month-next').addEventListener('click', () => moveMonth(1));
+  $('#btn-month-now').addEventListener('click', () => {
+    const now = dayKey().slice(0, 7);
+    const n = (Number(now.slice(0, 4)) - Number(state.historyMonth.slice(0, 4))) * 12 + Number(now.slice(5)) - Number(state.historyMonth.slice(5));
+    if (n) moveMonth(n);
+  });
 }
 
 function renderDayDetail() {
@@ -1647,6 +1807,8 @@ function bindEvents() {
     const evBtn = e.target.closest('[data-sale-event]');
     if (evBtn) openEventPicker('sale', evBtn.dataset.saleEvent);
   });
+
+  bindMonthSwipe(); // 月の売上（2026-12-19 v1.9.0）
 
   // イベント（2026-12-15 v1.8.0）
   $('#history-view').addEventListener('click', (e) => {
