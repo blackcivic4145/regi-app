@@ -930,3 +930,23 @@ button.cal-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1
   .history-head h2 { font-size: 1rem; }
   #history-view button { padding: 4px 8px; font-size: .85rem; }
 }
+
+/* ───────── 店舗・イベント・ネットの表示（2026-12-20 v1.11.1） ─────────
+   理由: 店舗の売上にも「店舗」と出し、3つのどれかを色と文字で見分けられるようにする */
+.event-chip-caret { flex: none; font-style: normal; font-size: .75rem; opacity: .8; }
+.event-section-title.store::before { background: var(--muted); }
+.channel-pill {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 220px; min-height: 32px; padding: 2px 10px;
+  border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+}
+.channel-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.channel-pill i { flex: none; font-style: normal; font-size: .7rem; }
+.channel-pill.event { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+.channel-pill.net { border-color: transparent; background: var(--net-soft); color: var(--net-text); }
+.channel-summary { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 2px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.channel-summary .ch { display: inline-flex; align-items: center; gap: 5px; }
+.channel-summary .ch i { width: 9px; height: 9px; border-radius: 3px; background: var(--muted); }
+.channel-summary .ch.event i { background: var(--accent); }
+.channel-summary .ch.net i { background: var(--net); }
+#day-detail-body > .channel-summary { margin: -2px 0 10px; }
+@media (max-width: 420px) { .channel-pill { max-width: 150px; } }

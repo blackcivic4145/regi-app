@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加／v1.9.0: 月の売上の説明を追加／v1.10.0: 月のカレンダーの説明を追加／v1.10.1: 月の欄を大きくした画面に更新／v1.11.0: ネットの説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加／v1.9.0: 月の売上の説明を追加／v1.10.0: 月のカレンダーの説明を追加／v1.10.1: 月の欄を大きくした画面に更新／v1.11.0: ネットの説明を追加／v1.11.1: 店舗の表示）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -38,7 +38,7 @@
     <li><a href="#categories">カテゴリーを作る</a></li>
     <li><a href="#presets">よく使う商品を登録する</a></li>
     <li><a href="#history">売上履歴と会計の取消</a></li>
-    <li><a href="#event">イベント・ネットごとに集計する</a></li>
+    <li><a href="#event">店舗・イベント・ネットに分けて集計する</a></li>
     <li><a href="#graph">グラフで売上を見る</a></li>
     <li><a href="#expense">経費を入れる（レシート写真・freee用CSV）</a></li>
     <li><a href="#receipt-scan">レシートを読み取って経費を入れる</a></li>
@@ -377,52 +377,54 @@
 </section>
 
 <section id="event">
-  <h2>イベント・ネットごとに集計する</h2>
+  <h2>店舗・イベント・ネットに分けて集計する</h2>
   <p>マルシェなどのイベントで売るときは、お会計画面でイベントを選んでから会計します。イベントを選んでいる間の会計は、そのイベントの売上として記録されます。売上履歴の「イベント別」で、イベントごとの売上の合計と件数を見られます。同じ日にお店の売上があっても、イベントの分だけを分けて数えます。</p>
+  <p>売上は「<b>店舗</b>（ふだんのお店の売上）」「<b>イベント</b>」「<b>ネット</b>」の3つに分けて記録されます。何も選んでいなければ店舗の売上です。</p>
   <p>minne・Creema・BASE などネットで売った分も、同じように「ネット」として分けられます。ネットの種類（お店の名前など）は自分で入力して作ります。ネットの注文は、売上入力モード（<a href="#entry">売上入力モード</a>の説明）で日付を選んで入れると便利です。</p>
 
-  <h3>イベント・ネットを選ぶ</h3>
+  <h3>店舗・イベント・ネットを選ぶ</h3>
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/event_chip.jpg" width="867" height="669" alt="イベントを選んでいるときのカート" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:14.98%;top:4.48%;width:35.91%;height:10.31%"><b>1</b></span>
+      <span class="mark tap" style="left:14.98%;top:4.48%;width:38.05%;height:10.31%"><b>1</b></span>
     </div>
     <figcaption>イベントを選んでいるときのカート</figcaption>
   </figure>
   <ol class="callouts">
-    <li><span class="n tap">1</span><div><b>イベント・ネット</b>カートの上にあります。押すと、イベントやネットを選ぶ画面が開きます。イベントを選んでいる間は緑色、ネットを選んでいる間は青色になり、名前が出ます（iPhoneでは「カート」の下に出ます）。</div></li>
+    <li><span class="n tap">1</span><div><b>店舗・イベント・ネット</b>カートの上にあります。ふだんは「売上 店舗」と出ています。押すと、店舗・イベント・ネットを選ぶ画面が開きます。イベントを選んでいる間は緑色、ネットを選んでいる間は青色になり、名前が出ます（iPhoneでは「カート」の下に出ます）。</div></li>
   </ol>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/event_picker.jpg" width="960" height="968" alt="イベント・ネットを選ぶ画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.34%;top:37.29%;width:95.31%;height:8.99%"><b>1</b></span>
-      <span class="mark tap" style="left:2.34%;top:57.91%;width:75.75%;height:12.71%"><b>2</b></span>
-      <span class="mark tap" style="left:2.34%;top:18.37%;width:95.31%;height:12.71%"><b>3</b></span>
-      <span class="mark tap" style="left:77.47%;top:49.38%;width:20.19%;height:7.13%"><b>4</b></span>
-      <span class="mark tap" style="left:2.34%;top:76.82%;width:95.31%;height:8.99%"><b>5</b></span>
-      <span class="mark tap" style="left:2.34%;top:86.12%;width:75.75%;height:11.94%"><b>6</b></span>
+      <img src="manual/img/event_picker.jpg" width="960" height="1023" alt="店舗・イベント・ネットを選ぶ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.34%;top:40.76%;width:95.31%;height:8.5%"><b>1</b></span>
+      <span class="mark tap" style="left:2.34%;top:60.26%;width:75.75%;height:12.02%"><b>2</b></span>
+      <span class="mark tap" style="left:2.34%;top:22.87%;width:95.31%;height:12.02%"><b>3</b></span>
+      <span class="mark tap" style="left:77.47%;top:52.2%;width:20.19%;height:6.74%"><b>4</b></span>
+      <span class="mark tap" style="left:2.34%;top:78.15%;width:95.31%;height:8.5%"><b>5</b></span>
+      <span class="mark tap" style="left:2.34%;top:86.95%;width:75.75%;height:11.29%"><b>6</b></span>
     </div>
-    <figcaption>イベント・ネットを選ぶ画面</figcaption>
+    <figcaption>店舗・イベント・ネットを選ぶ画面</figcaption>
   </figure>
   <ol class="callouts">
     <li><span class="n tap">1</span><div><b>新しいイベント</b>名前を入れて「追加」を押すと、イベントを作ってそのまま選びます。同じ名前は作れないので、毎月ある催しなどは「〇〇マルシェ 12/20」のように日付を付けてください。</div></li>
     <li><span class="n tap">2</span><div><b>イベント</b>押すと選ばれます。作ったイベントは、売上の件数・合計・日付と一緒に並びます。</div></li>
-    <li><span class="n tap">3</span><div><b>なし（ふだんの売上）</b>イベントが終わったときや、ネットの分を入れ終わったときは、これを押して戻します。戻し忘れると、ふだんの売上もイベントやネットの売上になります。</div></li>
+    <li><span class="n tap">3</span><div><b>店舗</b>イベントが終わったときや、ネットの分を入れ終わったときは、これを押して店舗に戻します。戻し忘れると、店舗の売上もイベントやネットの売上になります。</div></li>
     <li><span class="n tap">4</span><div><b>名前・削除</b>イベントの名前を変えたり、一覧から消したりします。消しても、そのイベントの会計は消えません（売上履歴の「イベント別」にも残ります）。ネットも同じです。</div></li>
     <li><span class="n tap">5</span><div><b>ネットの種類を追加</b>minne・Creema・BASE など、ネットの種類（お店の名前など）を入れて「追加」を押すと、作ってそのまま選びます。同じ名前は作れません。</div></li>
     <li><span class="n tap">6</span><div><b>ネットの種類</b>押すと選ばれます。売上の件数・合計・日付と一緒に並びます。</div></li>
   </ol>
-  <div class="note"><b>前の日のイベント・ネットを選んだまま</b>アプリを開いたとき、前の日に選んだイベントやネットがまだ選ばれていると、カートの上の表示が黄色になり「（12/20から）」のように選んだ日が出ます。続けて同じイベントで売るときはそのままで、終わっていれば「なし」に戻してください。</div>
+  <div class="note"><b>前の日のイベント・ネットを選んだまま</b>アプリを開いたとき、前の日に選んだイベントやネットがまだ選ばれていると、カートの上の表示が黄色になり「（12/20から）」のように選んだ日が出ます。続けて同じイベントで売るときはそのままで、終わっていれば「店舗」に戻してください。</div>
   <div class="note"><b>iPhoneとiPadで使うとき</b>イベントとネットの一覧は、iCloud同期をオンにしていれば両方にそろいます。どれを選ぶかは端末ごとなので、両方で売るときはそれぞれで選んでください。売上入力モードの「売上を記録」でも、選んでいるイベント・ネットが付きます。両方の端末を新しい版に更新してからお使いください。</div>
 
   <h3>イベント別・ネット別の売上を見る・付け直す</h3>
+  <p>売上履歴の月の売上の欄と、日付を選んだときの合計の下には、店舗・イベント・ネットそれぞれの金額（内訳）も出ます。</p>
   <figure class="shot">
     <div class="shot-frame">
       <img src="manual/img/history_event.jpg" width="1770" height="1230" alt="売上履歴の「イベント別」" loading="lazy" decoding="async">
       <span class="mark tap" style="left:75.88%;top:11.21%;width:22.68%;height:5.85%"><b>1</b></span>
       <span class="mark tap" style="left:2.71%;top:33.06%;width:45.59%;height:10.12%"><b>2</b></span>
       <span class="mark look" style="left:51.69%;top:24.16%;width:45.59%;height:8.29%"><b>3</b></span>
-      <span class="mark tap" style="left:77.63%;top:38.91%;width:13.42%;height:5.61%"><b>4</b></span>
+      <span class="mark tap" style="left:71.56%;top:38.91%;width:19.49%;height:5.61%"><b>4</b></span>
     </div>
     <figcaption>売上履歴の「イベント別」</figcaption>
   </figure>
@@ -430,9 +432,9 @@
     <li><span class="n tap">1</span><div><b>日付別／イベント別／ネット別</b>「イベント別」にすると、イベントごとの売上の合計・件数・日付が並びます。「ネット別」では、ネットの種類ごとに並びます。</div></li>
     <li><span class="n tap">2</span><div><b>イベント</b>押すと、右側にそのイベントの会計が日付ごとに出ます。</div></li>
     <li><span class="n look">3</span><div><b>イベントの集計</b>期間、会計の件数、合計、税率ごとの金額です。</div></li>
-    <li><span class="n tap">4</span><div><b>イベント・ネット（付け直し）</b>選び忘れて会計したときや、まちがえたときに押します。会計をほかのイベントやネットに移したり、「なし」にしたりできます。日付別の画面からも付け直せます。</div></li>
+    <li><span class="n tap">4</span><div><b>店舗・イベント・ネット（付け直し）</b>会計ごとに「店舗」「イベント・○○」「ネット・○○」のどれかが出ています。選び忘れて会計したときや、まちがえたときに押すと、店舗・イベント・ネットを付け替えられます。日付別の画面からも付け直せます。</div></li>
   </ol>
-  <div class="note"><b>freeeへの書き出しは変わりません</b>freee用CSVは、これまでどおり日ごとにまとめて書き出します。イベントやネットを付けたり付け直したりしても、freee側の金額は変わりません。明細CSVには「イベント」と「ネット」の列が付きます。</div>
+  <div class="note"><b>freeeへの書き出しは変わりません</b>freee用CSVは、これまでどおり日ごとにまとめて書き出します。イベントやネットを付けたり付け直したりしても、freee側の金額は変わりません。明細CSVには「販売先」（店舗・イベント・ネット）と「イベント」「ネット」の列が付きます。</div>
 </section>
 
 <section id="graph">
@@ -440,13 +442,13 @@
   <p>下のタブの「グラフ」を押すと、期間を指定して、カテゴリーごとの売上の比率と金額を円グラフで見られます。最初は「今月1日〜今日」が表示されます。金額はすべて税込です。</p>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/graph.jpg" width="1770" height="1647" alt="グラフ画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:6.01%;top:7.74%;width:34.49%;height:5.28%"><b>1</b></span>
-      <span class="mark look" style="left:2.71%;top:13.02%;width:94.58%;height:3.28%"><b>2</b></span>
-      <span class="mark tap" style="left:10.68%;top:23.51%;width:29.66%;height:29.24%"><b>3</b></span>
-      <span class="mark tap" style="left:2.71%;top:60.0%;width:45.59%;height:5.56%"><b>4</b></span>
-      <span class="mark look" style="left:51.69%;top:23.51%;width:45.59%;height:45.73%"><b>5</b></span>
-      <span class="mark look" style="left:51.69%;top:73.06%;width:45.59%;height:21.13%"><b>6</b></span>
+      <img src="manual/img/graph.jpg" width="1770" height="1605" alt="グラフ画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:6.01%;top:7.94%;width:34.49%;height:5.42%"><b>1</b></span>
+      <span class="mark look" style="left:2.71%;top:13.36%;width:94.58%;height:3.36%"><b>2</b></span>
+      <span class="mark tap" style="left:10.68%;top:24.13%;width:29.66%;height:30.01%"><b>3</b></span>
+      <span class="mark tap" style="left:2.71%;top:61.57%;width:45.59%;height:5.7%"><b>4</b></span>
+      <span class="mark look" style="left:51.69%;top:24.13%;width:45.59%;height:46.92%"><b>5</b></span>
+      <span class="mark look" style="left:51.69%;top:74.98%;width:45.59%;height:21.68%"><b>6</b></span>
     </div>
     <figcaption>グラフ画面</figcaption>
   </figure>
@@ -763,7 +765,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.11.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.11.1）</p>
 
 </div>
 <script>

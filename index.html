@@ -111,7 +111,8 @@
             <h2>カート</h2>
             <!-- イベント（2026-12-15 v1.8.0 追加）。押すとイベントを選べる。選んでいる間の会計は、そのイベントの売上になる -->
             <!-- 2026-12-20 v1.11.0: ネットも選べるようにした（ラベルは選んだ種類に合わせて変わる） -->
-            <button id="btn-event" type="button" class="event-chip"><span id="event-chip-label" class="event-chip-label">イベント・ネット</span><span id="event-chip-name" class="event-chip-name">なし</span></button>
+            <!-- 2026-12-20 v1.11.1: 何も選んでいなければ「店舗」と出す（店舗・イベント・ネットの3つのどれで売っているか） -->
+            <button id="btn-event" type="button" class="event-chip"><span id="event-chip-label" class="event-chip-label">売上</span><span id="event-chip-name" class="event-chip-name">店舗</span><i class="event-chip-caret" aria-hidden="true">▾</i></button>
             <button id="btn-clear-cart" class="btn ghost danger small" disabled>すべて取り消す</button>
           </div>
           <ul id="cart-list" class="cart-list"></ul>
@@ -558,7 +559,8 @@
         <span></span>
       </div>
       <p id="event-sheet-note" class="muted event-sheet-note"></p>
-      <!-- 「なし」（ふだんの売上） -->
+      <!-- 店舗（ふだんのお店の売上。2026-12-20 v1.11.1:「なし」から「店舗」に） -->
+      <h3 class="event-section-title store">店舗</h3>
       <ul id="event-none" class="event-list"></ul>
       <h3 class="event-section-title">イベント</h3>
       <div class="inline-form event-add">

@@ -16,7 +16,7 @@ import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExp
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents, kindOf, saleKind, KIND_LABEL } from './events.js';
 
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.11.1';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -592,7 +592,7 @@ function summarizeMonth(ym) {
     for (const l of s.lines) byRate[l.taxRate] = (byRate[l.taxRate] || 0) + l.unitPrice * l.quantity;
   }
   const notExported = [...days.values()].filter((d) => exportStatus(d).cls !== 'done').length;
-  return { ym, days, total, count: sales.length, dayCount: days.size, byRate, notExported };
+  return { ym, days, sales, total, count: sales.length, dayCount: days.size, byRate, notExported };
 }
 
 function renderMonthCard(m) {
@@ -621,6 +621,7 @@ function renderMonthCard(m) {
       ${m.dayCount ? `<span>1日平均 ${yen(avg)}</span>` : ''}
     </div>
     ${m.total ? `<div class="month-stats"><span>10%対象 ${yen(m.byRate[10] || 0)}</span>${m.byRate[8] ? `<span>8%対象 ${yen(m.byRate[8])}</span>` : ''}</div>` : ''}
+    ${m.total ? `<div class="channel-summary">${channelSummaryHtml(channelTotals(m.sales), true)}</div>` : ''}
     ${compare ? `<div class="month-compare">${compare}</div>` : ''}
     ${m.notExported ? `<div class="month-warn">freee用CSVに書き出していない（または書き出し後に変更のある）日が ${m.notExported}日 あります</div>` : ''}`;
 }
@@ -833,20 +834,42 @@ function renderDayDetail() {
       ${day.byRate[8] ? `<span>8%対象 ${yen(day.byRate[8])}</span>` : ''}
       <span class="badge ${st.cls}">${st.label}</span>
     </div>
+    ${(() => {
+      // イベント・ネットの売上がある日は、店舗・イベント・ネットの内訳も出す（2026-12-20 v1.11.1）
+      const t = channelTotals(day.sales);
+      return t.event || t.net ? `<div class="channel-summary">${channelSummaryHtml(t)}</div>` : '';
+    })()}
     ${warn}
     ${day.sales.map(saleCardHtml).join('')}`;
+}
+
+/** 店舗・イベント・ネットごとの合計（2026-12-20 v1.11.1） */
+function channelTotals(sales) {
+  const t = { store: 0, event: 0, net: 0 };
+  for (const s of sales) t[saleKind(state.events, s.event) || 'store'] += s.total;
+  return t;
+}
+
+/** 「店舗 ¥… イベント ¥… ネット ¥…」の表示（all: 0円の項目も出す） */
+function channelSummaryHtml(t, all = false) {
+  return [['store', '店舗'], ['event', 'イベント'], ['net', 'ネット']]
+    .filter(([k]) => all || t[k])
+    .map(([k, label]) => `<span class="ch ${k}"><i></i>${label} ${yen(t[k])}</span>`)
+    .join('');
 }
 
 /** 会計1件の表示（日付別・イベント別で共通） */
 function saleCardHtml(s) {
   const ev = eventName(state.events, s.event);
-  const kind = saleKind(state.events, s.event);
+  const kind = saleKind(state.events, s.event) || 'store';
+  // 2026-12-20 v1.11.1: 店舗の売上にも「店舗」と出し、店舗・イベント・ネットのどれかがひと目で分かるようにする。押すと付け替えられる
+  const channel = kind === 'store' ? '店舗' : `${KIND_LABEL[kind]}・${ev}`;
   return `
       <div class="sale-card">
         <div class="sale-head">
-          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}${ev ? `<span class="badge ${kind}">${kind === 'net' ? 'ネット・' : ''}${escapeHtml(ev)}</span>` : ''}</span>
+          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}</span>
           <span class="sale-actions">
-            <button type="button" class="btn small ghost" data-sale-event="${escapeHtml(s.id)}">イベント・ネット</button>
+            <button type="button" class="channel-pill ${kind}" data-sale-event="${escapeHtml(s.id)}" title="店舗・イベント・ネットを変える"><span>${escapeHtml(channel)}</span><i aria-hidden="true">▾</i></button>
             <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
           </span>
         </div>
@@ -897,8 +920,9 @@ function renderEventChip() {
   btn.classList.toggle('net', kind === 'net'); // ネットは色を変えて、イベントと見分けやすくする（2026-12-20 v1.11.0）
   // 前の日に選んだまま：終わったイベントを選んだままにしていないか気づけるように、選んだ日も出す
   btn.classList.toggle('stale', !!since);
-  $('#event-chip-label').textContent = ev ? KIND_LABEL[kind] : 'イベント・ネット';
-  $('#event-chip-name').textContent = ev ? `${ev.name}${since ? `（${shortDay(since)}から）` : ''}` : 'なし';
+  // 2026-12-20 v1.11.1: 何も選んでいないときは「店舗」（ふだんのお店の売上）と出す
+  $('#event-chip-label').textContent = ev ? KIND_LABEL[kind] : '売上';
+  $('#event-chip-name').textContent = ev ? `${ev.name}${since ? `（${shortDay(since)}から）` : ''}` : '店舗';
 }
 
 function openEventPicker(mode, saleId = null) {
@@ -921,15 +945,15 @@ function renderEventPicker() {
     return;
   }
   const selectedId = mode === 'sale' ? sale.event?.id || '' : activeEvent()?.id || '';
-  $('#event-sheet-title').textContent = mode === 'sale' ? 'この会計のイベント・ネット' : 'イベント・ネットを選ぶ';
+  $('#event-sheet-title').textContent = mode === 'sale' ? 'この会計は店舗・イベント・ネットのどれ？' : '店舗・イベント・ネットを選ぶ';
   $('#event-sheet-note').textContent =
     mode === 'sale'
-      ? `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を、どのイベント・ネットの売上にするか選びます。`
-      : 'イベントやネットを選ぶと、選んでいる間の会計がその売上になります。イベントが終わったときや、ネットの分を入れ終わったときは、「なし」に戻してください。';
+      ? `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を、店舗・イベント・ネットのどの売上にするか選びます。`
+      : 'イベントやネットを選ぶと、選んでいる間の会計がその売上になります。イベントが終わったときや、ネットの分を入れ終わったときは、「店舗」に戻してください。';
   const sums = summarizeByEvent(state.sales, state.events);
   const chosen = '<span class="badge done">選択中</span>';
   $('#event-none').innerHTML = `<li class="${selectedId ? '' : 'selected'}">
-      <button type="button" class="event-pick" data-pick=""><span class="name">なし（ふだんの売上）</span><span class="sub">${mode === 'sale' ? 'イベント・ネットを外す' : 'イベントでもネットでもない売上として記録'}</span>${selectedId ? '' : chosen}</button>
+      <button type="button" class="event-pick" data-pick=""><span class="name">店舗</span><span class="sub">イベントでもネットでもない、ふだんのお店の売上</span>${selectedId ? '' : chosen}</button>
     </li>`;
   const rowsOf = (kind) => {
     const list = sortEvents(state.events.filter((e) => kindOf(e) === kind));
@@ -971,7 +995,7 @@ async function onPickEvent(id) {
   renderEventChip();
   closeEventPicker();
   log(`イベント・ネットの選択 ${ev ? kindOf(ev) : 'なし'}`);
-  toast(ev ? `${eventCall(ev)}の売上として記録します` : 'イベント・ネットなしに戻しました');
+  toast(ev ? `${eventCall(ev)}の売上として記録します` : '店舗の売上に戻しました');
 }
 
 /** 会計のイベント・ネットを付け直す（ev が null なら外す） */
@@ -988,7 +1012,7 @@ async function setSaleEvent(saleId, ev) {
     sync.enqueueSale(updated).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
     log(`会計のイベント・ネットを付け直し day=${sale.dayKey} ${ev ? kindOf(ev) : 'なし'}`);
     renderHistory();
-    toast(ev ? `${eventCall(ev)}の売上にしました` : 'イベント・ネットを外しました');
+    toast(ev ? `${eventCall(ev)}の売上にしました` : '店舗の売上にしました');
   } catch (e) {
     logError('会計のイベント・ネットの付け直しに失敗', e);
     alert(`付け直せませんでした。\n${e?.message || e}`);
@@ -1084,7 +1108,7 @@ function renderEventHistory(kind = 'event') {
           </button></li>`,
         )
         .join('')
-    : `<li class="empty muted">まだ${KIND_LABEL[kind]}がありません。お会計画面のカートの上にある「イベント・ネット」から作れます。</li>`;
+    : `<li class="empty muted">まだ${KIND_LABEL[kind]}がありません。お会計画面のカートの上にある「店舗」のボタンから作れます。</li>`;
   renderEventDetail(kind);
 }
 
@@ -2131,7 +2155,7 @@ async function init() {
   const ev = activeEvent();
   if (ev && state.currentEvent.since && state.currentEvent.since < dayKey()) {
     // 終わったイベントを選んだままにして、ふだんの売上がイベントに入らないように知らせる（2026-12-15 v1.8.0）
-    toast(`${kindOf(ev) === 'net' ? 'ネット' : 'イベント'}「${ev.name}」を選んだままです。終わっていれば「イベント・ネット」から「なし」に戻してください`);
+    toast(`${kindOf(ev) === 'net' ? 'ネット' : 'イベント'}「${ev.name}」を選んだままです。終わっていれば、カートの上のボタンから「店舗」に戻してください`);
   }
   requestPersistentStorage();
   log(`起動 version=${APP_VERSION} sales=${state.sales.length}`);
