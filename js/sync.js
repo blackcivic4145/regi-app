@@ -551,7 +551,8 @@ function applyRemote(r, local, w, changes, init) {
         local.outbox.delete(name);
       }
       const updated = { ...mine, eventAt: remoteAt };
-      if (remote.event && typeof remote.event.id === 'string') updated.event = { id: remote.event.id, name: String(remote.event.name || '') };
+      // 2026-12-20 v1.11.0: ネットの種類（kind）も受け取る
+      if (remote.event && typeof remote.event.id === 'string') updated.event = { id: remote.event.id, name: String(remote.event.name || ''), ...(remote.event.kind === 'net' ? { kind: 'net' } : {}) };
       else delete updated.event;
       w.salesPut.push(updated);
       local.sales.set(key, updated);

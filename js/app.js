@@ -14,9 +14,9 @@ import * as sync from './sync.js';
 // 経費（2026-12-13 v1.6.0 追加）
 import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExpenseExport, onExpensesSynced, refreshExpenseDate } from './expenses.js';
 // イベント（2026-12-15 v1.8.0 追加）
-import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents } from './events.js';
+import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents, kindOf, saleKind, KIND_LABEL } from './events.js';
 
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.11.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -37,7 +37,7 @@ const state = {
   // イベント（2026-12-15 v1.8.0 追加）
   events: loadEvents(), // [{ id, name, createdAt }]
   currentEvent: loadCurrentEvent(), // この端末で今選んでいるイベント { id, since } または null
-  historyView: 'day', // 売上履歴の表示 'day'（日付別）／'event'（イベント別）
+  historyView: 'day', // 売上履歴の表示 'day'（日付別）／'event'（イベント別）／'net'（ネット別、2026-12-20 v1.11.0）
   historyMonth: dayKey().slice(0, 7), // 売上履歴で見ている月 'YYYY-MM'（2026-12-19 v1.9.0）
   selectedEvent: null,
   eventPicker: { mode: 'register', saleId: null }, // イベントの選択画面を開いた目的（'register' 今のイベント／'sale' 会計の付け直し）
@@ -529,8 +529,8 @@ function renderHistory() {
   // 日付別とイベント別の切り替え（2026-12-15 v1.8.0）
   for (const b of $$('#history-view button')) b.classList.toggle('on', b.dataset.view === state.historyView);
   $('#month-panel').hidden = state.historyView !== 'day'; // 月の売上とカレンダーは日付別のときだけ
-  if (state.historyView === 'event') {
-    renderEventHistory();
+  if (state.historyView !== 'day') {
+    renderEventHistory(state.historyView);
     return;
   }
   $('#history-list-title').textContent = '日別の売上';
@@ -840,12 +840,13 @@ function renderDayDetail() {
 /** 会計1件の表示（日付別・イベント別で共通） */
 function saleCardHtml(s) {
   const ev = eventName(state.events, s.event);
+  const kind = saleKind(state.events, s.event);
   return `
       <div class="sale-card">
         <div class="sale-head">
-          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}${ev ? `<span class="badge event">${escapeHtml(ev)}</span>` : ''}</span>
+          <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}${ev ? `<span class="badge ${kind}">${kind === 'net' ? 'ネット・' : ''}${escapeHtml(ev)}</span>` : ''}</span>
           <span class="sale-actions">
-            <button type="button" class="btn small ghost" data-sale-event="${escapeHtml(s.id)}">イベント</button>
+            <button type="button" class="btn small ghost" data-sale-event="${escapeHtml(s.id)}">イベント・ネット</button>
             <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
           </span>
         </div>
@@ -869,10 +870,10 @@ function activeEvent() {
   return (state.currentEvent && state.events.find((e) => e.id === state.currentEvent.id)) || null;
 }
 
-/** 会計に付けるイベントの項目（イベントを選んでいなければ何も付けない） */
+/** 会計に付けるイベント・ネットの項目（選んでいなければ何も付けない） */
 function currentEventField() {
   const ev = activeEvent();
-  return ev ? { event: { id: ev.id, name: ev.name } } : {};
+  return ev ? { event: { id: ev.id, name: ev.name, ...(kindOf(ev) === 'net' ? { kind: 'net' } : {}) } } : {};
 }
 
 /** "12/14" または "12/14〜12/15" */
@@ -881,25 +882,29 @@ function periodLabel(g) {
   return g.from === g.to ? shortDay(g.from) : `${shortDay(g.from)}〜${shortDay(g.to)}`;
 }
 
-/** お会計画面のカートの上の「イベント」の表示 */
+/** お会計画面のカートの上の「イベント・ネット」の表示 */
 function renderEventChip() {
   if (state.currentEvent && !activeEvent()) {
-    // ほかの端末などでイベントが削除された
+    // ほかの端末などで削除された
     state.currentEvent = null;
     saveCurrentEvent(null);
   }
   const ev = activeEvent();
+  const kind = ev ? kindOf(ev) : '';
   const since = ev && state.currentEvent.since && state.currentEvent.since < dayKey() ? state.currentEvent.since : '';
   const btn = $('#btn-event');
   btn.classList.toggle('on', !!ev);
+  btn.classList.toggle('net', kind === 'net'); // ネットは色を変えて、イベントと見分けやすくする（2026-12-20 v1.11.0）
   // 前の日に選んだまま：終わったイベントを選んだままにしていないか気づけるように、選んだ日も出す
   btn.classList.toggle('stale', !!since);
+  $('#event-chip-label').textContent = ev ? KIND_LABEL[kind] : 'イベント・ネット';
   $('#event-chip-name').textContent = ev ? `${ev.name}${since ? `（${shortDay(since)}から）` : ''}` : 'なし';
 }
 
 function openEventPicker(mode, saleId = null) {
   state.eventPicker = { mode, saleId };
   $('#event-new-name').value = '';
+  $('#net-new-name').value = '';
   renderEventPicker();
   $('#modal-event').hidden = false;
 }
@@ -916,29 +921,41 @@ function renderEventPicker() {
     return;
   }
   const selectedId = mode === 'sale' ? sale.event?.id || '' : activeEvent()?.id || '';
-  $('#event-sheet-title').textContent = mode === 'sale' ? 'この会計のイベント' : 'イベントを選ぶ';
+  $('#event-sheet-title').textContent = mode === 'sale' ? 'この会計のイベント・ネット' : 'イベント・ネットを選ぶ';
   $('#event-sheet-note').textContent =
     mode === 'sale'
-      ? `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を、どのイベントの売上にするか選びます。`
-      : 'イベントを選ぶと、選んでいる間の会計がそのイベントの売上になります。イベントが終わったら「イベントなし」に戻してください。';
+      ? `${displayDay(sale.dayKey)} ${sale.time} の会計（${yen(sale.total)}）を、どのイベント・ネットの売上にするか選びます。`
+      : 'イベントやネットを選ぶと、選んでいる間の会計がその売上になります。イベントが終わったときや、ネットの分を入れ終わったときは、「なし」に戻してください。';
   const sums = summarizeByEvent(state.sales, state.events);
   const chosen = '<span class="badge done">選択中</span>';
-  const none = `<li class="${selectedId ? '' : 'selected'}">
-      <button type="button" class="event-pick" data-pick=""><span class="name">イベントなし</span><span class="sub">${mode === 'sale' ? 'イベントを外す' : 'ふだんの売上として記録'}</span>${selectedId ? '' : chosen}</button>
+  $('#event-none').innerHTML = `<li class="${selectedId ? '' : 'selected'}">
+      <button type="button" class="event-pick" data-pick=""><span class="name">なし（ふだんの売上）</span><span class="sub">${mode === 'sale' ? 'イベント・ネットを外す' : 'イベントでもネットでもない売上として記録'}</span>${selectedId ? '' : chosen}</button>
     </li>`;
-  const rows = sortEvents(state.events).map((ev) => {
-    const g = sums.get(ev.id);
-    const sub = g.count ? `${g.count}件 ${yen(g.total)}・${periodLabel(g)}` : 'まだ売上なし';
-    const id = escapeHtml(ev.id);
-    return `<li class="${ev.id === selectedId ? 'selected' : ''}">
+  const rowsOf = (kind) => {
+    const list = sortEvents(state.events.filter((e) => kindOf(e) === kind));
+    if (!list.length) return `<li class="event-empty muted">${kind === 'net' ? 'まだネットの種類がありません。上の欄に名前を入れて「追加」を押してください。' : 'まだイベントがありません。'}</li>`;
+    return list
+      .map((ev) => {
+        const g = sums.get(ev.id);
+        const sub = g.count ? `${g.count}件 ${yen(g.total)}・${periodLabel(g)}` : 'まだ売上なし';
+        const id = escapeHtml(ev.id);
+        return `<li class="${ev.id === selectedId ? 'selected' : ''}">
       <button type="button" class="event-pick" data-pick="${id}"><span class="name">${escapeHtml(ev.name)}</span><span class="sub">${escapeHtml(sub)}</span>${ev.id === selectedId ? chosen : ''}</button>
       <span class="event-row-actions">
         <button type="button" class="btn small ghost" data-rename="${id}">名前</button>
         <button type="button" class="btn small ghost danger" data-remove="${id}">削除</button>
       </span>
     </li>`;
-  });
-  $('#event-list').innerHTML = none + rows.join('');
+      })
+      .join('');
+  };
+  $('#event-list').innerHTML = rowsOf('event');
+  $('#net-list').innerHTML = rowsOf('net');
+}
+
+/** 「○○」（ネットなら「ネット ○○」）のような呼び方 */
+function eventCall(ev) {
+  return kindOf(ev) === 'net' ? `ネット「${ev.name}」` : `「${ev.name}」`;
 }
 
 async function onPickEvent(id) {
@@ -953,28 +970,28 @@ async function onPickEvent(id) {
   saveCurrentEvent(state.currentEvent);
   renderEventChip();
   closeEventPicker();
-  log(`イベントの選択 ${ev ? 'あり' : 'なし'}`);
-  toast(ev ? `「${ev.name}」の売上として記録します` : 'イベントなしに戻しました');
+  log(`イベント・ネットの選択 ${ev ? kindOf(ev) : 'なし'}`);
+  toast(ev ? `${eventCall(ev)}の売上として記録します` : 'イベント・ネットなしに戻しました');
 }
 
-/** 会計のイベントを付け直す（ev が null なら外す） */
+/** 会計のイベント・ネットを付け直す（ev が null なら外す） */
 async function setSaleEvent(saleId, ev) {
   const sale = state.sales.find((s) => s.id === saleId);
   if (!sale || (sale.event?.id || '') === (ev?.id || '')) return;
   // 付け直した時刻を持たせる（ほかの端末でも付け直したときに、新しいほうを採用するため）
   const updated = { ...sale, eventAt: Date.now() };
-  if (ev) updated.event = { id: ev.id, name: ev.name };
+  if (ev) updated.event = { id: ev.id, name: ev.name, ...(kindOf(ev) === 'net' ? { kind: 'net' } : {}) };
   else delete updated.event;
   try {
     await db.putSale(updated);
     state.sales = state.sales.map((s) => (s.id === saleId ? updated : s));
     sync.enqueueSale(updated).catch((e) => logError('同期の送信待ちに追加できませんでした', e));
-    log(`会計のイベントを付け直し day=${sale.dayKey} ${ev ? 'あり' : 'なし'}`);
+    log(`会計のイベント・ネットを付け直し day=${sale.dayKey} ${ev ? kindOf(ev) : 'なし'}`);
     renderHistory();
-    toast(ev ? `「${ev.name}」の売上にしました` : 'イベントを外しました');
+    toast(ev ? `${eventCall(ev)}の売上にしました` : 'イベント・ネットを外しました');
   } catch (e) {
-    logError('会計のイベントの付け直しに失敗', e);
-    alert(`イベントを付け直せませんでした。\n${e?.message || e}`);
+    logError('会計のイベント・ネットの付け直しに失敗', e);
+    alert(`付け直せませんでした。\n${e?.message || e}`);
   }
 }
 
@@ -984,43 +1001,45 @@ function cleanEventName(raw) {
 
 function commitEvents() {
   saveEvents(state.events);
-  sync.enqueueConfig('events').catch((e) => logError('イベントの同期に失敗', e));
+  sync.enqueueConfig('events').catch((e) => logError('イベント・ネットの同期に失敗', e));
   renderEventChip();
   if (!$('#modal-event').hidden) renderEventPicker();
   if (state.tab === 'history') renderHistory();
 }
 
-/** 新しいイベントを作り、そのまま選ぶ（会計の付け直しのときは、その会計に付ける） */
-function onAddEvent() {
-  const input = $('#event-new-name');
+/** 新しいイベント・ネットの種類を作り、そのまま選ぶ（会計の付け直しのときは、その会計に付ける） */
+function onAddEvent(kind = 'event') {
+  const input = kind === 'net' ? $('#net-new-name') : $('#event-new-name');
   const name = cleanEventName(input.value);
   if (!name) {
-    toast('イベント名を入れてください');
+    toast(kind === 'net' ? 'ネットの種類（お店の名前など）を入れてください' : 'イベント名を入れてください');
     input.focus();
     return;
   }
-  if (state.events.some((e) => e.name === name)) {
-    toast('同じ名前のイベントがあります。日付などを付けて分けてください');
+  // 同じ種類の中で、同じ名前は作らない
+  if (state.events.some((e) => kindOf(e) === kind && e.name === name)) {
+    toast(kind === 'net' ? '同じ名前のネットの種類があります' : '同じ名前のイベントがあります。日付などを付けて分けてください');
     return;
   }
-  const ev = { id: newId(), name, createdAt: new Date().toISOString() };
+  const ev = { id: newId(), name, createdAt: new Date().toISOString(), ...(kind === 'net' ? { kind: 'net' } : {}) };
   state.events = [...state.events, ev];
   input.value = '';
   input.blur();
   commitEvents();
-  log('イベントを追加');
+  log(`${KIND_LABEL[kind]}を追加`);
   onPickEvent(ev.id);
 }
 
 function onRenameEvent(id) {
   const ev = state.events.find((e) => e.id === id);
   if (!ev) return;
-  const raw = prompt('イベントの名前', ev.name);
+  const kind = kindOf(ev);
+  const raw = prompt(kind === 'net' ? 'ネットの種類の名前' : 'イベントの名前', ev.name);
   if (raw === null) return;
   const name = cleanEventName(raw);
   if (!name || name === ev.name) return;
-  if (state.events.some((e) => e.id !== id && e.name === name)) {
-    toast('同じ名前のイベントがあります');
+  if (state.events.some((e) => e.id !== id && kindOf(e) === kind && e.name === name)) {
+    toast('同じ名前があります');
     return;
   }
   state.events = state.events.map((e) => (e.id === id ? { ...e, name } : e));
@@ -1031,10 +1050,12 @@ function onRenameEvent(id) {
 function onRemoveEvent(id) {
   const ev = state.events.find((e) => e.id === id);
   if (!ev) return;
+  const kind = kindOf(ev);
   const g = summarizeByEvent(state.sales, state.events).get(id);
+  const what = kind === 'net' ? `ネット「${ev.name}」` : `イベント「${ev.name}」`;
   const msg = g.count
-    ? `イベント「${ev.name}」を一覧から削除しますか？\n\nこのイベントの会計（${g.count}件 ${yen(g.total)}）は消えません。売上履歴の「イベント別」にもそのまま残ります。`
-    : `イベント「${ev.name}」を削除しますか？`;
+    ? `${what}を一覧から削除しますか？\n\nこの会計（${g.count}件 ${yen(g.total)}）は消えません。売上履歴の「${KIND_LABEL[kind]}別」にもそのまま残ります。`
+    : `${what}を削除しますか？`;
   if (!confirm(msg)) return;
   state.events = state.events.filter((e) => e.id !== id);
   if (state.currentEvent?.id === id) {
@@ -1042,15 +1063,15 @@ function onRemoveEvent(id) {
     saveCurrentEvent(null);
   }
   commitEvents();
-  log('イベントを削除');
-  toast('イベントを削除しました');
+  log(`${KIND_LABEL[kind]}を削除`);
+  toast('削除しました');
 }
 
-/** 売上履歴のイベント別の一覧 */
-function renderEventHistory() {
-  $('#history-list-title').textContent = 'イベント別の売上';
-  const groups = [...summarizeByEvent(state.sales, state.events).values()];
-  // 最後に売れた日が新しい順。まだ売上のないイベント（これからのイベント）は上に
+/** 売上履歴のイベント別・ネット別の一覧（kind: 'event' / 'net'） */
+function renderEventHistory(kind = 'event') {
+  $('#history-list-title').textContent = `${KIND_LABEL[kind]}別の売上`;
+  const groups = [...summarizeByEvent(state.sales, state.events).values()].filter((g) => g.kind === kind);
+  // 最後に売れた日が新しい順。まだ売上のないもの（これからのイベントなど）は上に
   groups.sort((a, b) => (b.to || '9999').localeCompare(a.to || '9999'));
   $('#day-list').innerHTML = groups.length
     ? groups
@@ -1063,24 +1084,25 @@ function renderEventHistory() {
           </button></li>`,
         )
         .join('')
-    : '<li class="empty muted">まだイベントがありません。お会計画面のカートの上にある「イベント」から作れます。</li>';
-  renderEventDetail();
+    : `<li class="empty muted">まだ${KIND_LABEL[kind]}がありません。お会計画面のカートの上にある「イベント・ネット」から作れます。</li>`;
+  renderEventDetail(kind);
 }
 
-function renderEventDetail() {
+function renderEventDetail(kind = 'event') {
   const title = $('#day-detail-title');
   const body = $('#day-detail-body');
-  const g = state.selectedEvent && summarizeByEvent(state.sales, state.events).get(state.selectedEvent);
+  const found = state.selectedEvent && summarizeByEvent(state.sales, state.events).get(state.selectedEvent);
+  const g = found && found.kind === kind ? found : null; // 別の種類を選んでいたら出さない
   if (!g) {
-    title.textContent = 'イベントを選んでください';
+    title.textContent = kind === 'net' ? 'ネットの種類を選んでください' : 'イベントを選んでください';
     body.className = 'muted';
-    body.textContent = '左の一覧からイベントを選ぶと、そのイベントの売上の合計と会計が表示されます。';
+    body.textContent = `左の一覧から選ぶと、その${KIND_LABEL[kind]}の売上の合計と会計が表示されます。`;
     return;
   }
-  title.textContent = g.name;
+  title.textContent = kind === 'net' ? `ネット・${g.name}` : g.name;
   body.className = '';
   if (!g.count) {
-    body.innerHTML = '<p class="muted">このイベントの会計はまだありません。お会計画面でこのイベントを選んでから会計すると、ここに入ります。</p>';
+    body.innerHTML = `<p class="muted">この${KIND_LABEL[kind]}の会計はまだありません。お会計画面でこれを選んでから会計（売上入力）すると、ここに入ります。</p>`;
     return;
   }
   const period = g.from === g.to ? displayDay(g.from) : `${displayDay(g.from)}〜${displayDay(g.to)}`;
@@ -1912,22 +1934,29 @@ function bindEvents() {
   $('#history-view').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-view]');
     if (!b) return;
-    state.historyView = b.dataset.view === 'event' ? 'event' : 'day';
+    state.historyView = ['event', 'net'].includes(b.dataset.view) ? b.dataset.view : 'day';
     renderHistory();
   });
   $('#btn-event').addEventListener('click', () => openEventPicker('register'));
   $('#btn-event-close').addEventListener('click', closeEventPicker);
-  $('#btn-event-add').addEventListener('click', onAddEvent);
+  $('#btn-event-add').addEventListener('click', () => onAddEvent('event'));
   $('#event-new-name').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing) onAddEvent();
+    if (e.key === 'Enter' && !e.isComposing) onAddEvent('event');
   });
-  $('#event-list').addEventListener('click', (e) => {
-    const t = e.target.closest('[data-pick], [data-rename], [data-remove]');
-    if (!t) return;
-    if (t.dataset.rename) onRenameEvent(t.dataset.rename);
-    else if (t.dataset.remove) onRemoveEvent(t.dataset.remove);
-    else onPickEvent(t.dataset.pick);
+  // ネット（2026-12-20 v1.11.0）
+  $('#btn-net-add').addEventListener('click', () => onAddEvent('net'));
+  $('#net-new-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) onAddEvent('net');
   });
+  for (const list of ['#event-none', '#event-list', '#net-list']) {
+    $(list).addEventListener('click', (e) => {
+      const t = e.target.closest('[data-pick], [data-rename], [data-remove]');
+      if (!t) return;
+      if (t.dataset.rename) onRenameEvent(t.dataset.rename);
+      else if (t.dataset.remove) onRemoveEvent(t.dataset.remove);
+      else onPickEvent(t.dataset.pick);
+    });
+  }
 
   $('#btn-build-csv').addEventListener('click', () => {
     const keys = $$('#pending-days input:checked').map((i) => i.value);
@@ -2102,7 +2131,7 @@ async function init() {
   const ev = activeEvent();
   if (ev && state.currentEvent.since && state.currentEvent.since < dayKey()) {
     // 終わったイベントを選んだままにして、ふだんの売上がイベントに入らないように知らせる（2026-12-15 v1.8.0）
-    toast(`イベント「${ev.name}」を選んだままです。終わっていれば「イベント」から「イベントなし」に戻してください`);
+    toast(`${kindOf(ev) === 'net' ? 'ネット' : 'イベント'}「${ev.name}」を選んだままです。終わっていれば「イベント・ネット」から「なし」に戻してください`);
   }
   requestPersistentStorage();
   log(`起動 version=${APP_VERSION} sales=${state.sales.length}`);

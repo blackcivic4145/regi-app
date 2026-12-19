@@ -36,6 +36,8 @@
   --heat-3: #3ca087; --heat-ink-3: #ffffff;
   --heat-4: #0f816a; --heat-ink-4: #ffffff;
   --heat-5: #00624e; --heat-ink-5: #ffffff;
+  /* ネットの色（2026-12-20 v1.11.0）：イベント（緑）と見分けるための青。文字とのコントラストは 4.5:1 以上 */
+  --net: #1d5fb0; --net-ink: #ffffff; --net-soft: #e3eefb; --net-text: #1d5fb0;
 }
 /* ホーム画面から起動したとき：iPad のステータスバー（約24px）が重なっても上部が隠れないようにする（2026-12-13 追加） */
 /* 2026-12-13 v1.3.0: iPhone ではステータスバーの下から画面が始まるため、24px の固定余白は iPad だけにする */
@@ -68,6 +70,7 @@
     --heat-3: #26806a; --heat-ink-3: #f1efe9;
     --heat-4: #5ac8ab; --heat-ink-4: #0d1f1a;
     --heat-5: #90e5cc; --heat-ink-5: #0d1f1a;
+    --net: #5ea3ee; --net-ink: #0b1a2c; --net-soft: #1d2f45; --net-text: #9cc7f5;
   }
 }
 
@@ -910,4 +913,20 @@ button.cal-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1
   .cal-wd-days { font-size: .82rem; }
   .cal-legend { font-size: .9rem; }
   .cal-legend i { width: 22px; height: 15px; }
+}
+
+/* ───────── ネット（2026-12-20 v1.11.0 追加） ─────────
+   理由: ネットで売った分を、イベントと同じように分けて記録・集計する。イベント（緑）と色と文字で見分ける */
+.event-chip.on.net { border-color: var(--net); background: var(--net); color: var(--net-ink); }
+.badge.net { background: var(--net-soft); color: var(--net-text); margin-left: 8px; font-weight: 600; }
+.event-section-title { display: flex; align-items: center; gap: 6px; margin: 16px 0 8px; font-size: 1rem; }
+.event-section-title::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+.event-section-title.net::before { background: var(--net); }
+.event-list li.event-empty { padding: 8px 6px; font-size: .88rem; border-bottom: 0; }
+#event-none { margin-bottom: 4px; }
+/* 狭い画面（幅 360px 以下）：「日付別・イベント別・ネット別」が切れないように詰める・折り返す（2026-12-20 v1.11.0） */
+.history-head { flex-wrap: wrap; row-gap: 6px; }
+@media (max-width: 360px) {
+  .history-head h2 { font-size: 1rem; }
+  #history-view button { padding: 4px 8px; font-size: .85rem; }
 }

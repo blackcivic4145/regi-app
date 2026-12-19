@@ -3,7 +3,7 @@
 //       API やサーバーを使わずにレジの売上を freee へ取り込めるようにするため
 // 変更日: 2026-12-13
 
-import { eventName } from './events.js';
+import { eventName, saleKind } from './events.js';
 import { toCsv, slashDate, jstTimestamp } from './util.js';
 import { kindOf, methodOf, accountFor, walletFor, taxNameFor, isValidExpense } from './expense-model.js';
 
@@ -190,8 +190,8 @@ export function buildDetailCsv(sales, events = []) {
   // 2026-12-13: 大カテゴリー・中カテゴリーの列を追加
   // 2026-12-13 v1.5.0: 売上入力モードの売上が分かるように「入力」の列を追加（お預かり・お釣りは空欄）。
   //                    後から過去の日付で入力した売上もあるので、日付順→記録順に並べる
-  // 2026-12-15 v1.8.0: イベントの列を追加
-  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り', '入力', 'イベント']];
+  // 2026-12-15 v1.8.0: イベントの列を追加／2026-12-20 v1.11.0: ネットの列を追加
+  const rows = [['会計ID', '日付', '時刻', '品名', '大カテゴリー', '中カテゴリー', '単価', '数量', '小計', '税率', '会計合計', 'お預かり', 'お釣り', '入力', 'イベント', 'ネット']];
   const sorted = [...sales].sort((a, b) => a.dayKey.localeCompare(b.dayKey) || a.createdAt.localeCompare(b.createdAt));
   for (const sale of sorted) {
     sale.lines.forEach((line, i) => {
@@ -211,7 +211,8 @@ export function buildDetailCsv(sales, events = []) {
         i === 0 && sale.mode !== 'entry' ? sale.received : '',
         i === 0 && sale.mode !== 'entry' ? sale.change : '',
         sale.mode === 'entry' ? `売上入力${sale.enteredDay ? `（${slashDate(sale.enteredDay)}に入力）` : ''}` : 'レジ',
-        eventName(events, sale.event),
+        saleKind(events, sale.event) === 'event' ? eventName(events, sale.event) : '',
+        saleKind(events, sale.event) === 'net' ? eventName(events, sale.event) : '',
       ]);
     });
   }

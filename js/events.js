@@ -6,6 +6,11 @@
 //   - 「今どのイベントで売っているか」は端末ごとに保存する（iPhone と iPad で別々に選ぶ）
 //   - 会計には、そのときのイベントの ID と名前を一緒に保存する（あとでイベントの名前を変えたり消したりしても読めるように）
 //     会計のイベントを後から付け直したときは、付け直した時刻（eventAt）も持つ（同期で新しいほうを採用するため）
+//
+// 2026-12-20 v1.11.0: 「ネット」を追加
+//   理由: minne・Creema などネットで売った分も、イベントと同じように分けて集計するため
+//   イベントと同じ一覧に、種類（kind: 'net'）を付けて持つ。kind がないものはイベント（それより前の版のデータもそのまま読める）
+//   会計に付ける項目（event）にも、ネットなら kind: 'net' を付ける
 
 const EVENTS_KEY = 'regi.events';
 const CURRENT_KEY = 'regi.event.current';
@@ -24,12 +29,25 @@ export function saveEvents(list) {
   localStorage.setItem(EVENTS_KEY, JSON.stringify(list));
 }
 
+/** 種類（'event' イベント／'net' ネット） */
+export function kindOf(ev) {
+  return ev?.kind === 'net' ? 'net' : 'event';
+}
+
+export const KIND_LABEL = { event: 'イベント', net: 'ネット' };
+
 /** 使えない内容なら null（同期で届いた内容の確認にも使う） */
 export function normalizeEvents(v) {
   if (!Array.isArray(v)) return null;
   return v
     .filter((e) => e && typeof e.id === 'string' && typeof e.name === 'string' && e.name.trim())
-    .map((e) => ({ id: e.id, name: e.name, createdAt: typeof e.createdAt === 'string' ? e.createdAt : '' }));
+    .map((e) => ({ id: e.id, name: e.name, createdAt: typeof e.createdAt === 'string' ? e.createdAt : '', ...(e.kind === 'net' ? { kind: 'net' } : {}) }));
+}
+
+/** 会計に付いているイベント・ネットの種類（一覧にあれば一覧の種類、なければ会計に残っている種類） */
+export function saleKind(events, ev) {
+  if (!ev || !ev.id) return '';
+  return kindOf(events.find((e) => e.id === ev.id) || ev);
 }
 
 /** 今選んでいるイベント { id, since: 選んだ日 } または null */
@@ -55,16 +73,16 @@ export function eventName(events, ev) {
 
 /**
  * イベントごとの売上の合計・件数
- * @returns {Map<string, { id, name, removed, count, total, byRate, from, to, sales }>}
+ * @returns {Map<string, { id, name, kind, removed, count, total, byRate, from, to, sales }>}
  *   removed: 一覧から消したイベント。並びは一覧の順（新しく作ったものが先）、そのあと一覧にないもの
  */
 export function summarizeByEvent(sales, events) {
   const map = new Map();
-  for (const ev of events) map.set(ev.id, { id: ev.id, name: ev.name, removed: false, count: 0, total: 0, byRate: {}, from: '', to: '', sales: [] });
+  for (const ev of events) map.set(ev.id, { id: ev.id, name: ev.name, kind: kindOf(ev), removed: false, count: 0, total: 0, byRate: {}, from: '', to: '', sales: [] });
   for (const s of sales) {
     const id = s.event?.id;
     if (!id) continue;
-    if (!map.has(id)) map.set(id, { id, name: s.event.name || '（名前なし）', removed: true, count: 0, total: 0, byRate: {}, from: '', to: '', sales: [] });
+    if (!map.has(id)) map.set(id, { id, name: s.event.name || '（名前なし）', kind: kindOf(s.event), removed: true, count: 0, total: 0, byRate: {}, from: '', to: '', sales: [] });
     const g = map.get(id);
     g.count++;
     g.total += s.total;
