@@ -1,0 +1,3284 @@
+{
+  "app": "regi-app",
+  "format": 1,
+  "createdAt": "2026-12-20 00:22:30 JST",
+  "sales": [
+    {
+      "id": "0128ed31-8688-4534-bda7-fb96942a0aa6",
+      "createdAt": "2026-12-19T15:21:44.770Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 1200,
+      "received": 1200,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 1200,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "07680cc5-e4ec-4d09-a529-1ffeea7fc3c5",
+      "createdAt": "2026-12-19T15:22:02.602Z",
+      "dayKey": "2026-12-18",
+      "time": "00:22",
+      "total": 8980,
+      "received": 8980,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 1400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "156e1a67-b481-4720-84aa-1fdf4fc5a221",
+      "createdAt": "2026-12-19T15:22:00.319Z",
+      "dayKey": "2026-11-14",
+      "time": "00:22",
+      "total": 1350,
+      "received": 1350,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "16519227-78b0-46cc-951e-9c84970c50b3",
+      "createdAt": "2026-12-19T15:22:28.897Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4280,
+      "received": 4280,
+      "change": 0,
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "173f4a8d-53ff-470e-adc6-8ddebbbddbe2",
+      "createdAt": "2026-12-19T15:22:24.248Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1340,
+      "received": 1340,
+      "change": 0,
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 1340,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "19f66b2b-66cf-4aef-a925-caa302b61110",
+      "createdAt": "2026-12-19T15:21:52.306Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 3810,
+      "received": 3810,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ジャム",
+          "unitPrice": 2460,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "1b497898-8910-4e62-a880-f3a8ccff7e89",
+      "createdAt": "2026-12-19T15:21:55.634Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 5960,
+      "received": 5960,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 2980,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "245a7b15-b5fb-40ae-8582-2368406b850e",
+      "createdAt": "2026-12-19T15:21:51.737Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 3300,
+      "received": 3300,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 260,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "249c0ea1-dec9-4719-ab8f-c950d9c67a84",
+      "createdAt": "2026-12-19T15:22:14.752Z",
+      "dayKey": "2026-11-15",
+      "time": "00:22",
+      "total": 4500,
+      "received": 4500,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "25835b1f-ec1c-4106-a81c-d55065b87e9d",
+      "createdAt": "2026-12-19T15:22:24.681Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1940,
+      "received": 5000,
+      "change": 3060,
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "2fe2e129-b166-4fba-b7ef-6d6f6c39e24a",
+      "createdAt": "2026-12-19T15:22:06.784Z",
+      "dayKey": "2026-12-09",
+      "time": "00:22",
+      "total": 3540,
+      "received": 3540,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 3540,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "30cf525d-4325-4a86-881b-8c48bfe88bc3",
+      "createdAt": "2026-12-19T15:21:47.204Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 10800,
+      "received": 10800,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 6,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "314b53c0-6b70-4cd1-8226-340832d6cb9d",
+      "createdAt": "2026-12-19T15:22:02.052Z",
+      "dayKey": "2026-12-11",
+      "time": "00:22",
+      "total": 8700,
+      "received": 8700,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "32cc5c36-f3db-442d-91bc-02fd9642332a",
+      "createdAt": "2026-12-19T15:22:06.335Z",
+      "dayKey": "2026-12-05",
+      "time": "00:22",
+      "total": 1430,
+      "received": 1430,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 1160,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "送料",
+          "unitPrice": 270,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "3560f320-880c-4c7e-bbed-b73e3f60058f",
+      "createdAt": "2026-12-19T15:22:01.669Z",
+      "dayKey": "2026-12-05",
+      "time": "00:22",
+      "total": 6440,
+      "received": 6440,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 2320,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "37c57c1c-3799-4be1-8051-94992372b8ab",
+      "createdAt": "2026-12-19T15:22:03.269Z",
+      "dayKey": "2026-12-17",
+      "time": "00:22",
+      "total": 7910,
+      "received": 7910,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3880,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 4030,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "38c99166-d662-4d41-a3d7-2ad20c33f726",
+      "createdAt": "2026-12-19T15:21:53.536Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 7520,
+      "received": 7520,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 1510,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "3b31123d-c519-4ce9-8b95-264a40c32918",
+      "createdAt": "2026-12-19T15:21:45.804Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 1800,
+      "received": 1800,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 4,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "3e50dfe8-c3f8-431a-9fe1-f67dfa554de5",
+      "createdAt": "2026-12-19T15:22:22.917Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1640,
+      "received": 1640,
+      "change": 0,
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 1640,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "3f144cd8-337f-417c-ac7b-7324c7656828",
+      "createdAt": "2026-12-19T15:21:48.285Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 5330,
+      "received": 5330,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 3530,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "3f45d095-4cec-4bac-8f50-b74abe7ede82",
+      "createdAt": "2026-12-19T15:22:08.736Z",
+      "dayKey": "2026-11-11",
+      "time": "00:22",
+      "total": 8580,
+      "received": 8580,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3890,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "40bf424e-4346-4221-9fd7-ef7e515c86bf",
+      "createdAt": "2026-12-19T15:21:51.201Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 1140,
+      "received": 1140,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "41d33167-be83-4d3c-831d-d8a05741815b",
+      "createdAt": "2026-12-19T15:21:47.754Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 3440,
+      "received": 3440,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 1720,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "429dd2c4-ee36-4064-9c1e-9264e20c9909",
+      "createdAt": "2026-12-19T15:22:20.582Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 2400,
+      "received": 3000,
+      "change": 600,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "460d0090-9307-40f2-8d5a-b68e7963473f",
+      "createdAt": "2026-12-19T15:22:19.349Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4230,
+      "received": 10000,
+      "change": 5770,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 4230,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "46ae3d31-90d8-49b4-a13d-fa4a79b765ee",
+      "createdAt": "2026-12-19T15:21:53.803Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 450,
+      "received": 450,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "4c70025a-1d91-4d4b-b6b3-7f712771b535",
+      "createdAt": "2026-12-19T15:22:04.518Z",
+      "dayKey": "2026-11-02",
+      "time": "00:22",
+      "total": 5360,
+      "received": 5360,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 4110,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "52e2ed9c-1d2e-4771-99fa-0cf992d27ec3",
+      "createdAt": "2026-12-19T15:22:26.564Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 11480,
+      "received": 11480,
+      "change": 0,
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3640,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "53b94857-3653-43d4-8bd5-3e4ea9c6fcf7",
+      "createdAt": "2026-12-19T15:22:25.147Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4040,
+      "received": 5000,
+      "change": 960,
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 4040,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "55953403-2618-4b50-a300-0111daacaf54",
+      "createdAt": "2026-12-19T15:22:22.065Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 800,
+      "received": 10000,
+      "change": 9200,
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "5d16bd06-1477-439c-860d-675ea28af3a5",
+      "createdAt": "2026-12-19T15:22:05.385Z",
+      "dayKey": "2026-11-14",
+      "time": "00:22",
+      "total": 2950,
+      "received": 2950,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 2950,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "5e8fdc4b-4516-4966-9020-367a2ac8dc59",
+      "createdAt": "2026-12-19T15:22:28.581Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 6450,
+      "received": 6450,
+      "change": 0,
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 4,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "5fce1406-13a7-4ceb-b13e-8f651b0c9948",
+      "createdAt": "2026-12-19T15:22:17.132Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4200,
+      "received": 5000,
+      "change": 800,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "6020e123-032c-4c5e-9434-c8c507517d1b",
+      "createdAt": "2026-12-19T15:22:17.649Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 980,
+      "received": 1000,
+      "change": 20,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 980,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "608960a6-0991-40bc-8878-38e571e09147",
+      "createdAt": "2026-12-19T15:22:22.449Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 660,
+      "received": 660,
+      "change": 0,
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 660,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "610933bb-f3d6-451d-9c0a-35fb12fce1d8",
+      "createdAt": "2026-12-19T15:22:07.786Z",
+      "dayKey": "2026-12-15",
+      "time": "00:22",
+      "total": 2130,
+      "received": 2130,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 330,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 4,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "67b403b7-2582-49b2-adb0-821196179e9b",
+      "createdAt": "2026-12-19T15:22:14.436Z",
+      "dayKey": "2026-12-09",
+      "time": "00:22",
+      "total": 450,
+      "received": 450,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "6993d0c6-ae6c-429b-8710-e52b37bcdaae",
+      "createdAt": "2026-12-19T15:22:07.135Z",
+      "dayKey": "2026-11-18",
+      "time": "00:22",
+      "total": 3150,
+      "received": 3150,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "6ce72166-175d-4ed0-8031-aa252fe1ecb5",
+      "createdAt": "2026-12-19T15:22:27.148Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 10200,
+      "received": 10200,
+      "change": 0,
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "6d5a68ba-895e-43b0-be42-e26bc5f6791e",
+      "createdAt": "2026-12-19T15:22:13.353Z",
+      "dayKey": "2026-11-11",
+      "time": "00:22",
+      "total": 3130,
+      "received": 3130,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 3130,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "6fb91c61-46db-403e-aaaf-fa21f5eeb8b7",
+      "createdAt": "2026-12-19T15:21:59.190Z",
+      "dayKey": "2026-11-05",
+      "time": "00:21",
+      "total": 9380,
+      "received": 9380,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 4130,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "6fd2c6f4-6535-4032-91ab-a3d22e43b35e",
+      "createdAt": "2026-12-19T15:22:00.020Z",
+      "dayKey": "2026-11-03",
+      "time": "00:22",
+      "total": 4200,
+      "received": 4200,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "74778524-786c-4827-b0d3-8a5b49e13dea",
+      "createdAt": "2026-12-19T15:21:54.136Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 1140,
+      "received": 1140,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "7537a9b2-33a7-4528-8977-a8aaf98f44d9",
+      "createdAt": "2026-12-19T15:22:09.886Z",
+      "dayKey": "2026-12-13",
+      "time": "00:22",
+      "total": 2340,
+      "received": 2340,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 990,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "755f3ec7-28bb-470e-a17d-d74c12a57171",
+      "createdAt": "2026-12-19T15:22:23.313Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 7200,
+      "received": 10000,
+      "change": 2800,
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "76df75b8-11dc-4e45-a9ad-7d9450e6eedc",
+      "createdAt": "2026-12-19T15:21:46.753Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 9050,
+      "received": 9050,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 2630,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ジャム",
+          "unitPrice": 2310,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "7c39d799-43dc-433c-b218-cdc2caa26eff",
+      "createdAt": "2026-12-19T15:21:54.703Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 7250,
+      "received": 7250,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 2750,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "7e022b54-aaa4-459f-b89e-01e7eebfdf16",
+      "createdAt": "2026-12-19T15:22:12.051Z",
+      "dayKey": "2026-12-05",
+      "time": "00:22",
+      "total": 1080,
+      "received": 1080,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 540,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "7e45efbb-ac42-40c8-8a55-9315ef3584a4",
+      "createdAt": "2026-12-19T15:22:10.168Z",
+      "dayKey": "2026-12-01",
+      "time": "00:22",
+      "total": 1600,
+      "received": 1600,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "8036a8cd-af6b-4fdd-bcbf-8abd47cb6e6c",
+      "createdAt": "2026-12-19T15:22:13.856Z",
+      "dayKey": "2026-12-19",
+      "time": "00:22",
+      "total": 6390,
+      "received": 6390,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "807ab822-b772-4de8-8a93-cba8aabb7833",
+      "createdAt": "2026-12-19T15:21:52.902Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 3600,
+      "received": 3600,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "82d8b1b0-8bfa-4b8d-9a6f-b31f0f46841a",
+      "createdAt": "2026-12-19T15:21:59.652Z",
+      "dayKey": "2026-12-12",
+      "time": "00:21",
+      "total": 2300,
+      "received": 2300,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "844897e5-2622-43a9-a145-75504bf12b16",
+      "createdAt": "2026-12-19T15:22:16.117Z",
+      "dayKey": "2026-11-30",
+      "time": "00:22",
+      "total": 2260,
+      "received": 2260,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 2260,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "84a80337-5243-47df-b4bb-8123274e54dd",
+      "createdAt": "2026-12-19T15:22:27.647Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1800,
+      "received": 1800,
+      "change": 0,
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "8844b80e-0e76-4ff0-8e84-9320afd6ea7d",
+      "createdAt": "2026-12-19T15:22:05.717Z",
+      "dayKey": "2026-12-03",
+      "time": "00:22",
+      "total": 2630,
+      "received": 2630,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "89eac4fa-9163-429e-adff-4610f3af196a",
+      "createdAt": "2026-12-19T15:22:01.152Z",
+      "dayKey": "2026-12-05",
+      "time": "00:22",
+      "total": 6430,
+      "received": 6430,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+        "name": "Creema",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 4310,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 490,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "8deeb5ba-5ed5-4623-87c9-cda298fefee8",
+      "createdAt": "2026-12-19T15:21:45.120Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 1350,
+      "received": 1350,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "8ead489b-e464-410f-a75a-252a8d28ef5c",
+      "createdAt": "2026-12-19T15:22:20.299Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 450,
+      "received": 1000,
+      "change": 550,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "93669f81-9688-43db-9112-6435f7e5833a",
+      "createdAt": "2026-12-19T15:22:26.063Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 7250,
+      "received": 10000,
+      "change": 2750,
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 4850,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "98c56247-1361-492a-af40-68e4d37922da",
+      "createdAt": "2026-12-19T15:21:52.602Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 3000,
+      "received": 3000,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "9a43e227-3bac-40b6-ae6e-0f61abbd9501",
+      "createdAt": "2026-12-19T15:21:57.837Z",
+      "dayKey": "2026-12-07",
+      "time": "00:21",
+      "total": 5760,
+      "received": 5760,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 3960,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "9d8dde06-73da-45af-bb87-217f225eadd8",
+      "createdAt": "2026-12-19T15:21:56.886Z",
+      "dayKey": "2026-11-18",
+      "time": "00:21",
+      "total": 5300,
+      "received": 5300,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "9f069ef6-8d36-4382-bf1a-c26a381b88e4",
+      "createdAt": "2026-12-19T15:22:27.431Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1500,
+      "received": 5000,
+      "change": 3500,
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "a05d9fc7-2dd2-4dc7-99ef-1546aa11b659",
+      "createdAt": "2026-12-19T15:22:11.601Z",
+      "dayKey": "2026-12-01",
+      "time": "00:22",
+      "total": 3180,
+      "received": 3180,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3180,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "a184d8d7-a99a-44a4-8ee8-bc69520fe3ce",
+      "createdAt": "2026-12-19T15:22:04.018Z",
+      "dayKey": "2026-12-08",
+      "time": "00:22",
+      "total": 6020,
+      "received": 6020,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 3170,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "a7b480d6-21d9-4b83-b441-4f6aeb83723b",
+      "createdAt": "2026-12-19T15:21:58.317Z",
+      "dayKey": "2026-12-16",
+      "time": "00:21",
+      "total": 3220,
+      "received": 3220,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 1420,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "a8b399e9-0767-4ad9-879c-67962fdc48d4",
+      "createdAt": "2026-12-19T15:22:29.550Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4980,
+      "received": 10000,
+      "change": 5020,
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3840,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "ae009a03-6c91-450c-860e-66f89af5e6ba",
+      "createdAt": "2026-12-19T15:21:50.735Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 380,
+      "received": 380,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "aee4509f-aee9-4962-9400-bd9942de3360",
+      "createdAt": "2026-12-19T15:22:18.449Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1060,
+      "received": 2000,
+      "change": 940,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 1060,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "b3a015ce-336e-4a27-afcb-4566e20946e4",
+      "createdAt": "2026-12-19T15:21:56.517Z",
+      "dayKey": "2026-12-03",
+      "time": "00:21",
+      "total": 10260,
+      "received": 10260,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 4730,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "b5d46d14-d80d-4505-b423-bdd6de599f09",
+      "createdAt": "2026-12-19T15:21:45.401Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 2400,
+      "received": 2400,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "b8b133cc-4e69-4134-a520-5f14f3129ff7",
+      "createdAt": "2026-12-19T15:22:12.885Z",
+      "dayKey": "2026-11-27",
+      "time": "00:22",
+      "total": 5180,
+      "received": 5180,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "ba3713bc-7463-4baa-bafc-061c5035815a",
+      "createdAt": "2026-12-19T15:21:49.538Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 14100,
+      "received": 14100,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 3320,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 2530,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "bab8ef4f-3cc2-4a69-be8c-877fc6975b85",
+      "createdAt": "2026-12-19T15:22:19.615Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 760,
+      "received": 760,
+      "change": 0,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "bca958dd-37c4-4dde-8f72-7915b43694d7",
+      "createdAt": "2026-12-19T15:22:09.085Z",
+      "dayKey": "2026-12-14",
+      "time": "00:22",
+      "total": 2330,
+      "received": 2330,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "bed94c14-340b-46e8-b533-d1b85cd22ebc",
+      "createdAt": "2026-12-19T15:22:15.669Z",
+      "dayKey": "2026-11-03",
+      "time": "00:22",
+      "total": 10660,
+      "received": 10660,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3830,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "beecb439-19aa-4f0c-859b-1c7d392886e3",
+      "createdAt": "2026-12-19T15:21:55.867Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 2400,
+      "received": 2400,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "c1a483c0-1b01-43df-8d53-225a9ab513fb",
+      "createdAt": "2026-12-19T15:22:16.452Z",
+      "dayKey": "2026-12-04",
+      "time": "00:22",
+      "total": 3300,
+      "received": 3300,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "c4aba3bb-dcaa-40b1-82a9-05d29890500f",
+      "createdAt": "2026-12-19T15:21:48.736Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 6540,
+      "received": 6540,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 3,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "c52e62e7-5ffa-4b4e-bb6f-f52c971e8847",
+      "createdAt": "2026-12-19T15:22:28.231Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 5080,
+      "received": 5080,
+      "change": 0,
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 4,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "送料",
+          "unitPrice": 3280,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "c6062cb3-763b-40c9-841e-57c811584979",
+      "createdAt": "2026-12-19T15:21:57.353Z",
+      "dayKey": "2026-12-15",
+      "time": "00:21",
+      "total": 3400,
+      "received": 3400,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "ジャム",
+          "unitPrice": 1700,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "c60e5354-2302-4403-b3d5-e28896595fc2",
+      "createdAt": "2026-12-19T15:22:23.848Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4330,
+      "received": 5000,
+      "change": 670,
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 1930,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "ブローチ",
+          "unitPrice": 2400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "c63311bf-ddee-4ab8-b788-be3b8c63da7a",
+      "createdAt": "2026-12-19T15:22:18.881Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 940,
+      "received": 940,
+      "change": 0,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 180,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "c7d06bc7-b1e9-4004-a772-2164190f4575",
+      "createdAt": "2026-12-19T15:22:17.966Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 7200,
+      "received": 7200,
+      "change": 0,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 4,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "ca42eddc-e87c-4608-b479-2e08009eba90",
+      "createdAt": "2026-12-19T15:22:25.480Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 1980,
+      "received": 10000,
+      "change": 8020,
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "cbc44257-cf72-4c5c-bc77-56394f2342cb",
+      "createdAt": "2026-12-19T15:22:12.558Z",
+      "dayKey": "2026-11-13",
+      "time": "00:22",
+      "total": 1480,
+      "received": 1480,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        },
+        {
+          "name": "ジャム",
+          "unitPrice": 720,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "ce0a0ee6-35f6-4f4c-86d8-1f739f2f9ed8",
+      "createdAt": "2026-12-19T15:22:26.841Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 450,
+      "received": 10000,
+      "change": 9550,
+      "lines": [
+        {
+          "name": "クッキー",
+          "unitPrice": 450,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "dc76353e-77d7-449a-96a7-02e5c18c7822",
+      "createdAt": "2026-12-19T15:21:50.485Z",
+      "dayKey": "2026-12-13",
+      "time": "00:21",
+      "total": 10340,
+      "received": 10340,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "f6026967-a158-4ad4-b828-cf4821640820",
+        "name": "クリスマス市 12/13"
+      },
+      "lines": [
+        {
+          "name": "ラッピング",
+          "unitPrice": 1490,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        },
+        {
+          "name": "オーダー品",
+          "unitPrice": 3060,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "送料",
+          "unitPrice": 2730,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "de76eb77-a26c-4c07-a272-ee7bf099540f",
+      "createdAt": "2026-12-19T15:22:21.783Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 4670,
+      "received": 5000,
+      "change": 330,
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 4670,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "e30e429d-642d-4ede-acf1-92a140cbd0cf",
+      "createdAt": "2026-12-19T15:22:11.136Z",
+      "dayKey": "2026-11-14",
+      "time": "00:22",
+      "total": 4590,
+      "received": 4590,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3250,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "送料",
+          "unitPrice": 670,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "e5ca85fe-47b9-4726-b4e6-2d0e33e0ff0f",
+      "createdAt": "2026-12-19T15:22:09.351Z",
+      "dayKey": "2026-11-15",
+      "time": "00:22",
+      "total": 380,
+      "received": 380,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "e7132abf-3063-43bd-89f9-0b0817407973",
+      "createdAt": "2026-12-19T15:21:58.656Z",
+      "dayKey": "2026-11-07",
+      "time": "00:21",
+      "total": 4500,
+      "received": 4500,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+        "name": "BASE",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 3,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "e75f479c-6599-4b2b-89a4-f61524d39a87",
+      "createdAt": "2026-12-19T15:21:55.151Z",
+      "dayKey": "2026-12-06",
+      "time": "00:21",
+      "total": 3640,
+      "received": 3640,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+        "name": "冬マルシェ 12/6"
+      },
+      "lines": [
+        {
+          "name": "送料",
+          "unitPrice": 3640,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "ea55f09c-26ab-45dd-a3eb-fcf7c57f2d34",
+      "createdAt": "2026-12-19T15:22:10.434Z",
+      "dayKey": "2026-11-25",
+      "time": "00:22",
+      "total": 380,
+      "received": 380,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "ec9e568e-065e-4087-9316-e1d311e11173",
+      "createdAt": "2026-12-19T15:22:14.169Z",
+      "dayKey": "2026-11-11",
+      "time": "00:22",
+      "total": 760,
+      "received": 760,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 2,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "eca2f14e-9587-4990-9180-54ce3accffb0",
+      "createdAt": "2026-12-19T15:22:21.098Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 2080,
+      "received": 3000,
+      "change": 920,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "ハンカチ",
+          "unitPrice": 800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "送料",
+          "unitPrice": 1280,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    },
+    {
+      "id": "eeb187fb-6806-4ce0-a6de-c550c401eccc",
+      "createdAt": "2026-12-19T15:22:15.103Z",
+      "dayKey": "2026-12-18",
+      "time": "00:22",
+      "total": 4800,
+      "received": 4800,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 2,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ピアス",
+          "unitPrice": 1800,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        }
+      ]
+    },
+    {
+      "id": "f4f5b97b-c4c5-4770-ac4c-cdd5e1455bc9",
+      "createdAt": "2026-12-19T15:22:08.055Z",
+      "dayKey": "2026-12-04",
+      "time": "00:22",
+      "total": 1500,
+      "received": 1500,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "f7023734-26d1-45e5-b4f0-6a6b1040a01e",
+      "createdAt": "2026-12-19T15:22:04.951Z",
+      "dayKey": "2026-11-19",
+      "time": "00:22",
+      "total": 3780,
+      "received": 3780,
+      "change": 0,
+      "mode": "entry",
+      "enteredDay": "2026-12-20",
+      "event": {
+        "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+        "name": "minne",
+        "kind": "net"
+      },
+      "lines": [
+        {
+          "name": "オーダー品",
+          "unitPrice": 3400,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "937598ae-a086-4309-9484-c3342936ed56",
+          "minorName": "アクセサリー"
+        },
+        {
+          "name": "マフィン",
+          "unitPrice": 380,
+          "quantity": 1,
+          "taxRate": 8,
+          "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+          "majorName": "食品",
+          "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "minorName": "焼き菓子"
+        }
+      ]
+    },
+    {
+      "id": "f7908184-7420-42ee-b147-d7f2e28d39ed",
+      "createdAt": "2026-12-19T15:22:20.015Z",
+      "dayKey": "2026-12-20",
+      "time": "00:22",
+      "total": 2050,
+      "received": 2050,
+      "change": 0,
+      "event": {
+        "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+        "name": "年末フェア 12/20"
+      },
+      "lines": [
+        {
+          "name": "がま口ポーチ",
+          "unitPrice": 1500,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+          "majorName": "雑貨",
+          "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "minorName": "布小物"
+        },
+        {
+          "name": "ラッピング",
+          "unitPrice": 550,
+          "quantity": 1,
+          "taxRate": 10,
+          "majorId": "",
+          "majorName": "",
+          "minorId": "",
+          "minorName": ""
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "settings": {},
+  "presets": [
+    {
+      "id": "1af300e3-42cd-43e8-aa51-2720cbfce663",
+      "name": "ピアス",
+      "price": 1800,
+      "taxRate": 10,
+      "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+      "minorId": "937598ae-a086-4309-9484-c3342936ed56"
+    },
+    {
+      "id": "00c2edbb-9738-4e63-9366-8498e8d8924c",
+      "name": "ブローチ",
+      "price": 2400,
+      "taxRate": 10,
+      "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+      "minorId": "937598ae-a086-4309-9484-c3342936ed56"
+    },
+    {
+      "id": "a9521611-1233-4875-a3b4-4c8a93099533",
+      "name": "がま口ポーチ",
+      "price": 1500,
+      "taxRate": 10,
+      "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+      "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906"
+    },
+    {
+      "id": "12464aac-7203-4291-b052-bd46b45ff59a",
+      "name": "ハンカチ",
+      "price": 800,
+      "taxRate": 10,
+      "majorId": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+      "minorId": "ad458db9-eb42-44e1-aa2a-a9858edb4906"
+    },
+    {
+      "id": "5584d514-47f1-46c5-9b11-9f0cb93f4cd4",
+      "name": "クッキー",
+      "price": 450,
+      "taxRate": 8,
+      "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+      "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c"
+    },
+    {
+      "id": "c3bc1daf-031e-4c80-8ea3-fd5582fa19e1",
+      "name": "マフィン",
+      "price": 380,
+      "taxRate": 8,
+      "majorId": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+      "minorId": "165ea203-3f11-4124-a93f-a3c4a953e55c"
+    }
+  ],
+  "categories": [
+    {
+      "id": "d515a0dc-2d22-450c-bcdb-61b81a6b79fc",
+      "name": "雑貨",
+      "children": [
+        {
+          "id": "937598ae-a086-4309-9484-c3342936ed56",
+          "name": "アクセサリー"
+        },
+        {
+          "id": "ad458db9-eb42-44e1-aa2a-a9858edb4906",
+          "name": "布小物"
+        }
+      ]
+    },
+    {
+      "id": "e017b4f9-2b10-4cb6-8e92-b056371c9a92",
+      "name": "食品",
+      "children": [
+        {
+          "id": "165ea203-3f11-4124-a93f-a3c4a953e55c",
+          "name": "焼き菓子"
+        }
+      ]
+    }
+  ],
+  "expenses": [],
+  "events": [
+    {
+      "id": "33a7078c-ddc6-4b17-9b70-f0f8c0fb083f",
+      "name": "冬マルシェ 12/6",
+      "createdAt": "2026-12-19T15:21:43.003Z"
+    },
+    {
+      "id": "f6026967-a158-4ad4-b828-cf4821640820",
+      "name": "クリスマス市 12/13",
+      "createdAt": "2026-12-19T15:21:43.202Z"
+    },
+    {
+      "id": "3a75dc65-f649-4f60-8d20-58b4b5c59073",
+      "name": "年末フェア 12/20",
+      "createdAt": "2026-12-19T15:21:43.403Z"
+    },
+    {
+      "id": "82a2e22f-f7bb-41d6-bf07-dd58125a1872",
+      "name": "minne",
+      "createdAt": "2026-12-19T15:21:43.626Z",
+      "kind": "net"
+    },
+    {
+      "id": "eb913ae2-2c89-460b-aebd-75f916f99675",
+      "name": "Creema",
+      "createdAt": "2026-12-19T15:21:43.817Z",
+      "kind": "net"
+    },
+    {
+      "id": "c1f98bf2-00f7-44b0-9806-555055050ca9",
+      "name": "BASE",
+      "createdAt": "2026-12-19T15:21:44.000Z",
+      "kind": "net"
+    }
+  ]
+}
