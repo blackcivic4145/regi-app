@@ -955,3 +955,7 @@ button.cal-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1
 .channel-pill { gap: 6px; }
 .channel-pill .ch-kind { flex: none; font-weight: 700; }
 .channel-pill .ch-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+/* 月の売上の見出しが「（今日 / まで）」のように途中で折り返さないようにする。入りきらなければ金額を次の行の右に出す（2026-12-20 v1.11.3） */
+.month-total { flex-wrap: wrap; }
+.month-total span { white-space: nowrap; }
+.month-total b { margin-left: auto; }

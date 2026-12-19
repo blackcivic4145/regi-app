@@ -259,5 +259,7 @@ export function parseBackup(text) {
     presets: Array.isArray(data.presets) ? data.presets : null,
     categories: Array.isArray(data.categories) ? data.categories : null,
     expenses: Array.isArray(data.expenses) ? data.expenses.filter(isValidExpense) : [],
+    // 2026-12-20 v1.11.3: イベント・ネットの一覧も読み込む（これまでは書き出していたのに、読み込むときに落ちていて復元されなかった）
+    events: Array.isArray(data.events) ? data.events : null,
   };
 }
