@@ -282,6 +282,8 @@
           <div class="panel">
             <h2>freee用CSV</h2>
             <p class="muted">まだ書き出していない日の売上を、freee会計の「取引データのインポート」の形式でCSVにします。1日ごと・税率ごとに「収入（決済済み）」の取引になります。</p>
+            <!-- テストの売上が入った日のお知らせ（2026-12-20 v1.12.0） -->
+            <p id="pending-test-warn" class="warn" hidden></p>
             <ul id="pending-days" class="check-list"></ul>
             <div id="csv-warning" class="warn" hidden></div>
             <button id="btn-build-csv" class="btn primary">CSVを作成</button>
@@ -454,6 +456,18 @@
               <select id="preset-minor" aria-label="中カテゴリー"></select>
               <button id="btn-add-preset" class="btn">追加</button>
             </div>
+          </div>
+
+          <!-- 100件のテストデータ（2026-12-20 v1.12.0 追加）。吉武さんから消す指示があるまで残す -->
+          <div class="panel" id="test-data-panel">
+            <h2>テストデータ（100件）</h2>
+            <p class="muted">店舗・イベント・ネットの売上100件のテストです。本番のデータに入れるので、売上履歴・グラフ・書き出しなど実際の画面で確かめられます。商品名・イベント名・ネット名・カテゴリー名の頭に【テスト】が付きます。</p>
+            <div id="test-data-status" class="test-data-status"></div>
+            <div class="inline-form">
+              <button id="btn-test-load" type="button" class="btn primary">100件のテストデータを入れる</button>
+              <button id="btn-test-remove" type="button" class="btn ghost danger" hidden>テストデータを消す</button>
+            </div>
+            <div id="test-data-expected" class="test-data-expected"></div>
           </div>
 
           <div class="panel">

@@ -13,10 +13,12 @@ import { donutSvg, shareTable } from './chart.js';
 import * as sync from './sync.js';
 // 経費（2026-12-13 v1.6.0 追加）
 import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExpenseExport, onExpensesSynced, refreshExpenseDate } from './expenses.js';
+// 100件のテストデータ（2026-12-20 v1.12.0 追加）
+import { TEST_DATA_URL, TEST_TAG, isTestSale, isTestId, convertTestData, mergeById, withoutTest } from './testdata.js';
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents, kindOf, saleKind, KIND_LABEL } from './events.js';
 
-const APP_VERSION = '1.11.3';
+const APP_VERSION = '1.12.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -1182,17 +1184,24 @@ function renderExport() {
   const pending = [...summaries.values()].filter((d) => !state.exports.has(d.dayKey)).sort((a, b) => a.dayKey.localeCompare(b.dayKey));
 
   // 営業中の「今日」は、閉店後に書き出すほうが安全なので最初はチェックを外しておく
+  // 2026-12-20 v1.12.0: テストの売上が入った日も、freee に取り込まないよう最初はチェックを外し「テストあり」と出す
+  const hasTest = (d) => d.sales.some(isTestSale);
   $('#pending-days').innerHTML = pending.length
     ? pending
         .map(
           (d) => `<li><label>
-            <input type="checkbox" value="${d.dayKey}" ${d.dayKey === todayKey ? '' : 'checked'}>
-            <span>${displayDay(d.dayKey)}${d.dayKey === todayKey ? '（今日・営業中）' : ''}　${d.count}件</span>
+            <input type="checkbox" value="${d.dayKey}" ${d.dayKey === todayKey || hasTest(d) ? '' : 'checked'}>
+            <span>${displayDay(d.dayKey)}${d.dayKey === todayKey ? '（今日・営業中）' : ''}　${d.count}件${hasTest(d) ? ' <span class="badge test">テストあり</span>' : ''}</span>
             <span class="amt">${yen(d.total)}</span>
           </label></li>`,
         )
         .join('')
     : '<li class="empty">未書き出しの日はありません</li>';
+  const testDays = pending.filter(hasTest).length;
+  $('#pending-test-warn').hidden = !testDays;
+  $('#pending-test-warn').textContent = testDays
+    ? `テストの売上（【テスト】）が入っている日が ${testDays}日 あります。チェックを外してあります。freee には取り込まないでください。`
+    : '';
   $('#btn-build-csv').disabled = pending.length === 0;
 
   const exported = [...state.exports.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
@@ -1382,6 +1391,7 @@ function renderSettings() {
     : '<li class="empty">まだ登録されていません</li>';
   fillCategorySelects($('#preset-major'), $('#preset-minor'), $('#preset-major').value, $('#preset-minor').value);
   renderCategoryTree();
+  renderTestDataPanel(); // 100件のテストデータ（2026-12-20 v1.12.0）
   $('#app-version').textContent = `バージョン ${APP_VERSION}`;
 }
 
@@ -1840,6 +1850,157 @@ async function loadData() {
   state.exports = new Map((await db.getAllExports()).map((r) => [r.dayKey, r]));
 }
 
+// ───────────────────────── 100件のテストデータ（2026-12-20 v1.12.0 追加） ─────────────────────────
+// 理由: 吉武さんの指示で、100件の売上テストを本番のアプリの画面で見られるようにするため（消す指示があるまで残す）
+
+const TEST_EXPECTED_KEY = 'regi.testdata.expected';
+
+function loadTestExpected() {
+  try {
+    return JSON.parse(localStorage.getItem(TEST_EXPECTED_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+/** 「正しい数字」と今の数字を並べる1行 */
+function expectRow(label, wantCount, wantTotal, gotCount, gotTotal) {
+  const ok = (wantCount === null || wantCount === gotCount) && wantTotal === gotTotal;
+  return `<tr class="${ok ? 'ok' : 'ng'}"><th>${escapeHtml(label)}</th>
+    <td data-label="正しい数字">${wantCount === null ? '' : `${wantCount}件 `}${yen(wantTotal)}</td>
+    <td data-label="今のアプリ">${gotCount === null ? '' : `${gotCount}件 `}${yen(gotTotal)}</td>
+    <td class="mark">${ok ? '✓ 一致' : '✕ 違う'}</td></tr>`;
+}
+
+function renderTestDataPanel() {
+  const tests = state.sales.filter(isTestSale);
+  const total = tests.reduce((a, s) => a + s.total, 0);
+  $('#test-data-status').innerHTML = tests.length
+    ? `<b>入っています：</b>テストの会計 ${tests.length}件（合計 ${yen(total)}）`
+    : '<b>入っていません</b>（ボタンを押すと、ネットから読み込んで入れます）';
+  $('#btn-test-load').hidden = tests.length > 0;
+  $('#btn-test-remove').hidden = tests.length === 0;
+  const exp = loadTestExpected();
+  if (!tests.length || !exp) {
+    $('#test-data-expected').innerHTML =
+      tests.length && !exp ? '<p class="muted small">正しい数字の一覧は、テストデータを入れた端末に出ます。</p>' : '';
+    return;
+  }
+  // 今アプリに入っているテストの分（会計のデータから直接数える）
+  const kindOf2 = (s) => (!s.event ? 'store' : s.event.kind === 'net' ? 'net' : 'event');
+  const sum = (list) => list.reduce((a, s) => a + s.total, 0);
+  const byKind = (list, k) => list.filter((s) => kindOf2(s) === k);
+  const rows = [];
+  rows.push(expectRow('全体', exp.count, exp.total, tests.length, total));
+  for (const [k, label] of [['store', '店舗'], ['event', 'イベント'], ['net', 'ネット']]) {
+    const got = byKind(tests, k);
+    rows.push(expectRow(label, exp.byKind[k].count, exp.byKind[k].total, got.length, sum(got)));
+  }
+  for (const c of exp.byChannel) {
+    const name = TEST_TAG + c.name;
+    const got = tests.filter((s) => kindOf2(s) === c.kind && eventName(state.events, s.event) === name);
+    rows.push(expectRow(`${c.kind === 'net' ? 'ネット' : 'イベント'} ${name}`, c.count, c.total, got.length, sum(got)));
+  }
+  const reg = tests.filter((s) => s.mode !== 'entry').length;
+  const lineTotals = {};
+  for (const s of tests) for (const l of s.lines) lineTotals[l.taxRate] = (lineTotals[l.taxRate] || 0) + l.unitPrice * l.quantity;
+  for (const r of ['10', '8']) rows.push(expectRow(`${r}%対象`, null, exp.byRate[r] || 0, null, lineTotals[r] || 0));
+  const majors = {};
+  for (const s of tests) for (const l of s.lines) majors[l.majorName || '未分類'] = (majors[l.majorName || '未分類'] || 0) + l.unitPrice * l.quantity;
+  for (const [m, v] of Object.entries(exp.byMajor)) {
+    const name = m === '未分類' ? '未分類' : TEST_TAG + m;
+    rows.push(expectRow(`カテゴリー ${name}`, null, v, null, majors[name] || 0));
+  }
+  // 月ごと：画面の月の売上は、テストの分とテスト以外（本番）の分の合計になる
+  const monthRows = exp.byMonth
+    .map((m) => {
+      const real = state.sales.filter((s) => !isTestSale(s) && s.dayKey.slice(0, 7) === m.month);
+      const r = { total: sum(real), store: sum(byKind(real, 'store')), event: sum(byKind(real, 'event')), net: sum(byKind(real, 'net')) };
+      return `<tr><th>${monthLabel(m.month)}</th>
+        <td data-label="テストの分">${yen(m.total)}<br><span class="muted small">${m.count}件・${m.days}日</span></td>
+        <td data-label="テスト以外">${yen(r.total)}<br><span class="muted small">${real.length}件</span></td>
+        <td data-label="画面に出る月の売上"><b>${yen(m.total + r.total)}</b><br><span class="muted small">店舗 ${yen(m.store + r.store)}・イベント ${yen(m.event + r.event)}・ネット ${yen(m.net + r.net)}</span></td></tr>`;
+    })
+    .join('');
+  $('#test-data-expected').innerHTML = `
+    <h3>正しい数字と、今アプリに入っているテストの分</h3>
+    <p class="muted small">「正しい数字」は、テストで入力した内容から計算したものです。付け替えや取消をしたときは、その分だけ違ってきます。レジで入れた会計 ${reg}件・売上入力 ${tests.length - reg}件（正しくは ${exp.register}件・${exp.entry}件）。</p>
+    <table class="test-table"><thead><tr><th></th><th>正しい数字</th><th>今のアプリ</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <h3>売上履歴の「月の売上」に出るはずの数字</h3>
+    <p class="muted small">本番の売上もある月は、テストの分と足した金額が画面に出ます。</p>
+    <table class="test-table month"><thead><tr><th></th><th>テストの分</th><th>テスト以外</th><th>画面に出る月の売上</th></tr></thead><tbody>${monthRows}</tbody></table>`;
+}
+
+async function onLoadTestData() {
+  if (!navigator.onLine) {
+    toast('ネットにつないでから押してください');
+    return;
+  }
+  const syncOn = sync.isEnabled();
+  const ok = confirm(
+    `テストの売上100件を、本番のデータに入れます。\n\n` +
+      `・商品名・イベント名などの頭に【テスト】が付きます\n` +
+      `・よく使う商品・カテゴリー・イベント・ネットにも、テストの分が足されます\n` +
+      (syncOn ? '・iCloud同期で、ほかの端末にも入ります\n' : '') +
+      `・freee用CSVには入れないでください（書き出し画面では、テストの入った日にチェックが付かないようにしています）\n\nよろしいですか？`,
+  );
+  if (!ok) return;
+  try {
+    const res = await fetch(TEST_DATA_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`読み込めませんでした（${res.status}）`);
+    const t = convertTestData(await res.json());
+    for (const s of t.sales) await db.putSale(s);
+    state.sales = await db.getAllSales();
+    state.events = mergeById(state.events, t.events);
+    saveEvents(state.events);
+    state.presets = mergeById(state.presets, t.presets);
+    savePresets(state.presets);
+    state.categories = mergeById(state.categories, t.categories);
+    saveCategories(state.categories);
+    localStorage.setItem(TEST_EXPECTED_KEY, JSON.stringify(t.expected));
+    sync.enqueueRestored(t.sales, [], []).catch((e) => logError('テストデータの同期に失敗', e));
+    log(`テストデータを入れた sales=${t.sales.length}`);
+    renderAll();
+    toast(`テストの売上 ${t.sales.length}件を入れました`);
+  } catch (e) {
+    logError('テストデータを入れられなかった', e);
+    alert(`テストデータを入れられませんでした。\n${e?.message || e}`);
+  }
+}
+
+async function onRemoveTestData() {
+  const tests = state.sales.filter(isTestSale);
+  const ok = confirm(
+    `テストの会計 ${tests.length}件と、テストのイベント・ネット・よく使う商品・カテゴリー（【テスト】の付いたもの）を消します。\n本番の売上や設定は消えません。\n\nよろしいですか？`,
+  );
+  if (!ok) return;
+  try {
+    for (const s of tests) {
+      await db.deleteSale(s.id);
+      sync.recordSaleDeletion(s).catch((e) => logError('テストデータの削除の同期記録に失敗', e));
+    }
+    state.sales = state.sales.filter((s) => !isTestSale(s));
+    state.events = withoutTest(state.events);
+    saveEvents(state.events);
+    state.presets = withoutTest(state.presets);
+    savePresets(state.presets);
+    state.categories = withoutTest(state.categories);
+    saveCategories(state.categories);
+    sync.enqueueConfig('events', 'presets', 'categories').catch((e) => logError('テストデータの削除の同期に失敗', e));
+    if (state.currentEvent && isTestId(state.currentEvent.id)) {
+      state.currentEvent = null;
+      saveCurrentEvent(null);
+    }
+    localStorage.removeItem(TEST_EXPECTED_KEY);
+    log(`テストデータを消した sales=${tests.length}`);
+    renderAll();
+    toast('テストデータを消しました');
+  } catch (e) {
+    logError('テストデータを消せなかった', e);
+    alert(`テストデータを消せませんでした。\n${e?.message || e}`);
+  }
+}
+
 // ───────────────────────── イベント登録 ─────────────────────────
 
 function bindEvents() {
@@ -1957,6 +2118,9 @@ function bindEvents() {
   });
 
   bindMonthSwipe(); // 月の売上（2026-12-19 v1.9.0）
+  // 100件のテストデータ（2026-12-20 v1.12.0）
+  $('#btn-test-load').addEventListener('click', onLoadTestData);
+  $('#btn-test-remove').addEventListener('click', onRemoveTestData);
 
   // イベント（2026-12-15 v1.8.0）
   $('#history-view').addEventListener('click', (e) => {
