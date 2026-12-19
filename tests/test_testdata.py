@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1].rstrip("/") + "/"
 SHOTS = Path(sys.argv[2]); SHOTS.mkdir(parents=True, exist_ok=True)
-DATA = json.loads((Path(__file__).resolve().parent.parent / "repo/regi-app/tests/bulk-test-100.json").read_text()) if False else json.loads(Path("/home/claude/repo/regi-app/tests/bulk-test-100.json").read_text())
+DATA = json.loads((Path(__file__).resolve().parent / "bulk-test-100.json").read_text())  # このファイルと同じフォルダのテストデータ
 EXP = DATA["expected"]
 errors = []
 def check(cond, msg):
