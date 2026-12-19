@@ -16,7 +16,7 @@ import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExp
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents } from './events.js';
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -529,6 +529,7 @@ function renderHistory() {
   // 日付別とイベント別の切り替え（2026-12-15 v1.8.0）
   for (const b of $$('#history-view button')) b.classList.toggle('on', b.dataset.view === state.historyView);
   $('#month-card').hidden = state.historyView !== 'day';
+  $('#month-calendar').hidden = state.historyView !== 'day';
   if (state.historyView === 'event') {
     renderEventHistory();
     return;
@@ -540,6 +541,7 @@ function renderHistory() {
   if (state.historyMonth > max) state.historyMonth = max;
   const month = summarizeMonth(state.historyMonth);
   renderMonthCard(month);
+  renderMonthCalendar(month);
   const days = [...month.days.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
   const todayKey = dayKey();
   $('#day-list').innerHTML = days.length
@@ -624,35 +626,119 @@ function renderMonthCard(m) {
     ${m.notExported ? `<div class="month-warn">freee用CSVに書き出していない（または書き出し後に変更のある）日が ${m.notExported}日 あります</div>` : ''}`;
 }
 
+// ───────── 月のカレンダー（2026-12-20 v1.10.0 追加） ─────────
+// 理由: いつ売れたか（どの曜日がよく売れて、どの曜日が売れていないか）を、カレンダーでひと目で分かるようにするため
+// 色: 1色（アクセントの緑）の濃淡5段階。その月でいちばん売れた日を基準に、売上が多いほど濃くする
+//     色だけに頼らず、各日に金額も出す。色の段階は dataviz の検証スクリプトで明るさの順と文字のコントラストを確かめた
+
+const WEEKDAYS_MON = ['月', '火', '水', '木', '金', '土', '日']; // 月曜始まり（土日が右に並び、平日と週末を比べやすい）
+
+/** カレンダーのマスに入る短い金額（例: 3,500 / 1.2万 / 15万） */
+function compactYen(n) {
+  if (n >= 10000) {
+    const man = Math.round(n / 1000) / 10;
+    return `${man >= 10 ? Math.round(man) : man}万`;
+  }
+  return n.toLocaleString('ja-JP');
+}
+
+/** 'YYYY-MM-DD' の曜日（月曜=0 … 日曜=6） */
+function weekdayMon(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+}
+
+function renderMonthCalendar(m) {
+  const [y, mo] = m.ym.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  const today = dayKey();
+  const max = Math.max(0, ...[...m.days.values()].map((d) => d.total));
+  const lead = weekdayMon(`${m.ym}-01`);
+  const byWeekday = Array.from({ length: 7 }, () => ({ total: 0, days: 0 }));
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<span class="cal-cell blank" aria-hidden="true"></span>');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${m.ym}-${String(d).padStart(2, '0')}`;
+    const day = m.days.get(key);
+    const wd = weekdayMon(key);
+    const cls = [key === today ? 'today' : '', key === state.selectedDay ? 'selected' : ''].filter(Boolean).join(' ');
+    if (day && day.total > 0) {
+      byWeekday[wd].total += day.total;
+      byWeekday[wd].days++;
+      // 売上の多さで5段階（その月でいちばん売れた日が5）
+      const level = Math.min(5, Math.max(1, Math.ceil((day.total / max) * 5)));
+      const label = `${displayDay(key)} ${yen(day.total)}・${day.count}件`;
+      cells.push(`<button type="button" class="cal-cell heat-${level} ${cls}" data-cal-day="${key}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
+        <span class="cal-d">${d}</span><span class="cal-amt">${compactYen(day.total)}</span></button>`);
+    } else {
+      const future = key > today;
+      cells.push(`<span class="cal-cell none ${future ? 'future' : ''} ${cls}" aria-label="${escapeHtml(displayDay(key))} 売上なし"><span class="cal-d">${d}</span></span>`);
+    }
+  }
+  while (cells.length % 7) cells.push('<span class="cal-cell blank" aria-hidden="true"></span>');
+  // 曜日ごとの合計（その月の分）。長さで比べられるよう、棒で出す
+  const wdMax = Math.max(0, ...byWeekday.map((w) => w.total));
+  const wdRow = byWeekday
+    .map((w, i) => {
+      const h = wdMax ? Math.max(w.total ? 3 : 0, Math.round((w.total / wdMax) * 28)) : 0;
+      const label = `${WEEKDAYS_MON[i]}曜日の合計 ${yen(w.total)}（売上のあった日 ${w.days}日）`;
+      return `<div class="cal-wd-total" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
+        <span class="cal-wd-bar"><span style="height:${h}px"></span></span>
+        <span class="cal-wd-amt">${w.total ? compactYen(w.total) : '—'}</span>
+        <span class="cal-wd-days">${w.days}日</span>
+      </div>`;
+    })
+    .join('');
+  const best = max ? [...m.days.values()].find((d) => d.total === max) : null;
+  $('#month-calendar').innerHTML = `
+    <div class="cal-grid cal-head">${WEEKDAYS_MON.map((w, i) => `<span class="${i >= 5 ? 'weekend' : ''}">${w}</span>`).join('')}</div>
+    <div class="cal-grid">${cells.join('')}</div>
+    <div class="cal-sub">曜日ごとの合計</div>
+    <div class="cal-grid cal-wd">${wdRow}</div>
+    ${
+      best
+        ? `<div class="cal-legend"><span>少ない</span>${[1, 2, 3, 4, 5].map((l) => `<i class="heat-${l}"></i>`).join('')}<span>多い</span><span class="cal-legend-max">いちばん多い日 ${escapeHtml(shortDay(best.dayKey))} ${yen(best.total)}</span></div>`
+        : '<div class="cal-legend muted">この月の会計はありません</div>'
+    }`;
+}
+
+/** 月を移るときに一緒に動かす部分 */
+function monthSlideEls() {
+  return [$('#month-body'), $('#month-calendar')];
+}
+
 /** 月を n か月移る（範囲の外なら、少し揺らして知らせる） */
 function moveMonth(n) {
-  const body = $('#month-body');
+  const els = monthSlideEls();
   const { min, max } = monthRange();
   const next = shiftMonth(state.historyMonth, n);
-  body.classList.remove('slide-next', 'slide-prev', 'bounce');
-  body.style.transform = '';
-  void body.offsetWidth; // アニメーションをやり直すため
+  for (const el of els) {
+    el.classList.remove('slide-next', 'slide-prev', 'bounce');
+    el.style.transform = '';
+    void el.offsetWidth; // アニメーションをやり直すため
+  }
   if (next < min || next > max) {
-    body.classList.add('bounce');
+    for (const el of els) el.classList.add('bounce');
     return;
   }
   state.historyMonth = next;
   // 別の月の日を選んだままにしない
   if (state.selectedDay && state.selectedDay.slice(0, 7) !== next) state.selectedDay = null;
   renderHistory();
-  body.classList.add(n > 0 ? 'slide-next' : 'slide-prev');
+  for (const el of els) el.classList.add(n > 0 ? 'slide-next' : 'slide-prev');
 }
 
 /** 日別の売上の欄を左右にスワイプして月を移る（左へ払うと次の月、右へ払うと前の月） */
 function bindMonthSwipe() {
   const area = $('#history-list-panel');
-  const body = $('#month-body');
   let start = null; // { x, y, id, dragging }
   let suppressClick = false;
   const reset = () => {
-    body.style.transition = 'transform .2s ease';
-    body.style.transform = '';
-    setTimeout(() => (body.style.transition = ''), 220);
+    for (const el of monthSlideEls()) {
+      el.style.transition = 'transform .2s ease';
+      el.style.transform = '';
+      setTimeout(() => (el.style.transition = ''), 220);
+    }
   };
   area.addEventListener('pointerdown', (e) => {
     if (state.historyView !== 'day' || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -670,7 +756,7 @@ function bindMonthSwipe() {
         return;
       } else return;
     }
-    body.style.transform = `translateX(${Math.max(-120, Math.min(120, dx * 0.5))}px)`;
+    for (const el of monthSlideEls()) el.style.transform = `translateX(${Math.max(-120, Math.min(120, dx * 0.5))}px)`;
   });
   const end = (e) => {
     if (!start || e.pointerId !== start.id) return;
@@ -701,6 +787,14 @@ function bindMonthSwipe() {
     },
     true,
   );
+  // カレンダーの日を押すと、その日の会計を出す（2026-12-20 v1.10.0）
+  $('#month-calendar').addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-cal-day]');
+    if (!cell) return;
+    state.selectedDay = cell.dataset.calDay;
+    renderHistory();
+    if (matchMedia('(max-width: 899px)').matches) $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('#btn-month-prev').addEventListener('click', () => moveMonth(-1));
   $('#btn-month-next').addEventListener('click', () => moveMonth(1));
   $('#btn-month-now').addEventListener('click', () => {

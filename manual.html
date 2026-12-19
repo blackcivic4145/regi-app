@@ -3,7 +3,7 @@
   かんたんレジ 取扱説明書（アプリ内の「使い方」から表示）
   理由: レジを打つ人が迷わないよう、実際の画面に押す場所の番号を重ねて説明する。
         冒頭に「かんたんレジ打ち」（3ステップ）を置き、急いでいるときはそこだけ見れば会計できるようにする
-  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加／v1.9.0: 月の売上の説明を追加）
+  変更日: 2026-12-13（v1.2.0: カテゴリーとグラフの説明を追加／v1.3.0: iPhone での使い方を追加／v1.4.0: iCloud 同期の説明を追加／v1.5.0: 売上入力モードの説明を追加／v1.6.0: 経費の説明を追加／v1.7.0: レシートの読み取りの説明を追加／v1.8.0: イベントの説明を追加／v1.9.0: 月の売上の説明を追加／v1.10.0: 月のカレンダーの説明を追加）
   ※ このファイルはスクリーンショットから自動生成している。画面を変えたときは作り直すこと
 -->
 <html lang="ja">
@@ -333,12 +333,12 @@
   <h2>売上履歴と会計の取消</h2>
   <figure class="shot">
     <div class="shot-frame">
-      <img src="manual/img/history.jpg" width="1770" height="1230" alt="売上履歴の画面" loading="lazy" decoding="async">
-      <span class="mark tap" style="left:2.71%;top:46.84%;width:45.59%;height:10.37%"><b>1</b></span>
-      <span class="mark look" style="left:34.62%;top:51.59%;width:13.01%;height:22.32%"><b>2</b></span>
-      <span class="mark look" style="left:51.69%;top:18.06%;width:45.59%;height:4.27%"><b>3</b></span>
-      <span class="mark tap" style="left:90.54%;top:23.91%;width:5.64%;height:5.61%"><b>4</b></span>
-      <span class="mark tap" style="left:3.81%;top:20.5%;width:43.39%;height:6.59%"><b>5</b></span>
+      <img src="manual/img/history.jpg" width="1770" height="2250" alt="売上履歴の画面" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:2.71%;top:55.47%;width:45.59%;height:5.67%"><b>1</b></span>
+      <span class="mark look" style="left:34.62%;top:58.07%;width:13.01%;height:12.2%"><b>2</b></span>
+      <span class="mark look" style="left:51.69%;top:10.14%;width:45.59%;height:2.33%"><b>3</b></span>
+      <span class="mark tap" style="left:90.54%;top:13.34%;width:5.64%;height:3.07%"><b>4</b></span>
+      <span class="mark tap" style="left:3.81%;top:11.47%;width:43.39%;height:3.6%"><b>5</b></span>
     </div>
     <figcaption>売上履歴の画面</figcaption>
   </figure>
@@ -356,6 +356,23 @@
     <tr><td>書き出し済み</td><td>CSVに書き出し済みで、その後の変更もありません。</td></tr>
     <tr><td>書き出し後に変更あり</td><td>書き出した後に、会計の追加や取消がありました。freee側の金額と合わなくなっています（<a href="#export-more">対処のしかた</a>）。</td></tr>
   </table>
+
+  <h3>月のカレンダー</h3>
+  <p>月の売上の欄の下に、その月のカレンダーが出ます。売上のあった日は緑色で、売上が多い日ほど濃くなります。いつ売れたか、どの曜日がよく売れて、どの曜日が売れていないかを、ひと目で見られます。カレンダーは月曜始まりで、土曜と日曜が右端に並ぶので、平日と週末を比べやすくしています。月の売上の欄と同じく、左右にスワイプすると月を移れます。</p>
+  <figure class="shot">
+    <div class="shot-frame">
+      <img src="manual/img/history_calendar.jpg" width="843" height="776" alt="月のカレンダー（見本）" loading="lazy" decoding="async">
+      <span class="mark tap" style="left:56.12%;top:28.28%;width:14.74%;height:12.38%"><b>1</b></span>
+      <span class="mark look" style="left:2.14%;top:78.18%;width:95.73%;height:14.89%"><b>2</b></span>
+      <span class="mark look" style="left:2.14%;top:93.07%;width:95.73%;height:5.61%"><b>3</b></span>
+    </div>
+    <figcaption>月のカレンダー（見本）</figcaption>
+  </figure>
+  <ol class="callouts">
+    <li><span class="n tap">1</span><div><b>日</b>売上のあった日には、左上に日付、右下にその日の売上が出ます（1万円以上は「1.2万」のように短く出します）。押すと、その日の会計が出ます。売上のない日は白い枠だけで、今日より後の日は薄く出ます。</div></li>
+    <li><span class="n look">2</span><div><b>曜日ごとの合計</b>その月の、曜日ごとの売上の合計です。棒が長いほど売れています。下の「○日」は、その曜日で売上のあった日数です（月によって、同じ曜日が4回の月と5回の月があります）。</div></li>
+    <li><span class="n look">3</span><div><b>色の見方</b>左ほど少なく、右ほど多い売上です。色の濃さは、その月でいちばん売れた日を基準に5段階で決めています。月が変わると基準も変わるので、ほかの月と比べるときは金額で比べてください。</div></li>
+  </ol>
   <p class="back-to-top"><a href="#top">▲ 目次へ</a></p>
 </section>
 
@@ -741,7 +758,7 @@
 </section>
 
 <p class="open-app"><a href="./">レジ画面を開く</a></p>
-<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.9.0）</p>
+<p class="muted small" style="text-align:center">かんたんレジ 取扱説明書（アプリ バージョン 1.10.0）</p>
 
 </div>
 <script>
