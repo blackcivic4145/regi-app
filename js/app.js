@@ -16,7 +16,7 @@ import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExp
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents, kindOf, saleKind, KIND_LABEL } from './events.js';
 
-const APP_VERSION = '1.11.1';
+const APP_VERSION = '1.11.2';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -863,13 +863,17 @@ function saleCardHtml(s) {
   const ev = eventName(state.events, s.event);
   const kind = saleKind(state.events, s.event) || 'store';
   // 2026-12-20 v1.11.1: 店舗の売上にも「店舗」と出し、店舗・イベント・ネットのどれかがひと目で分かるようにする。押すと付け替えられる
-  const channel = kind === 'store' ? '店舗' : `${KIND_LABEL[kind]}・${ev}`;
+  // 2026-12-20 v1.11.2: 「・」や「▾」を入れず、「店舗」／「イベント 名前」／「ネット 名前」と出す（種類と名前は文字の太さで分ける）
+  const channel =
+    kind === 'store'
+      ? '<span class="ch-kind">店舗</span>'
+      : `<span class="ch-kind">${KIND_LABEL[kind]}</span> <span class="ch-name">${escapeHtml(ev)}</span>`; // 間の空白は読み上げ・コピー用（見た目のすき間は CSS）
   return `
       <div class="sale-card">
         <div class="sale-head">
           <span class="time">${escapeHtml(s.time)}${s.mode === 'entry' ? `<span class="badge entry">売上入力${s.enteredDay ? `・${escapeHtml(shortDay(s.enteredDay))}に入力` : ''}</span>` : ''}</span>
           <span class="sale-actions">
-            <button type="button" class="channel-pill ${kind}" data-sale-event="${escapeHtml(s.id)}" title="店舗・イベント・ネットを変える"><span>${escapeHtml(channel)}</span><i aria-hidden="true">▾</i></button>
+            <button type="button" class="channel-pill ${kind}" data-sale-event="${escapeHtml(s.id)}" title="店舗・イベント・ネットを変える">${channel}</button>
             <button type="button" class="btn small ghost danger" data-cancel="${escapeHtml(s.id)}">取消</button>
           </span>
         </div>
@@ -1123,7 +1127,7 @@ function renderEventDetail(kind = 'event') {
     body.textContent = `左の一覧から選ぶと、その${KIND_LABEL[kind]}の売上の合計と会計が表示されます。`;
     return;
   }
-  title.textContent = kind === 'net' ? `ネット・${g.name}` : g.name;
+  title.textContent = kind === 'net' ? `ネット ${g.name}` : g.name; // 2026-12-20 v1.11.2: 「・」を入れない
   body.className = '';
   if (!g.count) {
     body.innerHTML = `<p class="muted">この${KIND_LABEL[kind]}の会計はまだありません。お会計画面でこれを選んでから会計（売上入力）すると、ここに入ります。</p>`;

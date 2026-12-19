@@ -950,3 +950,8 @@ button.cal-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1
 .channel-summary .ch.net i { background: var(--net); }
 #day-detail-body > .channel-summary { margin: -2px 0 10px; }
 @media (max-width: 420px) { .channel-pill { max-width: 150px; } }
+
+/* 店舗・イベント・ネットのボタン：「・」や「▾」を使わず、種類と名前を太さで分ける（2026-12-20 v1.11.2） */
+.channel-pill { gap: 6px; }
+.channel-pill .ch-kind { flex: none; font-weight: 700; }
+.channel-pill .ch-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
