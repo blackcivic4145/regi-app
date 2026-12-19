@@ -128,30 +128,38 @@
 
     <!-- ───────── 売上履歴 ───────── -->
     <section id="screen-history" class="screen" hidden>
+      <!-- 日付別とイベント別の切り替え（2026-12-15 v1.8.0 追加）
+           2026-12-20 v1.10.1: 月の欄を大きく出すため、一覧の見出しから画面のいちばん上に移した -->
+      <div class="history-head">
+        <h2>売上履歴</h2>
+        <div class="seg" id="history-view" role="group" aria-label="表示">
+          <button type="button" data-view="day" class="on">日付別</button>
+          <button type="button" data-view="event">イベント別</button>
+        </div>
+      </div>
+      <!-- 月の売上とカレンダー（2026-12-20 v1.10.1: 画面の横幅いっぱいに出し、iPad では月の売上とカレンダーを左右に並べる）
+           左右にスワイプするか ‹ › を押すと月を移る。下の日別の一覧も、その月の分だけになる -->
+      <div class="panel month-panel" id="month-panel">
+        <!-- 月の売上（2026-12-19 v1.9.0 追加） -->
+        <div id="month-card" class="month-card">
+          <div class="month-nav">
+            <button id="btn-month-prev" type="button" class="month-arrow" aria-label="前の月">‹</button>
+            <div class="month-title">
+              <span id="month-label"></span>
+              <button id="btn-month-now" type="button" class="btn small ghost" hidden>今月へ</button>
+            </div>
+            <button id="btn-month-next" type="button" class="month-arrow" aria-label="次の月">›</button>
+          </div>
+          <div id="month-body" class="month-body"></div>
+        </div>
+        <!-- 月のカレンダー（2026-12-20 v1.10.0 追加）。日ごとの売上を色の濃さと金額で出し、下に曜日ごとの合計を並べる -->
+        <div id="month-calendar" class="month-calendar"></div>
+      </div>
       <div class="two-col">
         <div class="panel" id="history-list-panel">
           <div class="panel-head">
             <h2 id="history-list-title">日別の売上</h2>
-            <!-- 日付別とイベント別の切り替え（2026-12-15 v1.8.0 追加） -->
-            <div class="seg" id="history-view" role="group" aria-label="表示">
-              <button type="button" data-view="day" class="on">日付別</button>
-              <button type="button" data-view="event">イベント別</button>
-            </div>
           </div>
-          <!-- 月の売上（2026-12-19 v1.9.0 追加）。左右にスワイプするか ‹ › を押すと月を移る。下の日別の一覧も、その月の分だけになる -->
-          <div id="month-card" class="month-card">
-            <div class="month-nav">
-              <button id="btn-month-prev" type="button" class="month-arrow" aria-label="前の月">‹</button>
-              <div class="month-title">
-                <span id="month-label"></span>
-                <button id="btn-month-now" type="button" class="btn small ghost" hidden>今月へ</button>
-              </div>
-              <button id="btn-month-next" type="button" class="month-arrow" aria-label="次の月">›</button>
-            </div>
-            <div id="month-body" class="month-body"></div>
-          </div>
-          <!-- 月のカレンダー（2026-12-20 v1.10.0 追加）。日ごとの売上を色の濃さと金額で出し、下に曜日ごとの合計を並べる -->
-          <div id="month-calendar" class="month-calendar"></div>
           <ul id="day-list" class="day-list"></ul>
         </div>
         <div class="panel" id="day-detail">

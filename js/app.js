@@ -16,7 +16,7 @@ import { initExpenses, loadExpenses, getExpenses, renderExpenseScreen, renderExp
 // イベント（2026-12-15 v1.8.0 追加）
 import { loadEvents, saveEvents, normalizeEvents, loadCurrentEvent, saveCurrentEvent, eventName, summarizeByEvent, sortEvents } from './events.js';
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 /** 金額の最大桁数（9,999,999円まで）。打ち間違いで桁が増えすぎるのを防ぐ */
 const MAX_DIGITS = 7;
 
@@ -528,8 +528,7 @@ function exportStatus(day) {
 function renderHistory() {
   // 日付別とイベント別の切り替え（2026-12-15 v1.8.0）
   for (const b of $$('#history-view button')) b.classList.toggle('on', b.dataset.view === state.historyView);
-  $('#month-card').hidden = state.historyView !== 'day';
-  $('#month-calendar').hidden = state.historyView !== 'day';
+  $('#month-panel').hidden = state.historyView !== 'day'; // 月の売上とカレンダーは日付別のときだけ
   if (state.historyView === 'event') {
     renderEventHistory();
     return;
@@ -680,10 +679,10 @@ function renderMonthCalendar(m) {
   const wdMax = Math.max(0, ...byWeekday.map((w) => w.total));
   const wdRow = byWeekday
     .map((w, i) => {
-      const h = wdMax ? Math.max(w.total ? 3 : 0, Math.round((w.total / wdMax) * 28)) : 0;
+      const h = wdMax ? Math.max(w.total ? 8 : 0, Math.round((w.total / wdMax) * 100)) : 0; // 棒の高さ（%）
       const label = `${WEEKDAYS_MON[i]}曜日の合計 ${yen(w.total)}（売上のあった日 ${w.days}日）`;
       return `<div class="cal-wd-total" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
-        <span class="cal-wd-bar"><span style="height:${h}px"></span></span>
+        <span class="cal-wd-bar"><span style="height:${h}%"></span></span>
         <span class="cal-wd-amt">${w.total ? compactYen(w.total) : '—'}</span>
         <span class="cal-wd-days">${w.days}日</span>
       </div>`;
@@ -728,9 +727,29 @@ function moveMonth(n) {
   for (const el of els) el.classList.add(n > 0 ? 'slide-next' : 'slide-prev');
 }
 
-/** 日別の売上の欄を左右にスワイプして月を移る（左へ払うと次の月、右へ払うと前の月） */
+/** 月の欄と日別の一覧を左右にスワイプして月を移る（左へ払うと次の月、右へ払うと前の月） */
 function bindMonthSwipe() {
-  const area = $('#history-list-panel');
+  // 2026-12-20 v1.10.1: 月の欄を一覧の外（画面の上）に出したので、両方で払えるようにする
+  for (const area of [$('#month-panel'), $('#history-list-panel')]) bindSwipeArea(area);
+  // カレンダーの日を押すと、その日の会計を出す（2026-12-20 v1.10.0）
+  $('#month-calendar').addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-cal-day]');
+    if (!cell) return;
+    state.selectedDay = cell.dataset.calDay;
+    renderHistory();
+    // 会計の明細はカレンダーの下にあるので、明細までスクロールする（2026-12-20 v1.10.1: iPad でも）
+    $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#btn-month-prev').addEventListener('click', () => moveMonth(-1));
+  $('#btn-month-next').addEventListener('click', () => moveMonth(1));
+  $('#btn-month-now').addEventListener('click', () => {
+    const now = dayKey().slice(0, 7);
+    const n = (Number(now.slice(0, 4)) - Number(state.historyMonth.slice(0, 4))) * 12 + Number(now.slice(5)) - Number(state.historyMonth.slice(5));
+    if (n) moveMonth(n);
+  });
+}
+
+function bindSwipeArea(area) {
   let start = null; // { x, y, id, dragging }
   let suppressClick = false;
   const reset = () => {
@@ -787,21 +806,6 @@ function bindMonthSwipe() {
     },
     true,
   );
-  // カレンダーの日を押すと、その日の会計を出す（2026-12-20 v1.10.0）
-  $('#month-calendar').addEventListener('click', (e) => {
-    const cell = e.target.closest('[data-cal-day]');
-    if (!cell) return;
-    state.selectedDay = cell.dataset.calDay;
-    renderHistory();
-    if (matchMedia('(max-width: 899px)').matches) $('#day-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  $('#btn-month-prev').addEventListener('click', () => moveMonth(-1));
-  $('#btn-month-next').addEventListener('click', () => moveMonth(1));
-  $('#btn-month-now').addEventListener('click', () => {
-    const now = dayKey().slice(0, 7);
-    const n = (Number(now.slice(0, 4)) - Number(state.historyMonth.slice(0, 4))) * 12 + Number(now.slice(5)) - Number(state.historyMonth.slice(5));
-    if (n) moveMonth(n);
-  });
 }
 
 function renderDayDetail() {
@@ -1044,7 +1048,7 @@ function onRemoveEvent(id) {
 
 /** 売上履歴のイベント別の一覧 */
 function renderEventHistory() {
-  $('#history-list-title').textContent = 'イベント別';
+  $('#history-list-title').textContent = 'イベント別の売上';
   const groups = [...summarizeByEvent(state.sales, state.events).values()];
   // 最後に売れた日が新しい順。まだ売上のないイベント（これからのイベント）は上に
   groups.sort((a, b) => (b.to || '9999').localeCompare(a.to || '9999'));

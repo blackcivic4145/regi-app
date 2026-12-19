@@ -869,3 +869,45 @@ button.cal-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1
   .cal-amt, .cal-wd-amt { font-size: .68rem; }
   .cal-d { font-size: .68rem; }
 }
+
+/* ───────── 月の欄を大きく（2026-12-20 v1.10.1） ─────────
+   理由: 月の売上とカレンダーを画面の横幅いっぱいに出し、マスと文字を大きくして見やすくする */
+.history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 12px; }
+.history-head h2 { margin: 0; font-size: 1.15rem; white-space: nowrap; }
+.month-panel { display: grid; gap: 14px; margin-bottom: 16px; touch-action: pan-y; }
+.month-panel[hidden] { display: none; }
+.month-panel .month-card, .month-panel .month-calendar { margin-bottom: 0; }
+/* iPhone など：マスを高く、文字を大きく */
+.cal-grid { gap: 3px; }
+.cal-cell { height: 62px; padding: 4px 4px; }
+.cal-d { font-size: .8rem; }
+.cal-amt { font-size: .84rem; }
+.cal-head span { font-size: .85rem; }
+.cal-wd-bar { height: 40px; }
+.cal-wd-amt { font-size: .84rem; }
+.cal-wd-days { font-size: .72rem; }
+.cal-legend { font-size: .8rem; }
+@media (max-width: 420px) {
+  .cal-grid { gap: 2px; }
+  .cal-cell { height: 58px; padding: 3px 3px; }
+  .cal-d { font-size: .74rem; }
+  .cal-amt, .cal-wd-amt { font-size: .78rem; }
+}
+/* iPad など広い画面：左に月の売上、右に大きなカレンダー */
+@media (min-width: 900px) {
+  .month-panel { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .month-panel .month-total b { font-size: 2.3rem; }
+  .month-panel .month-stats, .month-panel .month-compare { font-size: .95rem; }
+  .cal-grid { gap: 6px; }
+  .cal-cell { height: 84px; padding: 6px 9px; border-radius: 10px; }
+  .cal-d { font-size: .95rem; }
+  .cal-amt { font-size: 1.2rem; }
+  .cal-head span { font-size: 1rem; padding-bottom: 6px; }
+  .cal-sub { font-size: .9rem; margin-top: 14px; }
+  .cal-wd-bar { height: 56px; }
+  .cal-wd-bar span { max-width: 40px; }
+  .cal-wd-amt { font-size: 1.1rem; }
+  .cal-wd-days { font-size: .82rem; }
+  .cal-legend { font-size: .9rem; }
+  .cal-legend i { width: 22px; height: 15px; }
+}
